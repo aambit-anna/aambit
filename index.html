@@ -163,9 +163,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 .brand-mark {
   display: block;
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 15px;
+  width: 68px;
+  height: 68px;
+  border-radius: 19px;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   background: #0a0407;
@@ -222,6 +222,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 .theme-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
+
+.lang-btn { width: 42px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
+.lang-btn:hover { color: var(--accent); }
 
 /* ===== Ansichten ===== */
 .view { display: none; animation: fade .25s ease; }
@@ -897,6 +900,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   .tab { flex: 0 0 auto; padding: 8px 10px; font-size: 12.8px; }
   .account-btn { height: 38px; padding: 0 11px; font-size: 13px; max-width: 150px; }
   .theme-btn { width: 38px; height: 38px; font-size: 16px; }
+  .lang-btn { width: 38px; font-size: 11.5px; }
   .modal-card { padding: 18px 16px; border-radius: 18px; }
   .trend { gap: 4px; }
 }
@@ -912,7 +916,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
 @media (max-width: 430px) {
   .app { padding: 20px 14px 40px; }
-  .brand-mark { width: 46px; height: 46px; border-radius: 13px; }
+  .brand-mark { width: 58px; height: 58px; border-radius: 17px; }
   .brand h1 { font-size: 24px; }
   .tab { padding: 8px 13px; font-size: 13.5px; }
   .lesson { padding: 18px 16px; }
@@ -959,6 +963,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         <button class="tab" data-view="tactics" role="tab">Taktik</button>
         <button class="tab" data-view="analyse" role="tab">Analyse</button>
       </nav>
+      <button class="theme-btn lang-btn" id="lang-toggle" type="button" lang="en" aria-label="Auf Englisch umschalten">EN</button>
       <button class="theme-btn" id="theme-toggle" aria-label="Dunkles Design">☾</button>
       <button class="account-btn" id="account-btn" type="button" aria-haspopup="dialog" aria-controls="auth-modal">
         <span class="acc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.9 20c.9-3.6 3.7-5.4 7.1-5.4s6.2 1.8 7.1 5.4"/></svg></span>
@@ -1598,9 +1603,19 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     return legalMoves(state).filter(function (m) { return m.from === from; });
   }
 
-  /* ---- Notation (deutsch: K D T L S) ---- */
+  /* ---- Notation (deutsch: K D T L S, englisch: K Q R B N) ---- */
   var SAN_LETTER = { p: '', n: 'S', b: 'L', r: 'T', q: 'D', k: 'K' };
   var SAN_PROMO = { q: 'D', r: 'T', b: 'L', n: 'S' };
+  var SAN_LETTER_EN = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' };
+  var SAN_PROMO_EN = { q: 'Q', r: 'R', b: 'B', n: 'N' };
+
+  function setNotation(lang) {
+    if (lang === 'en') { SAN_LETTER = SAN_LETTER_EN; SAN_PROMO = SAN_PROMO_EN; }
+    else {
+      SAN_LETTER = { p: '', n: 'S', b: 'L', r: 'T', q: 'D', k: 'K' };
+      SAN_PROMO = { q: 'D', r: 'T', b: 'L', n: 'S' };
+    }
+  }
 
   function toSAN(state, move) {
     var san;
@@ -1815,6 +1830,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     isAttacked: isAttacked,
     kingIdx: kingIdx,
     toSAN: toSAN,
+    setNotation: setNotation,
     idxToSq: idxToSq,
     sqToIdx: sqToIdx,
     evaluate: evaluate,
@@ -1830,6 +1846,409 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
+<script type="application/json" id="aambit-i18n">
+{
+ "Spielen, Regeln lernen, Taktik üben": "Play, learn the rules, practise tactics",
+ "Spielen": "Play",
+ "Lernen": "Learn",
+ "Taktik": "Tactics",
+ "Analyse": "Analysis",
+ "Anmelden": "Sign in",
+ "Anmelden oder Konto erstellen": "Sign in or create an account",
+ "Konto: {0}": "Account: {0}",
+ "Abmelden": "Sign out",
+ "Dunkles Design": "Dark theme",
+ "Helles Design": "Light theme",
+ "Schließen": "Close",
+ "Vorausdenken üben": "Practise looking ahead",
+ "Umwandlung – welche Figur?": "Promotion – which piece?",
+ "Unabhängiger Spielleiter": "Independent referee",
+ "Bereit": "Ready",
+ "Prüft": "Checking",
+ "Gewonnen": "Won",
+ "Verloren": "Lost",
+ "Remis": "Draw",
+ "Modus": "Mode",
+ "Gegen Computer": "Vs computer",
+ "Zu zweit": "Two players",
+ "Stärke": "Strength",
+ "Leicht": "Easy",
+ "Mittel": "Medium",
+ "Schwer": "Hard",
+ "Lernhilfen": "Learning aids",
+ "Der Computer hält seinen Zug zurück, bis du geraten hast, wohin er zieht. Erst überlegen, dann sehen.": "The computer holds back its move until you have guessed where it is going. Think first, then look.",
+ "Außerdem sitzt Rusty unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.": "Rusty also sits under the board: a fox who rates every one of your moves, explains mistakes and tells you what he would have played instead.",
+ "Züge": "Moves",
+ "Noch keine Züge.": "No moves yet.",
+ "Neues Spiel": "New game",
+ "Zug zurück": "Undo move",
+ "Brett drehen": "Flip board",
+ "Tipp": "Hint",
+ "Die Regeln in kurzen Schritten. Die kleinen Bretter zeigen, was gemeint ist – Punkte sind erlaubte Züge.": "The rules in short steps. The small boards show what is meant – dots are legal moves.",
+ "1. Das Ziel: Schachmatt": "1. The goal: checkmate",
+ "Schach wird auf einem Brett mit 8×8 Feldern gespielt. Ziel ist es, den gegnerischen König so anzugreifen, dass er nicht mehr entkommen kann. Das nennt man <strong>Schachmatt</strong> – wer matt ist, hat verloren.": "Chess is played on a board of 8×8 squares. The aim is to attack the opponent's king so that it cannot escape. That is called <strong>checkmate</strong> – whoever is mated has lost.",
+ "Der König wird nie geschlagen: Das Spiel endet mit dem Matt.": "The king is never captured: the game ends with mate.",
+ "Matt: Der Turm kontrolliert die 8. Reihe, die eigenen Bauern nehmen dem König die Fluchtfelder.": "Mate: the rook controls the 8th rank and its own pawns take away the king's escape squares.",
+ "2. Die Figuren": "2. The pieces",
+ "Jede Figur zieht anders. Die Punkte auf den Brettern zeigen alle erlaubten Züge.": "Every piece moves differently. The dots on the boards show all legal moves.",
+ "<strong>Bauer:</strong> ein Feld vorwärts, aus der Grundstellung auch zwei. Schlagen kann er nur schräg nach vorn.": "<strong>Pawn:</strong> one square forward, two from its starting square. It captures only diagonally forward.",
+ "<strong>Springer:</strong> im L – zwei Felder gerade, eins zur Seite. Als einzige Figur darf er über andere springen.": "<strong>Knight:</strong> in an L – two squares straight, one to the side. It is the only piece that jumps over others.",
+ "<strong>Läufer:</strong> beliebig weit diagonal. Er bleibt immer auf seiner Feldfarbe.": "<strong>Bishop:</strong> any distance diagonally. It always stays on its own square colour.",
+ "<strong>Turm:</strong> beliebig weit gerade – waagerecht oder senkrecht.": "<strong>Rook:</strong> any distance in a straight line – along a rank or a file.",
+ "<strong>Dame:</strong> gerade und diagonal, so weit sie will. Die stärkste Figur.": "<strong>Queen:</strong> straight and diagonal, as far as she likes. The strongest piece.",
+ "<strong>König:</strong> ein Feld in jede Richtung. Er darf nie auf ein Feld ziehen, das angegriffen wird.": "<strong>King:</strong> one square in any direction. It may never move to a square that is attacked.",
+ "3. Sonderregeln": "3. Special rules",
+ "<strong>Rochade:</strong> Der König zieht zwei Felder zur Seite, der Turm springt über ihn. Nur wenn beide noch nicht gezogen haben, die Felder frei sind und der König nicht im Schach steht (auch nicht über ein angegriffenes Feld zieht).": "<strong>Castling:</strong> the king moves two squares towards the rook and the rook jumps over it. Only if neither has moved yet, the squares in between are empty and the king is not in check (and does not pass over an attacked square).",
+ "<strong>En passant:</strong> Zieht ein Bauer zwei Felder an einem gegnerischen Bauern vorbei, darf dieser sofort danach schräg hinter ihn schlagen.": "<strong>En passant:</strong> if a pawn moves two squares past an enemy pawn, that pawn may capture it diagonally straight after, as if it had moved only one square.",
+ "<strong>Umwandlung:</strong> Erreicht ein Bauer die letzte Reihe, wird er zu Dame, Turm, Läufer oder Springer – fast immer Dame.": "<strong>Promotion:</strong> a pawn that reaches the last rank becomes a queen, rook, bishop or knight – almost always a queen.",
+ "4. Schach, Matt und Patt": "4. Check, mate and stalemate",
+ "<strong>Schach:</strong> Der König wird angegriffen. Du musst reagieren – wegziehen, blocken oder den Angreifer schlagen.": "<strong>Check:</strong> the king is attacked. You must react – move it away, block, or capture the attacker.",
+ "<strong>Matt:</strong> Schach und keine Rettung. Das Spiel ist vorbei.": "<strong>Mate:</strong> check with no rescue. The game is over.",
+ "<strong>Patt:</strong> Du stehst nicht im Schach, hast aber keinen erlaubten Zug. Das ist unentschieden (Remis).": "<strong>Stalemate:</strong> you are not in check but have no legal move. That is a draw.",
+ "Patt: Schwarz ist nicht im Schach, kann aber nicht ziehen. Remis.": "Stalemate: Black is not in check but cannot move. Draw.",
+ "Weiß zieht die Dame nach d8: Schachmatt auf der Grundreihe.": "White brings the queen to d8: checkmate on the back rank.",
+ "5. Die ersten Züge": "5. The first moves",
+ "<strong>Zentrum:</strong> Bauern nach e4/d4 (bzw. e5/d5). Wer das Zentrum beherrscht, hat mehr Raum.": "<strong>Centre:</strong> pawns to e4/d4 (or e5/d5). Whoever controls the centre has more space.",
+ "<strong>Entwickeln:</strong> Springer und Läufer früh ins Spiel bringen, nicht nur mit Bauern ziehen.": "<strong>Develop:</strong> bring knights and bishops into the game early, do not only move pawns.",
+ "<strong>Königssicherheit:</strong> früh rochieren.": "<strong>King safety:</strong> castle early.",
+ "<strong>Dame zurückhalten:</strong> Wer die Dame zu früh rausschickt, macht sie zur Zielscheibe.": "<strong>Hold the queen back:</strong> send her out too early and she becomes a target.",
+ "<strong>Bauern vor dem König</strong> nur mit gutem Grund ziehen – sie sind sein Schutzschild.": "Move <strong>the pawns in front of the king</strong> only for a good reason – they are his shield.",
+ "Nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5: beide Seiten haben Bauern im Zentrum, Springer und Läufer entwickelt.": "After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5: both sides have pawns in the centre and their knights and bishops developed.",
+ "6. Taktik: die kleinen Tricks": "6. Tactics: the little tricks",
+ "<strong>Gabel:</strong> Eine Figur greift zwei Ziele gleichzeitig an. Hier zieht der Springer nach c7 und greift König und Turm an.": "<strong>Fork:</strong> one piece attacks two targets at once. Here the knight goes to c7 and attacks king and rook.",
+ "<strong>Fessel:</strong> Der Läufer auf b5 fesselt den Springer an den König – der Springer darf nicht weg.": "<strong>Pin:</strong> the bishop on b5 pins the knight to the king – the knight may not move away.",
+ "Gabel, Fessel, Spieß und Abzug sind Muster, die immer wieder auftauchen. Wer sie erkennt, gewinnt Figuren – im Tab <em>Taktik</em> kannst du sie üben.": "Fork, pin, skewer and discovered attack are patterns that keep coming up. Whoever spots them wins material – you can practise them in the <em>Tactics</em> tab.",
+ "7. Vorausschauend spielen": "7. Playing with foresight",
+ "Der Unterschied zwischen Anfängern und starken Spielern ist selten die Regelkenntnis, sondern das Vorausdenken. Drei Gewohnheiten bringen dich am schnellsten weiter:": "The difference between beginners and strong players is rarely knowing the rules, it is thinking ahead. Three habits move you forward fastest:",
+ "<strong>Frag nach jedem gegnerischen Zug:</strong> Was hat sich verändert? Welche Figur greift jetzt was an? Was droht er als Nächstes?": "<strong>Ask after every opponent move:</strong> what has changed? Which piece attacks what now? What is he threatening next?",
+ "<strong>Geh die CCT-Liste durch:</strong> Checks, Captures, Threats – also Schachs, Schläge, Drohungen. Erst die eigenen, dann die des Gegners.": "<strong>Run the CCT list:</strong> checks, captures, threats – first your own, then the opponent's.",
+ "<strong>Rechne zwei Züge weit:</strong> „Ich ziehe X, er antwortet wahrscheinlich Y, dann …“ Wer das vor dem Ziehen macht, hängt seltener Figuren.": "<strong>Calculate two moves ahead:</strong> \"I play X, he probably answers Y, then …\" Whoever does that before moving hangs fewer pieces.",
+ "Im Tab <em>Spielen</em> kannst du das mit <strong>Vorausdenken üben</strong> trainieren: Der Computer zeigt seinen Zug erst, nachdem du geraten hast, wohin er zieht.": "In the <em>Play</em> tab you can train this with <strong>practise looking ahead</strong>: the computer only shows its move after you have guessed where it is going.",
+ "8. So werden Züge notiert": "8. How moves are written down",
+ "<strong>Sf3</strong> – Springer nach f3 (S = Springer, L = Läufer, T = Turm, D = Dame, K = König; Bauern ohne Buchstaben).": "<strong>Nf3</strong> – knight to f3 (N = knight, B = bishop, R = rook, Q = queen, K = king; pawns have no letter).",
+ "<strong>Lxc6</strong> – Läufer schlägt auf c6.": "<strong>Bxc6</strong> – bishop captures on c6.",
+ "<strong>O-O</strong> – kurze Rochade, <strong>O-O-O</strong> – lange Rochade.": "<strong>O-O</strong> – castling kingside, <strong>O-O-O</strong> – castling queenside.",
+ "<strong>e8=D</strong> – Bauer zieht nach e8 und wird Dame. <strong>+</strong> heißt Schach, <strong>#</strong> heißt Matt.": "<strong>e8=Q</strong> – the pawn moves to e8 and becomes a queen. <strong>+</strong> means check, <strong>#</strong> means mate.",
+ "Kleine Aufgaben: Du ziehst die weißen Figuren. Klick eine Figur an, dann das Zielfeld.": "Small puzzles: you move the white pieces. Click a piece, then the target square.",
+ "Nächste Aufgabe": "Next puzzle",
+ "Nochmal": "Try again",
+ "Was für Fehler du machst und wie du dich entwickelst. Grundlage sind Rustys Bewertungen deiner Züge gegen den Computer.": "Which mistakes you make and how you are developing. Based on Rusty's ratings of your moves against the computer.",
+ "Überblick": "Overview",
+ "Bewertete Züge": "Rated moves",
+ "Gute Züge": "Good moves",
+ "⌀ Verlust (Bauer)": "⌀ loss (pawn)",
+ "Partien": "Games",
+ "Aufgaben gelöst": "Puzzles solved",
+ "Vorausschau richtig": "Foresight hits",
+ "Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.": "These numbers come from this browser. With an account they are saved and you keep them on every device.",
+ "Konto anlegen oder anmelden": "Create an account or sign in",
+ "Fehlerquellen": "Error sources",
+ "Noch keine Fehler aufgezeichnet. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden.": "No mistakes recorded yet. Play a few moves against the computer – Rusty rates every one.",
+ "Entwicklung": "Development",
+ "Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.": "No rated moves yet. Play a few moves against the computer – Rusty rates every single one.",
+ "Spielen und Lernen laufen im Browser. Ohne Konto bleibt dein Fortschritt auf diesem Gerät; mit Konto wird er gespeichert – samt Fehlerquellen und Entwicklung.": "Play and learn run in your browser. Without an account your progress stays on this device; with an account it is saved – including your error sources and development.",
+ "Dein Konto": "Your account",
+ "Mit Konto wird dein Fortschritt gespeichert und du siehst, welche Fehler du machst und wie du dich entwickelst.": "With an account your progress is saved and you see which mistakes you make and how you are developing.",
+ "Neu hier": "New here",
+ "E-Mail": "Email",
+ "Passwort": "Password",
+ "Benutzername": "Username",
+ "Passwort (mindestens 6 Zeichen)": "Password (at least 6 characters)",
+ "Konto erstellen": "Create account",
+ "Ohne Konto funktioniert alles wie bisher – der Fortschritt bleibt dann nur in diesem Browser.": "Everything works without an account as before – your progress then stays only in this browser.",
+ "Angemeldet": "Signed in",
+ "Dein Fortschritt und deine Zug-Analyse werden in deinem Konto gespeichert.": "Your progress and your move analysis are saved in your account.",
+ "Weiß am Zug": "White to move",
+ "{0} am Zug": "{0} to move",
+ "{0} am Zug – Schach!": "{0} to move – check!",
+ "Computer am Zug": "Computer to move",
+ "Computer am Zug – Schach!": "Computer to move – check!",
+ "Computer denkt …": "Computer is thinking …",
+ "Was zieht der Computer? Klick auf das Feld, das du erwartest.": "What will the computer play? Click the square you expect.",
+ "Schachmatt – Weiß gewinnt.": "Checkmate – White wins.",
+ "Schachmatt – Schwarz gewinnt.": "Checkmate – Black wins.",
+ "Patt – unentschieden.": "Stalemate – a draw.",
+ "Remis (50-Züge-Regel).": "Draw (fifty-move rule).",
+ "Remis – zu wenig Material zum Mattsetzen.": "Draw – not enough material to mate.",
+ "Remis – dreimal dieselbe Stellung.": "Draw – threefold repetition.",
+ "Vorausschau: {0} von {1} Zügen richtig erraten.": "Foresight: {0} of {1} moves guessed right.",
+ "Vorausschau: noch keine Versuche.": "Foresight: no attempts yet.",
+ "Getroffen! Der Computer zieht {0}.": "Got it! The computer plays {0}.",
+ "Daneben – der Computer zieht {0} (Feld {1}).": "Missed – the computer plays {0} (square {1}).",
+ "Vorschlag: {0} – überleg, was dieser Zug droht.": "Suggestion: {0} – think about what this move threatens.",
+ "Zug zurückgenommen. Ich schaue mir die neue Stellung an.": "Move taken back. I am looking at the new position.",
+ "Diesen Zug kann ich gerade nicht beurteilen.": "I cannot judge that move right now.",
+ "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.": "I am Rusty and I look over your shoulder. Make a move and I will tell you what I think of it – and what I would have played instead.",
+ "Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.": "In two-player mode I stay out of it – two people are playing here. Let me know when you play the computer again.",
+ "Schachmatt – du gewinnst. Stark zu Ende gespielt.": "Checkmate – you win. Strong finish.",
+ "Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?": "Checkmate – Black wins. New game, new luck?",
+ "Noch eine Partie?": "Another game?",
+ "Ich hätte genauso gezogen.": "I would have played the same move.",
+ "Ich hätte <b>{0}</b> gespielt": "I would have played <b>{0}</b>",
+ "Matt": "Mate",
+ "Starker Zug": "Strong move",
+ "Guter Zug": "Good move",
+ "In Ordnung": "Fine",
+ "Ungenau": "Inaccurate",
+ "Fehler": "Mistake",
+ "Patzer": "Blunder",
+ "Mit {0} wäre es Matt gewesen.": "{0} would have been checkmate.",
+ "Mit {0} hättest du {1} auf {2} geschlagen.": "With {0} you would have captured {1} on {2}.",
+ "Die Rochade {0} hätte deinen König in Sicherheit gebracht.": "Castling {0} would have brought your king to safety.",
+ "Mit {0} wärst du zur Dame umgewandelt.": "{0} would have promoted to a queen.",
+ "{0} hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.": "{0} would have checked Black and pushed him back on the defensive.",
+ "Mit {0} hättest du eine Figur ins Spiel gebracht.": "With {0} you would have brought a piece into play.",
+ "{0} hätte die Dame verbunden und den Turm frei gemacht.": "{0} would have connected the queen and freed the rook.",
+ "{0} war der stärkere Zug.": "{0} was the stronger move.",
+ "Du nimmst {0} auf {1} – das ist der stärkste Zug hier.": "You take {0} on {1} – that is the strongest move here.",
+ "Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.": "Castling at the right time: the king is safe and the rook joins the game.",
+ "Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.": "A check, and the right one: {0} puts Black under pressure.",
+ "Guter Zug, der hält mit dem Besten mit.": "Good move, that keeps up with the best.",
+ "Stark, mehr gibt diese Stellung gerade nicht her.": "Strong – this position does not offer more right now.",
+ "Nichts zu meckern, das ist einer der besten Züge hier.": "Nothing to complain about, that is one of the best moves here.",
+ "Passt, der Zug stellt deine Figuren vernünftig auf.": "Fine, that move puts your pieces in sensible places.",
+ "Sauber, genau das hätte ich auch gespielt.": "Clean, exactly what I would have played.",
+ "Nichts zu meckern, das ist der beste Zug hier.": "Nothing to complain about, that is the best move here.",
+ "Gut gesehen, ich hätte es genauso gemacht.": "Well spotted, I would have done the same.",
+ "Genau so. Da gibt es nichts zu verbessern.": "Exactly that. Nothing to improve.",
+ "Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.": "Mate! {0} – Black has no answer left. That is how you finish a game.",
+ "Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.": "Careful, that allows mate: {0}. You have to prevent that move.",
+ "Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.": "Careful: {1} on {0} is now undefended – Black takes it with {3}.",
+ "Zurücknehmen bringt dir nichts mehr.": "Taking back does not help you any more.",
+ "Du kannst nicht zurücknehmen.": "You cannot take back.",
+ "Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.": "{1} on {0} was already attacked before – this move does not save it. Black captures with {3}.",
+ "Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.": "Promoting to a queen was clearly stronger than {0} – rook, bishop and knight are worth much less.",
+ "Kein Fehler, aber es geht stärker.": "No mistake, but there is something stronger.",
+ "Solide, trotzdem gibt es mehr.": "Solid, though there is more in the position.",
+ "In Ordnung, nur nicht das Beste.": "Fine, just not the best.",
+ "gleich stark wie deiner": "just as strong as yours",
+ "mein Favorit, deiner ist aber gut": "my favourite, but yours is good too",
+ "{0} · Aufgabe {1}": "{0} · Puzzle {1}",
+ "{0} von {1} Aufgaben gelöst.": "{0} of {1} puzzles solved.",
+ "Gelöst!": "Solved!",
+ "Noch nicht. Tipp: {0}": "Not yet. Hint: {0}",
+ "Das ist es nicht. Versuch es nochmal.": "That is not it. Try again.",
+ "Figur eingestellt": "Hanging piece",
+ "Angegriffene Figur stehen gelassen": "Left an attacked piece standing",
+ "Matt zugelassen": "Allowed mate",
+ "Umwandlung verdorben": "Spoiled a promotion",
+ "Schlag übersehen": "Missed a capture",
+ "Schach übersehen": "Missed a check",
+ "Rochade verpasst": "Missed castling",
+ "Besserer Zug verpasst": "Missed a better move",
+ "Ungenauigkeit": "Inaccuracy",
+ "Sonstiges": "Other",
+ "Gespeichert in deinem Konto <b>@{0}</b>.": "Saved in your account <b>@{0}</b>.",
+ "Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.": "For a trend I need at least one game with three rated moves.",
+ "Es geht bergauf: die letzten Partien sind <b>{0} Prozentpunkte</b> besser bewertet als die davor.": "Trending up: the last games are rated <b>{0} percentage points</b> better than the ones before.",
+ "Zuletzt etwas schwächer: <b>{0} Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.": "A bit weaker lately: <b>{0} percentage points</b> fewer good moves than in the games before. That is normal – look at the error sources above.",
+ "Dein Niveau ist stabil bei <b>{0} %</b> guten Zügen.": "Your level is steady at <b>{0}%</b> good moves.",
+ "Der Verlust pro Zug ist zuletzt um {0} Bauer gesunken.": "The loss per move went down by {0} pawn recently.",
+ "Bisher <b>{0}</b> Partie mit zusammen {1} bewerteten Zügen.": "So far <b>{0}</b> game with {1} rated moves in total.",
+ "Bisher <b>{0}</b> Partien mit zusammen {1} bewerteten Zügen.": "So far <b>{0}</b> games with {1} rated moves in total.",
+ "Balken = Anteil guter Züge pro Partie, links die älteste.": "Bars = share of good moves per game, oldest on the left.",
+ "Partie {0}: {1} % gute Züge": "Game {0}: {1}% good moves",
+ "Einen Moment …": "One moment …",
+ "Konto wird erstellt …": "Creating account …",
+ "Anmelden …": "Signing in …",
+ "Diese E-Mail hat schon ein Konto. Melde dich an.": "This email already has an account. Sign in.",
+ "E-Mail oder Passwort stimmt nicht.": "Email or password is not correct.",
+ "Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.": "The email is not confirmed yet. Check your inbox.",
+ "Das Passwort ist zu kurz (mindestens 6 Zeichen).": "The password is too short (at least 6 characters).",
+ "Zu viele Versuche. Warte einen Moment.": "Too many attempts. Wait a moment.",
+ "Keine Verbindung. Prüf dein Netz und versuch es nochmal.": "No connection. Check your network and try again.",
+ "Der Benutzername braucht mindestens 3 Zeichen.": "The username needs at least 3 characters.",
+ "Bitte eine gültige E-Mail-Adresse.": "Please enter a valid email address.",
+ "Das Passwort braucht mindestens 6 Zeichen.": "The password needs at least 6 characters.",
+ "Bitte E-Mail und Passwort eingeben.": "Please enter email and password.",
+ "Konto erstellt. Willkommen, @{0}!": "Account created. Welcome, @{0}!",
+ "Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.": "Account created. Confirm the email we sent you, then sign in.",
+ "Angemeldet als @{0}.": "Signed in as @{0}.",
+ "Angemeldet.": "Signed in.",
+ "Angemeldet, aber der Fortschritt ließ sich nicht laden: {0}": "Signed in, but the progress could not be loaded: {0}",
+ "Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.": "Signed out. Your progress stays saved in your account.",
+ "Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.": "Signed out. The latest progress could not be transferred and stays in this browser.",
+ "Einen Moment – Fortschritt wird gesichert …": "One moment – saving your progress …",
+ "Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.": "No connection – your progress is saved locally and sent later.",
+ "{0} %": "{0}%",
+ "Weiß": "White",
+ "Schwarz": "Black"
+}
+</script>
+
+<script>
+/* Sprache: Deutsch (Standard) und Englisch.
+   Alle englischen Texte stehen im JSON-Block #aambit-i18n, Schlüssel ist der deutsche Text. */
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'schach-lang';
+  var EN = {};
+  try {
+    var node = document.getElementById('aambit-i18n');
+    if (node) EN = JSON.parse(node.textContent) || {};
+  } catch (e) { EN = {}; }
+
+  var META = {
+    de: {
+      title: 'Aambit – spielen & lernen',
+      desc: 'Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.'
+    },
+    en: {
+      title: 'Aambit – play & learn',
+      desc: 'Chess in your browser: play against the computer or two players on one device, learn the rules and solve tactics puzzles.'
+    }
+  };
+
+  /* Bereiche, die das Spiel selbst mit Text füllt – die übersetzt JavaScript. */
+  var SKIP_IDS = {
+    moves: 1, 'status-text': 1, 'hint-line': 1, 'referee-say': 1, 'referee-alt': 1, 'referee-rating': 1,
+    'foresee-stats': 1, 'account-label': 1, 'puzzle-title': 1, 'puzzle-prompt': 1, 'puzzle-feedback': 1,
+    'puzzle-progress': 1, 'puzzle-status-text': 1, 'analyse-stats': 1, 'analyse-source': 1, 'analyse-cats': 1,
+    'analyse-trend': 1, 'analyse-trend-note': 1, 'profile-name': 1, 'profile-mail': 1, 'profile-stats': 1,
+    'auth-msg': 1, 'aambit-i18n': 1
+  };
+  var ATTRS = ['aria-label', 'title', 'placeholder'];
+
+  var lang = 'de';
+  var listeners = [];
+  var htmlRecords = [];
+  var attrRecords = [];
+  var applied = false;
+
+  function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function has(k) { return Object.prototype.hasOwnProperty.call(EN, k); }
+
+  function interpolate(s, vars) {
+    if (!vars) return s;
+    return String(s).replace(/\{(\d+)\}/g, function (m, i) {
+      return vars[i] === undefined || vars[i] === null ? m : String(vars[i]);
+    });
+  }
+
+  /* Übersetzt einen deutschen Text. Ohne Platzhalter reicht der Text selbst als Schlüssel. */
+  function t(de, vars) {
+    var out = de;
+    if (lang !== 'de') {
+      var k = norm(de);
+      if (has(k)) out = EN[k];
+    }
+    return interpolate(out, vars);
+  }
+
+  function walk(el) {
+    if (!el || el.nodeType !== 1) return;
+    var tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'svg' || tag === 'SVG') return;
+    if (el.id && SKIP_IDS[el.id]) return;
+
+    var html = norm(el.innerHTML);
+    if (html && has(html)) {
+      if (!el.__deHtml) { el.__deHtml = el.innerHTML; htmlRecords.push(el); }
+      el.innerHTML = EN[html];
+      return;
+    }
+
+    for (var a = 0; a < ATTRS.length; a++) {
+      var name = ATTRS[a];
+      if (!el.hasAttribute(name)) continue;
+      var val = el.getAttribute(name);
+      if (!val) continue;
+      var key = norm(val);
+      if (!has(key)) continue;
+      if (!el.__deAttr) { el.__deAttr = {}; attrRecords.push(el); }
+      if (el.__deAttr[name] === undefined) el.__deAttr[name] = val;
+      el.setAttribute(name, EN[key]);
+    }
+
+    var kids = el.children;
+    for (var i = 0; i < kids.length; i++) walk(kids[i]);
+  }
+
+  function applyDom() {
+    if (applied) return;
+    walk(document.querySelector('.app') || document.body);
+    applied = true;
+  }
+
+  function restoreDom() {
+    var i;
+    for (i = 0; i < htmlRecords.length; i++) {
+      var el = htmlRecords[i];
+      if (el.__deHtml !== undefined) el.innerHTML = el.__deHtml;
+    }
+    for (i = 0; i < attrRecords.length; i++) {
+      var e2 = attrRecords[i];
+      for (var name in e2.__deAttr) {
+        if (e2.__deAttr.hasOwnProperty(name)) e2.setAttribute(name, e2.__deAttr[name]);
+      }
+    }
+    applied = false;
+  }
+
+  function setMeta(attr, name, content) {
+    var el = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (el) el.setAttribute('content', content);
+  }
+
+  function renderToggle() {
+    var b = document.getElementById('lang-toggle');
+    if (!b) return;
+    b.textContent = lang === 'en' ? 'DE' : 'EN';
+    var label = lang === 'en' ? 'Auf Deutsch umschalten' : 'Auf Englisch umschalten';
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+    b.setAttribute('lang', lang === 'en' ? 'de' : 'en');
+  }
+
+  function setLang(next) {
+    next = next === 'en' ? 'en' : 'de';
+    lang = next;
+    try { localStorage.setItem(STORE_KEY, next); } catch (e) { /* egal */ }
+    document.documentElement.setAttribute('lang', next);
+    var m = META[next];
+    document.title = m.title;
+    setMeta('name', 'description', m.desc);
+    setMeta('property', 'og:title', m.title);
+    setMeta('property', 'og:description', m.desc);
+    if (next === 'en') applyDom(); else restoreDom();
+    renderToggle();
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](next); } catch (e) { /* egal */ }
+    }
+  }
+
+  function init() {
+    var start = 'de';
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('lang') || ''; } catch (e) { q = ''; }
+    var stored = '';
+    try { stored = localStorage.getItem(STORE_KEY) || ''; } catch (e) { stored = ''; }
+    if (q === 'en' || q === 'de') start = q;
+    else if (stored === 'en') start = 'en';
+
+    var btn = document.getElementById('lang-toggle');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        setLang(lang === 'de' ? 'en' : 'de');
+      });
+    }
+    setLang(start);
+  }
+
+  window.AambitLang = {
+    get: function () { return lang; },
+    set: function (l) { setLang(l); },
+    toggle: function () { setLang(lang === 'de' ? 'en' : 'de'); },
+    t: t,
+    onChange: function (cb) { if (typeof cb === 'function') listeners.push(cb); }
+  };
+
+  init();
+})();
+
+</script>
+
 <script>
 /* Schach-Website: Spiellogik, Oberfläche, Lektionen, Taktikaufgaben */
 (function () {
@@ -1839,6 +2258,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
   var LEVELS = { 1: { depth: 2, margin: 150 }, 2: { depth: 3, margin: 40 }, 3: { depth: 4, margin: 0 } };
   var STORE_KEY = 'schach-v1';
+  var T = window.AambitLang.t;
+  var LANG = window.AambitLang.get;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -1980,7 +2401,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       targets: {},
       lastMove: null,
       over: false,
-      result: '',
+      result: null,
       thinking: false,
       pendingAI: null,
       guessing: false,
@@ -2000,31 +2421,42 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (!legal.length) {
       game.over = true;
       if (Chess.inCheck(game.state, game.state.turn)) {
-        game.result = 'Schachmatt – ' + (game.state.turn === 'w' ? 'Schwarz' : 'Weiß') + ' gewinnt.';
+        game.result = { code: 'mate', winner: game.state.turn === 'w' ? 'b' : 'w' };
       } else {
-        game.result = 'Patt – unentschieden.';
+        game.result = { code: 'stalemate' };
       }
       return;
     }
-    if (game.state.halfmove >= 100) { game.over = true; game.result = 'Remis (50-Züge-Regel).'; return; }
-    if (Chess.insufficientMaterial(game.state)) { game.over = true; game.result = 'Remis – zu wenig Material zum Mattsetzen.'; return; }
+    if (game.state.halfmove >= 100) { game.over = true; game.result = { code: 'fifty' }; return; }
+    if (Chess.insufficientMaterial(game.state)) { game.over = true; game.result = { code: 'material' }; return; }
     var counts = {};
     var states = game.history.map(function (h) { return h.state; }).concat([game.state]);
     for (var i = 0; i < states.length; i++) {
       var k = posKey(states[i]);
       counts[k] = (counts[k] || 0) + 1;
-      if (counts[k] >= 3) { game.over = true; game.result = 'Remis – dreimal dieselbe Stellung.'; return; }
+      if (counts[k] >= 3) { game.over = true; game.result = { code: 'repetition' }; return; }
     }
   }
 
+  function resultText(r) {
+    if (!r) return '';
+    if (r.code === 'mate') return T(r.winner === 'w' ? 'Schachmatt – Weiß gewinnt.' : 'Schachmatt – Schwarz gewinnt.');
+    if (r.code === 'stalemate') return T('Patt – unentschieden.');
+    if (r.code === 'fifty') return T('Remis (50-Züge-Regel).');
+    if (r.code === 'material') return T('Remis – zu wenig Material zum Mattsetzen.');
+    if (r.code === 'repetition') return T('Remis – dreimal dieselbe Stellung.');
+    return '';
+  }
+
   function statusInfo() {
-    if (game.over) return { dot: 'none', text: game.result };
-    if (game.guessing) return { dot: game.state.turn === 'w' ? 'w' : 'b', text: 'Was zieht der Computer? Klick auf das Feld, das du erwartest.' };
-    if (game.thinking) return { dot: 'b', text: 'Computer denkt …' };
+    if (game.over) return { dot: 'none', text: resultText(game.result) };
+    if (game.guessing) return { dot: game.state.turn === 'w' ? 'w' : 'b', text: T('Was zieht der Computer? Klick auf das Feld, das du erwartest.') };
+    if (game.thinking) return { dot: 'b', text: T('Computer denkt …') };
     var turn = game.state.turn;
     var check = Chess.inCheck(game.state, turn);
-    if (settings.mode === 'ai' && turn === 'b') return { dot: 'b', text: 'Computer am Zug' + (check ? ' – Schach!' : '') };
-    return { dot: turn === 'w' ? 'w' : 'b', text: (turn === 'w' ? 'Weiß' : 'Schwarz') + ' am Zug' + (check ? ' – Schach!' : '') };
+    if (settings.mode === 'ai' && turn === 'b') return { dot: 'b', text: T(check ? 'Computer am Zug – Schach!' : 'Computer am Zug') };
+    var side = turn === 'w' ? T('Weiß') : T('Schwarz');
+    return { dot: turn === 'w' ? 'w' : 'b', text: T(check ? '{0} am Zug – Schach!' : '{0} am Zug', [side]) };
   }
 
   function renderGame() {
@@ -2052,18 +2484,18 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     renderMoves();
     $('#btn-undo').disabled = !game.history.length;
     $('#foresee-stats').textContent = store.tries
-      ? 'Vorausschau: ' + store.hits + ' von ' + store.tries + ' Zügen richtig erraten.'
-      : 'Vorausschau: noch keine Versuche.';
+      ? T('Vorausschau: {0} von {1} Zügen richtig erraten.', [store.hits, store.tries])
+      : T('Vorausschau: noch keine Versuche.');
   }
 
   function renderMoves() {
     var el = $('#moves');
-    if (!game.history.length) { el.innerHTML = '<li class="empty">Noch keine Züge.</li>'; return; }
+    if (!game.history.length) { el.innerHTML = '<li class="empty">' + esc(T('Noch keine Züge.')) + '</li>'; return; }
     var html = '';
     for (var i = 0; i < game.history.length; i += 2) {
       var n = Math.floor(i / 2) + 1;
-      var w = game.history[i] ? game.history[i].san : '';
-      var b = game.history[i + 1] ? game.history[i + 1].san : '';
+      var w = game.history[i] ? Chess.toSAN(game.history[i].state, game.history[i].move) : '';
+      var b = game.history[i + 1] ? Chess.toSAN(game.history[i + 1].state, game.history[i + 1].move) : '';
       html += '<li><span class="num">' + n + '.</span><span class="mv">' + w + '</span><span class="mv">' + b + '</span></li>';
     }
     el.innerHTML = html;
@@ -2081,10 +2513,24 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     k: { nom: 'König', akk: 'König', dat: 'König', artNom: 'der', artDat: 'dem' }
   };
 
-  function nomPiece(t) { var p = PIECE_DE[t]; return p.artNom + ' ' + p.nom; }
-  function akkPiece(t) { var p = PIECE_DE[t]; return (t === 'q' ? 'die ' : 'den ') + p.akk; }
-  function datPiece(t) { var p = PIECE_DE[t]; return p.artDat + ' ' + p.dat; }
-  function pronoun(t) { return t === 'q' ? 'sie' : 'ihn'; }
+  var PIECE_EN = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+  function nomPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return p.artNom + ' ' + p.nom;
+  }
+  function akkPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return (t === 'q' ? 'die ' : 'den ') + p.akk;
+  }
+  function datPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return p.artDat + ' ' + p.dat;
+  }
+  function pronoun(t) {
+    if (LANG() === 'en') return 'it';
+    return t === 'q' ? 'sie' : 'ihn';
+  }
   function isCastle(move) {
     return Chess.typeOf(move.piece) === 'k' && Math.abs(move.to - move.from) === 2;
   }
@@ -2129,49 +2575,77 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     return null;
   }
 
-  /* Warum war der beste Zug besser? */
-  function whyBest(before, best) {
-    var m = best.move;
-    var bestSan = Chess.toSAN(before, m);
-    var ns = Chess.makeMove(before, m);
-    var t = Chess.typeOf(m.piece);
-    if (Chess.inCheck(ns, ns.turn) && !Chess.legalMoves(ns).length) return 'Mit ' + bestSan + ' wäre es Matt gewesen.';
-    if (m.captured) return 'Mit ' + bestSan + ' hättest du ' + akkPiece(Chess.typeOf(m.captured)) + ' auf ' + Chess.idxToSq(m.to) + ' geschlagen.';
-    if (isCastle(m)) return 'Die Rochade ' + bestSan + ' hätte deinen König in Sicherheit gebracht.';
-    if (m.promo) return 'Mit ' + bestSan + ' wärst du zur Dame umgewandelt.';
-    if (Chess.inCheck(ns, ns.turn)) return bestSan + ' hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.';
-    if (m.from >= 56 && (t === 'n' || t === 'b')) {
-      return 'Mit ' + bestSan + ' hättest du eine Figur ins Spiel gebracht.';
+  /* Warum war der beste Zug besser? (Text in der aktuellen Sprache) */
+  function whyBestText(rep) {
+    if (rep.bestIsMate) return T('Mit {0} wäre es Matt gewesen.', [rep.bestSan]);
+    if (rep.bestCapturedType) return T('Mit {0} hättest du {1} auf {2} geschlagen.', [rep.bestSan, akkPiece(rep.bestCapturedType), Chess.idxToSq(rep.bestTo)]);
+    if (rep.bestIsCastle) return T('Die Rochade {0} hätte deinen König in Sicherheit gebracht.', [rep.bestSan]);
+    if (rep.bestPromo) return T('Mit {0} wärst du zur Dame umgewandelt.', [rep.bestSan]);
+    if (rep.bestGivesCheck) return T('{0} hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.', [rep.bestSan]);
+    if (rep.bestFrom >= 56 && (rep.bestType === 'n' || rep.bestType === 'b')) {
+      return T('Mit {0} hättest du eine Figur ins Spiel gebracht.', [rep.bestSan]);
     }
-    if (m.from >= 56 && t === 'q') {
-      return bestSan + ' hätte die Dame verbunden und den Turm frei gemacht.';
+    if (rep.bestFrom >= 56 && rep.bestType === 'q') {
+      return T('{0} hätte die Dame verbunden und den Turm frei gemacht.', [rep.bestSan]);
     }
-    return bestSan + ' war der stärkere Zug.';
+    return T('{0} war der stärkere Zug.', [rep.bestSan]);
   }
 
   /* Lob für einen Zug, der (fast) der beste ist */
-  function praiseText(before, move, san, hasAlt) {
-    if (move.captured) {
-      return 'Du nimmst ' + akkPiece(Chess.typeOf(move.captured)) + ' auf ' + Chess.idxToSq(move.to) + ' – das ist der stärkste Zug hier.';
+  function praiseTextFor(rep) {
+    if (rep.capturedType) {
+      return T('Du nimmst {0} auf {1} – das ist der stärkste Zug hier.', [akkPiece(rep.capturedType), Chess.idxToSq(rep.toSq)]);
     }
-    if (isCastle(move)) return 'Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.';
-    var ns = Chess.makeMove(before, move);
-    if (Chess.inCheck(ns, ns.turn)) return 'Schach, und zwar das richtige: ' + san + ' setzt Schwarz unter Druck.';
-    var lines = hasAlt ? [
-      'Guter Zug, der hält mit dem Besten mit.',
-      'Stark, mehr gibt diese Stellung gerade nicht her.',
-      'Nichts zu meckern, das ist einer der besten Züge hier.',
-      'Passt, der Zug stellt deine Figuren vernünftig auf.'
+    if (rep.isCastleMove) return T('Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.');
+    if (rep.givesCheck) return T('Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.', [rep.san]);
+    var lines = rep.altMove ? [
+      T('Guter Zug, der hält mit dem Besten mit.'),
+      T('Stark, mehr gibt diese Stellung gerade nicht her.'),
+      T('Nichts zu meckern, das ist einer der besten Züge hier.'),
+      T('Passt, der Zug stellt deine Figuren vernünftig auf.')
     ] : [
-      'Sauber, genau das hätte ich auch gespielt.',
-      'Nichts zu meckern, das ist der beste Zug hier.',
-      'Gut gesehen, ich hätte es genauso gemacht.',
-      'Genau so. Da gibt es nichts zu verbessern.'
+      T('Sauber, genau das hätte ich auch gespielt.'),
+      T('Nichts zu meckern, das ist der beste Zug hier.'),
+      T('Gut gesehen, ich hätte es genauso gemacht.'),
+      T('Genau so. Da gibt es nichts zu verbessern.')
     ];
-    return lines[(move.from * 3 + move.to * 5) % lines.length];
+    return lines[(rep.fromSq * 3 + rep.toSq * 5) % lines.length];
   }
 
-  /* Bewertet einen Zug und schreibt einen Kommentar dazu */
+  /* Baut Rustys Kommentar aus den gespeicherten Fakten – so lässt er sich
+     beim Sprachwechsel neu schreiben. */
+  function reportText(rep) {
+    var say = '';
+    var altNote = '';
+    if (rep.isMate) {
+      say = T('Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', [rep.san]);
+    } else if (rep.mateThreatSan) {
+      say = T('Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.', [rep.mateThreatSan]);
+    } else if (rep.threat && rep.threat.net >= 100) {
+      var sq = Chess.idxToSq(rep.threat.to);
+      if (!rep.threat.preexisting) {
+        say = T('Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]) +
+          ' ' + T(rep.threat.defended ? 'Zurücknehmen bringt dir nichts mehr.' : 'Du kannst nicht zurücknehmen.');
+      } else {
+        say = T('Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]);
+      }
+    } else if (rep.diff <= 70) {
+      say = praiseTextFor(rep);
+      if (rep.altMove) altNote = T(rep.diff <= 25 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut');
+    } else if (rep.promoBad) {
+      say = T('Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.', [rep.san]);
+    } else if (rep.diff <= 130) {
+      var lead = [T('Kein Fehler, aber es geht stärker.'), T('Solide, trotzdem gibt es mehr.'), T('In Ordnung, nur nicht das Beste.')];
+      say = lead[(rep.fromSq + rep.toSq) % lead.length] + ' ' + whyBestText(rep);
+    } else {
+      say = whyBestText(rep);
+    }
+    return { label: T(rep.label), say: say, altMove: rep.altMove, altNote: altNote };
+  }
+
+  /* Bewertet einen Zug und sammelt die Fakten für den Kommentar */
   function refereeReport(before, move) {
     /* Erst flach rechnen. Nur wenn es nach Fehler aussieht, tiefer nachschauen. */
     var quick = Chess.bestMove(before, { depth: 2, margin: 0 });
@@ -2187,9 +2661,44 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var sameMove = best.move.from === move.from && best.move.to === move.to &&
       (best.move.promo || '') === (move.promo || '');
     var after = Chess.makeMove(before, move);
+    var isMate = Chess.inCheck(after, after.turn) && !Chess.legalMoves(after).length;
+    var bestAfter = Chess.makeMove(before, best.move);
+    var bestIsMate = Chess.inCheck(bestAfter, bestAfter.turn) && !Chess.legalMoves(bestAfter).length;
 
-    if (Chess.inCheck(after, after.turn) && !Chess.legalMoves(after).length) {
-      return { kind: 'good', label: 'Matt', say: 'Matt! ' + san + ' – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', altMove: null, altNote: '', cat: 'other', cpl: 0 };
+    var rep = {
+      san: san,
+      bestSan: bestSan,
+      diff: diff,
+      isMate: isMate,
+      givesCheck: !isMate && Chess.inCheck(after, after.turn),
+      mateThreatSan: null,
+      threat: null,
+      capturedType: move.captured ? Chess.typeOf(move.captured) : null,
+      toSq: move.to,
+      fromSq: move.from,
+      isCastleMove: isCastle(move),
+      promoBad: !!(move.promo && move.promo !== 'q'),
+      bestIsMate: bestIsMate,
+      bestGivesCheck: !bestIsMate && Chess.inCheck(bestAfter, bestAfter.turn),
+      bestCapturedType: best.move.captured ? Chess.typeOf(best.move.captured) : null,
+      bestTo: best.move.to,
+      bestFrom: best.move.from,
+      bestIsCastle: isCastle(best.move),
+      bestPromo: !!best.move.promo,
+      bestType: Chess.typeOf(best.move.piece),
+      altMove: sameMove ? null : bestSan,
+      cat: 'other',
+      cpl: 0,
+      kind: 'good',
+      label: 'Guter Zug'
+    };
+
+    if (isMate) {
+      rep.label = 'Matt';
+      rep.cat = 'other';
+      rep.cpl = 0;
+      rep.altMove = null;
+      return rep;
     }
 
     var mateThreat = null, threat = null;
@@ -2211,33 +2720,10 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     else if (threat && threat.net >= 280 && kind !== 'bad') { kind = 'bad'; label = 'Fehler'; }
     else if (!mateThreat && kind === 'bad' && best.score <= -800) { kind = 'warn'; label = 'Ungenau'; }
 
-    var altMove = sameMove ? null : bestSan;
-    var altNote = '';
-    var say;
-
-    if (mateThreat) {
-      say = 'Achtung, das lässt Matt zu: ' + Chess.toSAN(after, mateThreat) + '. Diesen Zug musst du verhindern.';
-    } else if (threat && threat.net >= 100) {
-      var sq = Chess.idxToSq(threat.to);
-      if (!threat.preexisting) {
-        say = 'Achtung: auf ' + sq + ' steht jetzt ' + nomPiece(threat.victim) + ' ungedeckt – Schwarz schlägt ' +
-          pronoun(threat.victim) + ' mit ' + datPiece(threat.attacker) + '.' +
-          (threat.defended ? ' Zurücknehmen bringt dir nichts mehr.' : ' Du kannst nicht zurücknehmen.');
-      } else {
-        say = 'Auf ' + sq + ' war ' + nomPiece(threat.victim) + ' schon vorher angegriffen – dieser Zug rettet ' +
-          pronoun(threat.victim) + ' nicht. Schwarz schlägt mit ' + datPiece(threat.attacker) + '.';
-      }
-    } else if (diff <= 70) {
-      say = praiseText(before, move, san, !!altMove);
-      if (altMove) altNote = diff <= 25 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut';
-    } else if (move.promo && move.promo !== 'q') {
-      say = 'Die Umwandlung zur Dame war klar stärker als ' + san + ' – Turm, Läufer und Springer sind deutlich weniger wert.';
-    } else if (diff <= 130) {
-      var lead = ['Kein Fehler, aber es geht stärker. ', 'Solide, trotzdem gibt es mehr. ', 'In Ordnung, nur nicht das Beste. '];
-      say = lead[(move.from + move.to) % lead.length] + whyBest(before, best);
-    } else {
-      say = whyBest(before, best);
-    }
+    rep.kind = kind;
+    rep.label = label;
+    rep.mateThreatSan = mateThreat ? Chess.toSAN(after, mateThreat) : null;
+    rep.threat = threat;
 
     /* Fehlerquelle fuer die Analyse */
     var cat;
@@ -2251,11 +2737,13 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if ((kind === 'bad' || kind === 'warn') && cat === 'missed_best' && best.move) {
       var bm = best.move;
       if (bm.captured) cat = 'missed_capture';
-      else if (Chess.inCheck(Chess.makeMove(before, bm), Chess.makeMove(before, bm).turn)) cat = 'missed_check';
+      else if (rep.bestGivesCheck || rep.bestIsMate) cat = 'missed_check';
       else if (isCastle(bm)) cat = 'missed_castle';
     }
 
-    return { kind: kind, label: label, say: say, altMove: altMove, altNote: altNote, cat: cat, cpl: Math.round(diff) };
+    rep.cat = cat;
+    rep.cpl = Math.round(diff);
+    return rep;
   }
 
   /* ---------- Rusty: Anzeige ---------- */
@@ -2269,33 +2757,40 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function refereeIdle(text, label, kind) {
+  var lastIdle = null;
+  var lastReport = null;
+
+  /* Texte werden als Funktion übergeben, damit sie beim Sprachwechsel neu entstehen. */
+  function refereeIdle(textFn, labelFn, kind) {
     refToken++;
+    lastIdle = { textFn: textFn, labelFn: labelFn, kind: kind || 'idle' };
     refEl.dataset.kind = kind || 'idle';
     refEl.dataset.state = 'idle';
-    refRating.textContent = label || 'Bereit';
-    refSay.textContent = text;
+    refRating.textContent = labelFn ? labelFn() : T('Bereit');
+    refSay.textContent = textFn ? textFn() : '';
     refAlt.hidden = true;
     refAlt.textContent = '';
   }
 
   function refereeThinking() {
+    lastIdle = null;
     refEl.dataset.state = 'thinking';
-    refRating.textContent = 'Prüft';
+    refRating.textContent = T('Prüft');
   }
 
   function refereeShow(rep) {
+    lastReport = rep;
+    var view = reportText(rep);
     refEl.dataset.kind = rep.kind;
     refEl.dataset.state = 'speaking';
-    refRating.textContent = rep.label;
-    refSay.textContent = rep.say;
-    if (rep.altMove) {
-      refAlt.hidden = false;
-      refAlt.innerHTML = 'Ich hätte <b>' + esc(rep.altMove) + '</b> gespielt' +
-        (rep.altNote ? ' – ' + esc(rep.altNote) + '.' : '.');
+    refRating.textContent = view.label;
+    refSay.textContent = view.say;
+    refAlt.hidden = false;
+    if (view.altMove) {
+      refAlt.innerHTML = T('Ich hätte <b>{0}</b> gespielt', [esc(view.altMove)]) +
+        (view.altNote ? ' – ' + esc(view.altNote) + '.' : '.');
     } else {
-      refAlt.hidden = false;
-      refAlt.innerHTML = 'Ich hätte genauso gezogen.';
+      refAlt.innerHTML = T('Ich hätte genauso gezogen.');
     }
     setTimeout(function () {
       if (refEl.dataset.state === 'speaking') refEl.dataset.state = 'ready';
@@ -2326,28 +2821,39 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       try { rep = refereeReport(before, move); } catch (e) { rep = null; }
       if (token !== refToken) return;
       if (rep) { refereeShow(rep); logReferee(rep); }
-      else refereeIdle('Diesen Zug kann ich gerade nicht beurteilen.', 'Bereit');
+      else refereeIdle(function () { return T('Diesen Zug kann ich gerade nicht beurteilen.'); }, function () { return T('Bereit'); });
     }, 40);
   }
 
   function refereeResult() {
     if (!game || !game.result) return;
-    if (/Schachmatt/.test(game.result)) {
-      var won = /Weiß gewinnt/.test(game.result);
-      refereeIdle(won
-        ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.'
-        : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?', won ? 'Gewonnen' : 'Verloren', won ? 'good' : 'bad');
+    var r = game.result;
+    lastReport = null;
+    if (r.code === 'mate') {
+      var won = r.winner === 'w';
+      refereeIdle(
+        function () { return T(won ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.' : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?'); },
+        function () { return T(won ? 'Gewonnen' : 'Verloren'); },
+        won ? 'good' : 'bad');
     } else {
-      refereeIdle(game.result + ' Noch eine Partie?', 'Remis', 'ok');
+      refereeIdle(
+        function () { return resultText(r) + ' ' + T('Noch eine Partie?'); },
+        function () { return T('Remis'); },
+        'ok');
     }
   }
 
   function refereeGreeting() {
+    lastReport = null;
     if (settings.mode === 'two') {
-      refereeIdle('Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.', 'Bereit');
+      refereeIdle(
+        function () { return T('Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.'); },
+        function () { return T('Bereit'); });
       return;
     }
-    refereeIdle('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.', 'Bereit');
+    refereeIdle(
+      function () { return T('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.'); },
+      function () { return T('Bereit'); });
   }
 
   function commit(move) {
@@ -2407,8 +2913,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (hit) store.hits += 1;
     saveStore();
     game.msg = hit
-      ? 'Getroffen! Der Computer zieht ' + san + '.'
-      : 'Daneben – der Computer zieht ' + san + ' (Feld ' + Chess.idxToSq(mv.to) + ').';
+      ? T('Getroffen! Der Computer zieht {0}.', [san])
+      : T('Daneben – der Computer zieht {0} (Feld {1}).', [san, Chess.idxToSq(mv.to)]);
     game.msgKind = hit ? 'good' : 'warn';
     playAI();
   }
@@ -2497,7 +3003,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     hidePromo();
     renderGame();
     if (game.over) refereeResult();
-    else refereeIdle('Zug zurückgenommen. Ich schaue mir die neue Stellung an.', 'Bereit');
+    else refereeIdle(function () { return T('Zug zurückgenommen. Ich schaue mir die neue Stellung an.'); }, function () { return T('Bereit'); });
   });
 
   $('#btn-flip').addEventListener('click', function () {
@@ -2510,7 +3016,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var res = Chess.bestMove(game.state, { depth: 3, margin: 0 });
     if (!res) return;
     game.hint = { from: res.move.from, to: res.move.to };
-    game.msg = 'Vorschlag: ' + Chess.toSAN(game.state, res.move) + ' – überleg, was dieser Zug droht.';
+    game.msg = T('Vorschlag: {0} – überleg, was dieser Zug droht.', [Chess.toSAN(game.state, res.move)]);
     game.msgKind = '';
     renderGame();
   });
@@ -2602,6 +3108,52 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     }
   ];
 
+  /* Englische Fassung der Aufgaben – Reihenfolge und Lösung bleiben gleich. */
+  var PUZZLE_EN = {
+    'grundreihe-turm': {
+      title: 'Mate in 1',
+      prompt: 'White to move. How does White mate?',
+      hint: 'Look at the 8th rank – the black king has no square left there.',
+      explain: 'Rb8# – the rook controls the 8th rank and its own pawns block every escape square.'
+    },
+    'grundreihe-dame': {
+      title: 'Mate in 1',
+      prompt: 'White to move. How does White mate?',
+      hint: 'The queen only needs one square on the 8th rank.',
+      explain: 'Qd8# – the queen controls the whole 8th rank.'
+    },
+    'ersticktes-matt': {
+      title: 'Mate in 1',
+      prompt: 'White to move. The knight can do it.',
+      hint: 'The black king suffocates behind his own pieces.',
+      explain: 'Nf7# – smothered mate: rook and pawns take every square from the king.'
+    },
+    'tausch-d8': {
+      title: 'Mate in 1',
+      prompt: 'White to move. The rook may capture.',
+      hint: 'Take the rook – that opens the 8th rank.',
+      explain: 'Rxd8# – after the capture the back rank is open and the king is trapped.'
+    },
+    'gabel-springer': {
+      title: 'Tactic: fork',
+      prompt: 'White to move. Win the rook with a fork.',
+      hint: 'The knight must attack king and rook at the same time.',
+      explain: 'Nc7+ – check and at the same time an attack on the rook on a8. The fork.'
+    },
+    'fessel-laeufer': {
+      title: 'Tactic: pin',
+      prompt: 'White to move. Pin the knight to the king.',
+      hint: 'The bishop is still at home. On which diagonal are the knight on c6 and the king on e8?',
+      explain: 'Bb5 – the knight on c6 may not move away any more, or the king is in check.'
+    }
+  };
+
+  function pz(key) {
+    var def = puzzle.def;
+    if (LANG() === 'en' && PUZZLE_EN[def.id] && PUZZLE_EN[def.id][key]) return PUZZLE_EN[def.id][key];
+    return def[key];
+  }
+
   var puzzle = null;
 
   function loadPuzzle(i) {
@@ -2615,19 +3167,35 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       targets: {},
       solved: !!store.solved[def.id],
       wrong: 0,
-      done: false
+      done: false,
+      fb: null
     };
-    $('#puzzle-title').textContent = def.title + ' · Aufgabe ' + (idx + 1);
-    $('#puzzle-prompt').textContent = def.prompt;
-    $('#puzzle-feedback').textContent = '';
-    $('#puzzle-feedback').className = 'feedback';
+    renderPuzzleTexts();
     renderPuzzle();
+  }
+
+  function renderPuzzleTexts() {
+    if (!puzzle) return;
+    $('#puzzle-title').textContent = T('{0} · Aufgabe {1}', [pz('title'), puzzle.index + 1]);
+    $('#puzzle-prompt').textContent = pz('prompt');
+    renderFeedback();
     renderProgress();
+  }
+
+  function renderFeedback() {
+    var el = $('#puzzle-feedback');
+    if (!el) return;
+    if (!puzzle || !puzzle.fb) { el.textContent = ''; el.className = 'feedback'; return; }
+    var fb = puzzle.fb;
+    el.className = 'feedback ' + (fb.kind === 'good' ? 'good' : 'bad');
+    if (fb.code === 'explain') el.textContent = pz('explain');
+    else if (fb.code === 'hint') el.textContent = T('Noch nicht. Tipp: {0}', [pz('hint')]);
+    else el.textContent = T('Das ist es nicht. Versuch es nochmal.');
   }
 
   function renderProgress() {
     var solved = PUZZLES.filter(function (p) { return store.solved[p.id]; }).length;
-    $('#puzzle-progress').textContent = solved + ' von ' + PUZZLES.length + ' Aufgaben gelöst.';
+    $('#puzzle-progress').textContent = T('{0} von {1} Aufgaben gelöst.', [solved, PUZZLES.length]);
   }
 
   function renderPuzzle() {
@@ -2639,8 +3207,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       checkIdx: checkIdx,
       coords: true
     });
-    var txt = puzzle.done ? 'Gelöst!' : 'Weiß am Zug';
-    $('#puzzle-status-text').textContent = txt;
+    $('#puzzle-status-text').textContent = puzzle.done ? T('Gelöst!') : T('Weiß am Zug');
   }
 
   function acceptMove(move) {
@@ -2669,20 +3236,16 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         puzzle.targets = {};
         store.solved[puzzle.def.id] = true;
         saveStore();
-        var fb = $('#puzzle-feedback');
-        fb.className = 'feedback good';
-        fb.textContent = puzzle.def.explain;
+        puzzle.fb = { kind: 'good', code: 'explain' };
+        renderFeedback();
         renderPuzzle();
         renderProgress();
       } else {
         puzzle.wrong += 1;
         puzzle.selected = -1;
         puzzle.targets = {};
-        var fb2 = $('#puzzle-feedback');
-        fb2.className = 'feedback bad';
-        fb2.textContent = puzzle.wrong >= 2
-          ? 'Noch nicht. Tipp: ' + puzzle.def.hint
-          : 'Das ist es nicht. Versuch es nochmal.';
+        puzzle.fb = { kind: 'bad', code: puzzle.wrong >= 2 ? 'hint' : 'wrong' };
+        renderFeedback();
         renderPuzzle();
       }
       return;
@@ -2716,7 +3279,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     document.documentElement.dataset.theme = store.theme;
     var btn = $('#theme-toggle');
     btn.textContent = store.theme === 'dark' ? '☀' : '☾';
-    btn.setAttribute('aria-label', store.theme === 'dark' ? 'Helles Design' : 'Dunkles Design');
+    btn.setAttribute('aria-label', T(store.theme === 'dark' ? 'Helles Design' : 'Dunkles Design'));
   }
   $('#theme-toggle').addEventListener('click', function () {
     store.theme = store.theme === 'dark' ? 'light' : 'dark';
@@ -2724,8 +3287,27 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     applyTheme();
   });
 
+  /* ---------- Sprache wechseln ---------- */
+  function onLanguageChange() {
+    Chess.setNotation(LANG());
+    applyTheme();
+    if (game) {
+      renderGame();
+      if (refEl.dataset.state === 'thinking') {
+        refereeThinking();
+      } else if (lastReport && refEl.dataset.state !== 'idle') {
+        refereeShow(lastReport);
+      } else if (lastIdle) {
+        refereeIdle(lastIdle.textFn, lastIdle.labelFn, lastIdle.kind);
+      }
+    }
+    if (puzzle) { renderPuzzleTexts(); renderPuzzle(); }
+  }
+  window.AambitLang.onChange(onLanguageChange);
+
   /* ---------- Start ---------- */
   window.AAMBIT_PUZZLE_COUNT = PUZZLES.length;
+  Chess.setNotation(LANG());
   applyTheme();
   renderForesee();
   renderMinis();
@@ -2744,6 +3326,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   var SUPABASE_URL = 'https://ivnusvmcivaryrrdvdvf.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_thuqn0j2-pimDRuFa_s4Ww_z_mdyyg5';
   var SESSION_KEY = 'schach-auth-v1';
+  var T = window.AambitLang.t;
+  var L = window.AambitLang;
 
   var A = window.Aambit;
   var session = null;
@@ -2807,7 +3391,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       user: {
         id: data.user.id,
         email: data.user.email || '',
-        username: (data.user.user_metadata && data.user.user_metadata.username) || ''
+        username: (data.user.user_metadata && data.user.user_metadata.username) || '',
+        lang: (data.user.user_metadata && data.user.user_metadata.lang) || ''
       }
     };
     writeSession(session);
@@ -2868,6 +3453,18 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   }
 
   /* ---------- Zug-Protokoll ---------- */
+  function fetchMe() {
+    return ensureToken().then(function (tok) {
+      return request('/auth/v1/user', { token: tok });
+    }).then(function (u) {
+      if (!u || !u.id || !session) return;
+      session.user.email = u.email || session.user.email;
+      session.user.username = (u.user_metadata && u.user_metadata.username) || session.user.username;
+      session.user.lang = (u.user_metadata && u.user_metadata.lang) || session.user.lang;
+      writeSession(session);
+    }).catch(function () { /* egal */ });
+  }
+
   function fetchMoves() {
     return ensureToken().then(function () {
       return request('/rest/v1/aambit_moves?select=game_id,verdict,category,cpl,created_at&order=created_at.asc&limit=1000');
@@ -2928,15 +3525,15 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var el = $('#auth-msg');
     if (el && session) {
       el.className = 'auth-msg is-bad';
-      el.textContent = 'Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.';
+      el.textContent = T('Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.');
     }
   }
 
   function renderAccount() {
     var loggedIn = !!session;
     accBtn.classList.toggle('is-in', loggedIn);
-    accLabel.textContent = loggedIn ? '@' + (session.user.username || session.user.email.split('@')[0]) : 'Anmelden';
-    accBtn.setAttribute('aria-label', loggedIn ? 'Konto: ' + (session.user.username || session.user.email) : 'Anmelden oder Konto erstellen');
+    accLabel.textContent = loggedIn ? '@' + (session.user.username || session.user.email.split('@')[0]) : T('Anmelden');
+    accBtn.setAttribute('aria-label', loggedIn ? T('Konto: {0}', [session.user.username || session.user.email]) : T('Anmelden oder Konto erstellen'));
     $('#auth-guest').hidden = loggedIn;
     $('#auth-profile').hidden = !loggedIn;
     if (loggedIn) {
@@ -2951,9 +3548,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var solved = 0;
     for (var k in p.solved) { if (p.solved[k]) solved += 1; }
     $('#profile-stats').innerHTML =
-      statHtml(solved + ' / ' + PUZZLE_COUNT(), 'Aufgaben gelöst') +
-      statHtml(p.games, 'Partien') +
-      statHtml(p.hits + ' / ' + p.tries, 'Vorausschau richtig');
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), T('Aufgaben gelöst')) +
+      statHtml(p.games, T('Partien')) +
+      statHtml(p.hits + ' / ' + p.tries, T('Vorausschau richtig'));
   }
   function PUZZLE_COUNT() { return (window.AAMBIT_PUZZLE_COUNT || 6); }
   function statHtml(value, label) {
@@ -2982,19 +3579,19 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     busy = on;
     $$('#form-login button, #form-signup button').forEach(function (b) {
       b.disabled = on;
-      if (on) { b.dataset.label = b.textContent; b.textContent = label || 'Einen Moment …'; }
+      if (on) { b.dataset.label = b.textContent; b.textContent = label || T('Einen Moment …'); }
       else if (b.dataset.label) { b.textContent = b.dataset.label; }
     });
   }
 
   function authError(e) {
     var msg = (e && e.message) || 'Unbekannter Fehler';
-    if (/already registered|already exists/i.test(msg)) return 'Diese E-Mail hat schon ein Konto. Melde dich an.';
-    if (/Invalid login credentials/i.test(msg)) return 'E-Mail oder Passwort stimmt nicht.';
-    if (/Email not confirmed/i.test(msg)) return 'Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.';
-    if (/Password should be at least/i.test(msg)) return 'Das Passwort ist zu kurz (mindestens 6 Zeichen).';
-    if (/rate limit|too many/i.test(msg)) return 'Zu viele Versuche. Warte einen Moment.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Keine Verbindung. Prüf dein Netz und versuch es nochmal.';
+    if (/already registered|already exists/i.test(msg)) return T('Diese E-Mail hat schon ein Konto. Melde dich an.');
+    if (/Invalid login credentials/i.test(msg)) return T('E-Mail oder Passwort stimmt nicht.');
+    if (/Email not confirmed/i.test(msg)) return T('Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.');
+    if (/Password should be at least/i.test(msg)) return T('Das Passwort ist zu kurz (mindestens 6 Zeichen).');
+    if (/rate limit|too many/i.test(msg)) return T('Zu viele Versuche. Warte einen Moment.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return T('Keine Verbindung. Prüf dein Netz und versuch es nochmal.');
     return msg;
   }
 
@@ -3005,10 +3602,10 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var username = ($('#signup-name').value || '').trim();
     var email = ($('#signup-email').value || '').trim();
     var pass = $('#signup-pass').value || '';
-    if (username.length < 3) { setMsg('Der Benutzername braucht mindestens 3 Zeichen.', 'bad'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Bitte eine gültige E-Mail-Adresse.', 'bad'); return; }
-    if (pass.length < 6) { setMsg('Das Passwort braucht mindestens 6 Zeichen.', 'bad'); return; }
-    setBusy(true, 'Konto wird erstellt …');
+    if (username.length < 3) { setMsg(T('Der Benutzername braucht mindestens 3 Zeichen.'), 'bad'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(T('Bitte eine gültige E-Mail-Adresse.'), 'bad'); return; }
+    if (pass.length < 6) { setMsg(T('Das Passwort braucht mindestens 6 Zeichen.'), 'bad'); return; }
+    setBusy(true, T('Konto wird erstellt …'));
     setMsg('');
     request('/auth/v1/signup', {
       method: 'POST', anon: true,
@@ -3016,9 +3613,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     }).then(function (data) {
       if (data && data.access_token) {
         applyAuth(data);
-        return afterLogin('Konto erstellt. Willkommen, @' + username + '!');
+        return afterLogin('Konto erstellt. Willkommen, @{0}!', [username]);
       }
-      setMsg('Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.', 'good');
+      setMsg(T('Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.'), 'good');
       $('#auth-tabs').querySelector('[data-auth="login"]').click();
       $('#login-email').value = email;
     }).catch(function (e) {
@@ -3031,22 +3628,24 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (busy) return;
     var email = ($('#login-email').value || '').trim();
     var pass = $('#login-pass').value || '';
-    if (!email || !pass) { setMsg('Bitte E-Mail und Passwort eingeben.', 'bad'); return; }
-    setBusy(true, 'Anmelden …');
+    if (!email || !pass) { setMsg(T('Bitte E-Mail und Passwort eingeben.'), 'bad'); return; }
+    setBusy(true, T('Anmelden …'));
     setMsg('');
     request('/auth/v1/token?grant_type=password', {
       method: 'POST', anon: true, body: { email: email, password: pass }
     }).then(function (data) {
       if (!data || !data.access_token) throw new Error('Anmeldung fehlgeschlagen');
       applyAuth(data);
-      return afterLogin('Angemeldet als @' + (session.user.username || email.split('@')[0]) + '.');
+      return afterLogin('Angemeldet als @{0}.', [session.user.username || email.split('@')[0]]);
     }).catch(function (e) {
       setMsg(authError(e), 'bad');
     }).then(function () { setBusy(false); });
   }
 
-  function afterLogin(greeting) {
+  function afterLogin(greeting, greetingVars) {
     renderAccount();
+    applyAccountLang();
+    if (!session.user.lang) saveAccountLang(L.get());
     var local = A.progress();
     return fetchProgress().then(function (remote) {
       var merged = mergeProgress(local, remote);
@@ -3068,9 +3667,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       }
     }).then(function () {
       renderAnalysis();
-      setMsg(greeting || 'Angemeldet.', 'good');
+      setMsg(greeting ? T(greeting, greetingVars) : T('Angemeldet.'), 'good');
     }).catch(function (e) {
-      setMsg('Angemeldet, aber der Fortschritt ließ sich nicht laden: ' + authError(e), 'bad');
+      setMsg(T('Angemeldet, aber der Fortschritt ließ sich nicht laden: {0}', [authError(e)]), 'bad');
       renderAnalysis();
     });
   }
@@ -3084,8 +3683,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     renderAccount();
     renderAnalysis();
     setMsg(ok
-      ? 'Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.'
-      : 'Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.', ok ? 'good' : 'bad');
+      ? T('Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.')
+      : T('Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.'), ok ? 'good' : 'bad');
     if (token) request('/auth/v1/logout', { method: 'POST', token: token }).catch(function () { /* egal */ });
   }
 
@@ -3093,7 +3692,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var token = session && session.access_token;
     if (!token) { finishLogout(null, true); return; }
     flushMoves();
-    setMsg('Einen Moment – Fortschritt wird gesichert …', '');
+    setMsg(T('Einen Moment – Fortschritt wird gesichert …'), '');
     pushProgress(A.progress()).then(function () {
       finishLogout(token, true);
     }).catch(function () {
@@ -3143,19 +3742,19 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var avgCpl = n ? cplSum / n : 0;
 
     $('#analyse-stats').innerHTML =
-      statHtml(n, 'Bewertete Züge') +
-      statHtml(n ? goodPct + ' %' : '–', 'Gute Züge') +
-      statHtml(n ? (avgCpl / 100).toFixed(2) : '–', '⌀ Verlust (Bauer)') +
-      statHtml(p.games, 'Partien') +
-      statHtml(solved + ' / ' + PUZZLE_COUNT(), 'Aufgaben gelöst') +
-      statHtml(p.hits + ' / ' + p.tries, 'Vorausschau richtig');
+      statHtml(n, T('Bewertete Züge')) +
+      statHtml(n ? T('{0} %', [goodPct]) : '–', T('Gute Züge')) +
+      statHtml(n ? (avgCpl / 100).toFixed(2) : '–', T('⌀ Verlust (Bauer)')) +
+      statHtml(p.games, T('Partien')) +
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), T('Aufgaben gelöst')) +
+      statHtml(p.hits + ' / ' + p.tries, T('Vorausschau richtig'));
 
     var src = $('#analyse-source');
     if (session) {
-      src.innerHTML = 'Gespeichert in deinem Konto <b>@' + esc(session.user.username || session.user.email) + '</b>.';
+      src.innerHTML = T('Gespeichert in deinem Konto <b>@{0}</b>.', [esc(session.user.username || session.user.email)]);
       $('#analyse-login').hidden = true;
     } else {
-      src.innerHTML = 'Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.';
+      src.innerHTML = T('Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.');
       $('#analyse-login').hidden = false;
     }
 
@@ -3171,7 +3770,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var maxCat = catKeys.length ? cats[catKeys[0]] : 0;
     catWrap.innerHTML = catKeys.map(function (key) {
       var pct = maxCat ? Math.round(cats[key] / maxCat * 100) : 0;
-      return '<div class="cat"><span class="cat-name">' + esc(CAT_LABELS[key]) + '</span>' +
+      return '<div class="cat"><span class="cat-name">' + esc(T(CAT_LABELS[key])) + '</span>' +
         '<span class="cat-count">' + cats[key] + '×</span>' +
         '<span class="cat-bar"><i style="width:' + pct + '%"></i></span></div>';
     }).join('');
@@ -3200,14 +3799,14 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (!series.length) {
       trendEl.innerHTML = '';
       noteEl.textContent = n
-        ? 'Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.'
-        : 'Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.';
+        ? T('Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.')
+        : T('Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.');
       return;
     }
     var best = series.reduce(function (a, b) { return b.pct > a.pct ? b : a; }, series[0]);
     trendEl.innerHTML = series.map(function (e, i) {
       var h = Math.max(4, Math.round(e.pct));
-      return '<div class="trend-col" title="Partie ' + (i + 1) + ': ' + Math.round(e.pct) + ' % gute Züge">' +
+      return '<div class="trend-col" title="' + esc(T('Partie {0}: {1} % gute Züge', [i + 1, Math.round(e.pct)])) + '">' +
         '<div class="trend-bar' + (e === best ? ' is-best' : '') + '" style="height:' + h + '%"></div>' +
         '<span class="trend-cap">' + (i + 1) + '</span></div>';
     }).join('');
@@ -3219,14 +3818,16 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (earlier.length) {
       var d = avg(recent, 'pct') - avg(earlier, 'pct');
       var dCpl = avg(recent, 'cpl') - avg(earlier, 'cpl');
-      if (d > 3) parts.push('Es geht bergauf: die letzten Partien sind <b>' + Math.round(d) + ' Prozentpunkte</b> besser bewertet als die davor.');
-      else if (d < -3) parts.push('Zuletzt etwas schwächer: <b>' + Math.round(-d) + ' Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.');
-      else parts.push('Dein Niveau ist stabil bei <b>' + Math.round(avg(recent, 'pct')) + ' %</b> guten Zügen.');
-      if (dCpl < -15) parts.push('Der Verlust pro Zug ist zuletzt um ' + (Math.abs(dCpl) / 100).toFixed(2) + ' Bauer gesunken.');
+      if (d > 3) parts.push(T('Es geht bergauf: die letzten Partien sind <b>{0} Prozentpunkte</b> besser bewertet als die davor.', [Math.round(d)]));
+      else if (d < -3) parts.push(T('Zuletzt etwas schwächer: <b>{0} Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.', [Math.round(-d)]));
+      else parts.push(T('Dein Niveau ist stabil bei <b>{0} %</b> guten Zügen.', [Math.round(avg(recent, 'pct'))]));
+      if (dCpl < -15) parts.push(T('Der Verlust pro Zug ist zuletzt um {0} Bauer gesunken.', [(Math.abs(dCpl) / 100).toFixed(2)]));
     } else {
-      parts.push('Bisher <b>' + series.length + '</b> ' + (series.length === 1 ? 'Partie' : 'Partien') + ' mit zusammen ' + n + ' bewerteten Zügen.');
+      parts.push(T(series.length === 1
+        ? 'Bisher <b>{0}</b> Partie mit zusammen {1} bewerteten Zügen.'
+        : 'Bisher <b>{0}</b> Partien mit zusammen {1} bewerteten Zügen.', [series.length, n]));
     }
-    parts.push('Balken = Anteil guter Züge pro Partie, links die älteste.');
+    parts.push(T('Balken = Anteil guter Züge pro Partie, links die älteste.'));
     noteEl.innerHTML = parts.join(' ');
   }
 
@@ -3279,6 +3880,40 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (document.visibilityState === 'hidden') flushMoves();
   });
 
+  /* ---------- Sprache pro Konto ---------- */
+  var langBusy = false;
+
+  function applyAccountLang() {
+    if (!session) return;
+    var l = session.user.lang;
+    if (l !== 'en' && l !== 'de') return;
+    if (l === L.get()) return;
+    langBusy = true;
+    L.set(l);
+    langBusy = false;
+  }
+
+  function saveAccountLang(l) {
+    if (!session) return;
+    ensureToken().then(function (tok) {
+      return request('/auth/v1/user', {
+        method: 'PUT', token: tok,
+        body: { data: { username: session.user.username || undefined, lang: l } }
+      });
+    }).then(function (data) {
+      if (data && data.user_metadata) session.user.lang = data.user_metadata.lang || l;
+      session.user.lang = l;
+      writeSession(session);
+    }).catch(function () { /* egal */ });
+  }
+
+  L.onChange(function (l) {
+    renderAccount();
+    renderProfileStats();
+    renderAnalysis();
+    if (!langBusy) saveAccountLang(l);
+  });
+
   /* ---------- Start ---------- */
   session = readSession();
   renderAccount();
@@ -3292,6 +3927,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       return pushProgress(merged).then(function () { return fetchMoves(); });
     }).then(function (rows) {
       remoteMoves = rows || [];
+      return fetchMe();
+    }).then(function () {
+      applyAccountLang();
       renderAnalysis();
     }).catch(function () {
       // Sitzung abgelaufen oder offline: lokal weiterarbeiten.
