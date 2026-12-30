@@ -2659,6 +2659,13 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   /* Baut Rustys Kommentar aus den gespeicherten Fakten – so lässt er sich
      beim Sprachwechsel neu schreiben. */
   function reportText(rep) {
+    /* Notation in der aktuellen Sprache neu bilden (S/L/T/D bzw. N/B/R/Q). */
+    if (rep.before && rep.move) {
+      rep.san = Chess.toSAN(rep.before, rep.move);
+      if (rep.bestMoveObj) rep.bestSan = Chess.toSAN(rep.before, rep.bestMoveObj);
+      if (rep.mateThreatMove) rep.mateThreatSan = Chess.toSAN(Chess.makeMove(rep.before, rep.move), rep.mateThreatMove);
+      rep.altMove = rep.sameMove ? null : Chess.toSAN(rep.before, rep.bestMoveObj);
+    }
     var say = '';
     var altNote = '';
     if (rep.isMate) {
@@ -2713,6 +2720,11 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var bestIsMate = Chess.inCheck(bestAfter, bestAfter.turn) && !Chess.legalMoves(bestAfter).length;
 
     var rep = {
+      before: before,
+      move: move,
+      bestMoveObj: best.move,
+      mateThreatMove: null,
+      sameMove: sameMove,
       san: san,
       bestSan: bestSan,
       diff: diff,
@@ -2769,6 +2781,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
     rep.kind = kind;
     rep.label = label;
+    rep.mateThreatMove = mateThreat || null;
     rep.mateThreatSan = mateThreat ? Chess.toSAN(after, mateThreat) : null;
     rep.threat = threat;
 
