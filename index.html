@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schach – spielen &amp; lernen</title>
+<meta name="description" content="Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.">
+<style>
+/* ===== Grundlagen ===== */
+:root {
+  --bg: #f8f6f2;
+  --bg-glow: rgba(47, 107, 79, .10);
+  --card: #ffffff;
+  --text: #221f1b;
+  --muted: #6e6860;
+  --line: rgba(28, 25, 20, .10);
+  --accent: #2f6b4f;
+  --accent-strong: #255741;
+  --accent-soft: #e7f0ea;
+  --on-accent: #ffffff;
+  --light-sq: #f0d9b5;
+  --dark-sq: #b58863;
+  --sel: #f2d264;
+  --target: rgba(47, 107, 79, .30);
+  --hl: #e0a44b;
+  --good: #2f6b4f;
+  --warn: #a06a1f;
+  --bad: #a63d33;
+  --shadow: 0 12px 34px rgba(40, 34, 24, .09);
+  --shadow-sm: 0 2px 8px rgba(40, 34, 24, .07);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --board-max: 560px;
+}
+
+[data-theme="dark"] {
+  --bg: #101318;
+  --bg-glow: rgba(95, 167, 127, .12);
+  --card: #1a1e25;
+  --text: #ece9e2;
+  --muted: #9aa1ab;
+  --line: rgba(255, 255, 255, .10);
+  --accent: #5fa77f;
+  --accent-strong: #4d8e69;
+  --accent-soft: #1d2a24;
+  --on-accent: #0d1210;
+  --light-sq: #cdbba0;
+  --dark-sq: #7d6651;
+  --sel: #c9a33f;
+  --target: rgba(120, 200, 160, .35);
+  --hl: #d29a4a;
+  --good: #74c39a;
+  --warn: #d3a25f;
+  --bad: #e0796c;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .45);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -8%, var(--bg-glow), transparent 62%),
+    linear-gradient(180deg, var(--bg), var(--bg));
+  color: var(--text);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+/* ===== Kopf ===== */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 30px;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand h1 { font-size: 27px; margin: 0; }
+.tagline { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.top-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.tab:hover { color: var(--text); }
+.tab.is-active { background: var(--accent); color: var(--on-accent); }
+
+.theme-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.theme-btn:hover { border-color: var(--accent); }
+
+/* ===== Ansichten ===== */
+.view { display: none; animation: fade .25s ease; }
+.view.is-active { display: block; }
+
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 22px; }
+
+/* ===== Spiel-Layout ===== */
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--board-max)) minmax(0, 320px);
+  gap: 28px;
+  align-items: start;
+  justify-content: center;
+}
+
+.board-column { min-width: 0; }
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  min-height: 44px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f4f1ea;
+  border: 1px solid rgba(0, 0, 0, .35);
+  flex: none;
+}
+.status-dot.is-black { background: #262320; }
+.status-dot.is-none { background: transparent; border-color: var(--muted); }
+
+.board-holder { position: relative; }
+
+.board, .mini {
+  container-type: inline-size;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sq.light { background: var(--light-sq); }
+.sq.dark { background: var(--dark-sq); }
+.sq.last::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(240, 210, 100, .38);
+}
+.sq.sel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(240, 210, 100, .62);
+}
+.sq.hl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 4px var(--hl);
+  border-radius: 2px;
+}
+.sq.check::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(200, 60, 45, .75), rgba(200, 60, 45, 0) 72%);
+}
+
+.pc {
+  position: relative;
+  z-index: 2;
+  font-size: 42px;
+  font-size: 9.4cqw;
+  line-height: 1;
+  pointer-events: none;
+}
+.pc.w { color: #fdfdfb; -webkit-text-stroke: 1.2px #2b2620; text-shadow: 0 2px 3px rgba(0, 0, 0, .28); }
+.pc.b { color: #262220; -webkit-text-stroke: 1px #15120f; text-shadow: 0 2px 3px rgba(0, 0, 0, .28); }
+
+.sq.target .pc { opacity: .96; }
+.sq.target::after,
+.sq.target-capture::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sq.target::after {
+  width: 26%;
+  height: 26%;
+  background: var(--target);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .06);
+}
+.sq.target-capture::after {
+  inset: 6%;
+  width: auto;
+  height: auto;
+  border: 6px solid var(--target);
+  background: transparent;
+}
+
+.coord {
+  position: absolute;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(45, 34, 22, .72);
+  text-shadow: 0 0 3px rgba(255, 255, 255, .6);
+  z-index: 4;
+  pointer-events: none;
+}
+.coord.file { right: 4px; bottom: 2px; }
+.coord.rank { left: 4px; top: 2px; }
+
+/* Umwandlung */
+.promo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 18, 15, .45);
+  backdrop-filter: blur(2px);
+  border-radius: var(--radius-sm);
+  z-index: 10;
+}
+.promo[hidden] { display: none; }
+.promo-inner {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.promo-inner p { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.promo-choices { display: flex; gap: 8px; }
+.promo-choices button {
+  width: 52px;
+  height: 52px;
+  font-size: 30px;
+  line-height: 1;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.promo-choices button:hover { border-color: var(--accent); }
+.promo-choices button.gw { background: var(--dark-sq); color: #fdfdfb; -webkit-text-stroke: 1.2px #2b2620; }
+.promo-choices button.gb { background: var(--light-sq); color: #262220; }
+
+.hint-line {
+  min-height: 24px;
+  margin: 12px 2px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.hint-line.good { color: var(--good); }
+.hint-line.warn { color: var(--warn); }
+.hint-line.bad { color: var(--bad); }
+
+/* ===== Panel ===== */
+.panel { display: grid; gap: 14px; min-width: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+.card h2.mt { margin-top: 16px; }
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+.seg {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+  white-space: nowrap;
+}
+.seg:hover { color: var(--text); }
+.seg.is-active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+.moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 14.5px;
+}
+.moves li:nth-child(odd) { background: var(--bg); }
+.moves li .num { color: var(--muted); font-size: 13px; }
+.moves li.empty { display: block; color: var(--muted); font-size: 14px; background: transparent; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions .btn.primary { grid-column: 1 / -1; }
+.actions .btn.full { grid-column: 1 / -1; }
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-strong); }
+
+/* Schalter */
+.switch-row { display: flex; align-items: flex-start; gap: 12px; }
+.switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: background .18s ease;
+  margin-top: 2px;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease;
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(19px); }
+.switch-label { font-size: 14px; font-weight: 600; }
+.switch-hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.foresee-stats { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.coach-hint { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ===== Lernen ===== */
+.lesson {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.lesson h2 { font-size: 20px; margin: 0 0 10px; }
+.lesson p { margin: 0 0 12px; max-width: 70ch; }
+.lesson ul { margin: 0 0 14px; padding-left: 20px; max-width: 70ch; }
+.lesson li { margin-bottom: 7px; }
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+  max-width: 740px;
+}
+.mini-fig { margin: 0; }
+.mini-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+.mini {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+}
+.mini .sq { cursor: default; }
+.mini .pc { font-size: 9.6cqw; -webkit-text-stroke-width: .9px; }
+.mini .sq.target::after { width: 24%; height: 24%; }
+.mini .sq.target-capture::after { border-width: 3px; }
+
+/* ===== Taktik ===== */
+.puzzle-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 320px);
+  gap: 28px;
+  align-items: start;
+  justify-content: center;
+}
+.puzzle-board-wrap { min-width: 0; }
+.puzzle-board { max-width: 430px; }
+.puzzle-prompt { margin: 0 0 10px; font-size: 15px; }
+.feedback { min-height: 44px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.feedback.good { color: var(--good); font-weight: 600; }
+.feedback.bad { color: var(--bad); }
+.progress-line { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ===== Fuß ===== */
+.foot { margin-top: 40px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ===== Schmal ===== */
+@media (max-width: 900px) {
+  .play-grid, .puzzle-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .board, .puzzle-board { max-width: min(100%, 520px); margin: 0 auto; }
+  .panel { max-width: 520px; margin: 0 auto; width: 100%; }
+  .top { justify-content: center; text-align: center; }
+  .brand { justify-content: center; }
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-icon">♞</span>
+      <div>
+        <h1>Schach</h1>
+        <p class="tagline">Spielen, Regeln lernen, Taktik üben</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-view="play" role="tab">Spielen</button>
+        <button class="tab" data-view="learn" role="tab">Lernen</button>
+        <button class="tab" data-view="tactics" role="tab">Taktik</button>
+      </nav>
+      <button class="theme-btn" id="theme-toggle" aria-label="Dunkles Design">☾</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ SPIELEN ============ -->
+    <section id="view-play" class="view is-active">
+      <div class="play-grid">
+        <div class="board-column">
+          <div class="status" id="status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Weiß am Zug</span>
+          </div>
+          <div class="board-holder">
+            <div class="board" id="board"></div>
+            <div class="promo" id="promo" hidden>
+              <div class="promo-inner">
+                <p>Umwandlung – welche Figur?</p>
+                <div class="promo-choices" id="promo-choices"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint-line" id="hint-line"></p>
+        </div>
+
+        <aside class="panel">
+          <div class="card">
+            <h2>Modus</h2>
+            <div class="segmented" id="mode-switch">
+              <button class="seg is-active" data-mode="ai">Gegen Computer</button>
+              <button class="seg" data-mode="two">Zu zweit</button>
+            </div>
+            <div id="level-wrap">
+              <h2 class="mt">Stärke</h2>
+              <div class="segmented" id="level-switch">
+                <button class="seg" data-level="1">Leicht</button>
+                <button class="seg is-active" data-level="2">Mittel</button>
+                <button class="seg" data-level="3">Schwer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Lernhilfen</h2>
+            <div class="switch-row">
+              <button class="switch" id="foresee-switch" role="switch" aria-checked="false" aria-label="Vorausdenken üben"></button>
+              <div>
+                <p class="switch-label">Vorausdenken üben</p>
+                <p class="switch-hint">Der Computer hält seinen Zug zurück, bis du geraten hast, wohin er zieht. Erst überlegen, dann sehen.</p>
+              </div>
+            </div>
+            <p class="foresee-stats" id="foresee-stats"></p>
+            <p class="switch-hint coach-hint">Außerdem prüft ein Coach jeden deiner Züge und schreibt unter das Brett, wenn ein anderer Zug stärker gewesen wäre.</p>
+          </div>
+
+          <div class="card">
+            <h2>Züge</h2>
+            <ol class="moves" id="moves"><li class="empty">Noch keine Züge.</li></ol>
+          </div>
+
+          <div class="card actions">
+            <button class="btn primary" id="btn-new">Neues Spiel</button>
+            <button class="btn" id="btn-undo">Zug zurück</button>
+            <button class="btn" id="btn-flip">Brett drehen</button>
+            <button class="btn full" id="btn-hint">Tipp</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ LERNEN ============ -->
+    <section id="view-learn" class="view">
+      <p class="lede">Die Regeln in kurzen Schritten. Die kleinen Bretter zeigen, was gemeint ist – Punkte sind erlaubte Züge.</p>
+
+      <article class="lesson">
+        <h2>1. Das Ziel: Schachmatt</h2>
+        <p>Schach wird auf einem Brett mit 8×8 Feldern gespielt. Ziel ist es, den gegnerischen König so anzugreifen, dass er nicht mehr entkommen kann. Das nennt man <strong>Schachmatt</strong> – wer matt ist, hat verloren.</p>
+        <p>Der König wird nie geschlagen: Das Spiel endet mit dem Matt.</p>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1" data-highlight="a8,g8"></div>
+            <figcaption>Matt: Der Turm kontrolliert die 8. Reihe, die eigenen Bauern nehmen dem König die Fluchtfelder.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>2. Die Figuren</h2>
+        <p>Jede Figur zieht anders. Die Punkte auf den Brettern zeigen alle erlaubten Züge.</p>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/8/8/8/3P4/K6k w - - 0 1" data-from="d2"></div>
+            <figcaption><strong>Bauer:</strong> ein Feld vorwärts, aus der Grundstellung auch zwei. Schlagen kann er nur schräg nach vorn.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3N4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Springer:</strong> im L – zwei Felder gerade, eins zur Seite. Als einzige Figur darf er über andere springen.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3B4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Läufer:</strong> beliebig weit diagonal. Er bleibt immer auf seiner Feldfarbe.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3R4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Turm:</strong> beliebig weit gerade – waagerecht oder senkrecht.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3Q4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Dame:</strong> gerade und diagonal, so weit sie will. Die stärkste Figur.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3K4/8/8/8/7k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>König:</strong> ein Feld in jede Richtung. Er darf nie auf ein Feld ziehen, das angegriffen wird.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>3. Sonderregeln</h2>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1" data-highlight="e1,g1,c1"></div>
+            <figcaption><strong>Rochade:</strong> Der König zieht zwei Felder zur Seite, der Turm springt über ihn. Nur wenn beide noch nicht gezogen haben, die Felder frei sind und der König nicht im Schach steht (auch nicht über ein angegriffenes Feld zieht).</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3pP3/8/8/8/4K2k w - d6 0 1" data-from="e5"></div>
+            <figcaption><strong>En passant:</strong> Zieht ein Bauer zwei Felder an einem gegnerischen Bauern vorbei, darf dieser sofort danach schräg hinter ihn schlagen.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/4P3/8/8/8/8/8/4K2k w - - 0 1" data-from="e7"></div>
+            <figcaption><strong>Umwandlung:</strong> Erreicht ein Bauer die letzte Reihe, wird er zu Dame, Turm, Läufer oder Springer – fast immer Dame.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>4. Schach, Matt und Patt</h2>
+        <ul>
+          <li><strong>Schach:</strong> Der König wird angegriffen. Du musst reagieren – wegziehen, blocken oder den Angreifer schlagen.</li>
+          <li><strong>Matt:</strong> Schach und keine Rettung. Das Spiel ist vorbei.</li>
+          <li><strong>Patt:</strong> Du stehst nicht im Schach, hast aber keinen erlaubten Zug. Das ist unentschieden (Remis).</li>
+        </ul>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="7k/5Q2/6K1/8/8/8/8/8 b - - 0 1" data-highlight="h8"></div>
+            <figcaption>Patt: Schwarz ist nicht im Schach, kann aber nicht ziehen. Remis.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1" data-from="d1"></div>
+            <figcaption>Weiß zieht die Dame nach d8: Schachmatt auf der Grundreihe.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>5. Die ersten Züge</h2>
+        <ul>
+          <li><strong>Zentrum:</strong> Bauern nach e4/d4 (bzw. e5/d5). Wer das Zentrum beherrscht, hat mehr Raum.</li>
+          <li><strong>Entwickeln:</strong> Springer und Läufer früh ins Spiel bringen, nicht nur mit Bauern ziehen.</li>
+          <li><strong>Königssicherheit:</strong> früh rochieren.</li>
+          <li><strong>Dame zurückhalten:</strong> Wer die Dame zu früh rausschickt, macht sie zur Zielscheibe.</li>
+          <li><strong>Bauern vor dem König</strong> nur mit gutem Grund ziehen – sie sind sein Schutzschild.</li>
+        </ul>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"></div>
+            <figcaption>Nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5: beide Seiten haben Bauern im Zentrum, Springer und Läufer entwickelt.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>6. Taktik: die kleinen Tricks</h2>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r3k3/8/1K6/3N4/8/8/8/8 w - - 0 1" data-from="d5" data-highlight="c7"></div>
+            <figcaption><strong>Gabel:</strong> Eine Figur greift zwei Ziele gleichzeitig an. Hier zieht der Springer nach c7 und greift König und Turm an.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r1bqk2r/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1" data-highlight="b5,c6,e8"></div>
+            <figcaption><strong>Fessel:</strong> Der Läufer auf b5 fesselt den Springer an den König – der Springer darf nicht weg.</figcaption>
+          </figure>
+        </div>
+        <p>Gabel, Fessel, Spieß und Abzug sind Muster, die immer wieder auftauchen. Wer sie erkennt, gewinnt Figuren – im Tab <em>Taktik</em> kannst du sie üben.</p>
+      </article>
+
+      <article class="lesson">
+        <h2>7. Vorausschauend spielen</h2>
+        <p>Der Unterschied zwischen Anfängern und starken Spielern ist selten die Regelkenntnis, sondern das Vorausdenken. Drei Gewohnheiten bringen dich am schnellsten weiter:</p>
+        <ul>
+          <li><strong>Frag nach jedem gegnerischen Zug:</strong> Was hat sich verändert? Welche Figur greift jetzt was an? Was droht er als Nächstes?</li>
+          <li><strong>Geh die CCT-Liste durch:</strong> Checks, Captures, Threats – also Schachs, Schläge, Drohungen. Erst die eigenen, dann die des Gegners.</li>
+          <li><strong>Rechne zwei Züge weit:</strong> „Ich ziehe X, er antwortet wahrscheinlich Y, dann …“ Wer das vor dem Ziehen macht, hängt seltener Figuren.</li>
+        </ul>
+        <p>Im Tab <em>Spielen</em> kannst du das mit <strong>Vorausdenken üben</strong> trainieren: Der Computer zeigt seinen Zug erst, nachdem du geraten hast, wohin er zieht.</p>
+      </article>
+
+      <article class="lesson">
+        <h2>8. So werden Züge notiert</h2>
+        <ul>
+          <li><strong>Sf3</strong> – Springer nach f3 (S = Springer, L = Läufer, T = Turm, D = Dame, K = König; Bauern ohne Buchstaben).</li>
+          <li><strong>Lxc6</strong> – Läufer schlägt auf c6.</li>
+          <li><strong>O-O</strong> – kurze Rochade, <strong>O-O-O</strong> – lange Rochade.</li>
+          <li><strong>e8=D</strong> – Bauer zieht nach e8 und wird Dame. <strong>+</strong> heißt Schach, <strong>#</strong> heißt Matt.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ============ TAKTIK ============ -->
+    <section id="view-tactics" class="view">
+      <p class="lede">Kleine Aufgaben: Du ziehst die weißen Figuren. Klick eine Figur an, dann das Zielfeld.</p>
+      <div class="puzzle-layout">
+        <div class="puzzle-board-wrap">
+          <div class="status" id="puzzle-status">
+            <span class="status-dot" id="puzzle-dot"></span>
+            <span id="puzzle-status-text">Weiß am Zug</span>
+          </div>
+          <div class="board puzzle-board" id="puzzle-board"></div>
+        </div>
+        <div class="panel">
+          <div class="card">
+            <h2 id="puzzle-title">Aufgabe</h2>
+            <p id="puzzle-prompt" class="puzzle-prompt"></p>
+            <p id="puzzle-feedback" class="feedback" aria-live="polite"></p>
+            <div class="actions">
+              <button class="btn primary" id="btn-puzzle-next">Nächste Aufgabe</button>
+              <button class="btn" id="btn-puzzle-retry">Nochmal</button>
+            </div>
+            <p class="progress-line" id="puzzle-progress"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Alles läuft im Browser – keine Anmeldung, keine Daten verlassen dein Gerät. Fortschritt wird lokal gespeichert.</p>
+  </footer>
+</div>
+
+<script>
+/* Schach-Engine (Brett, Zuggenerierung, Bewertung, Suche)
+   Reines JavaScript ohne Abhängigkeiten. Läuft im Browser und in Node. */
+(function (root) {
+  'use strict';
+
+  var START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  var FILES = 'abcdefgh';
+
+  function colorOf(p) { return p ? (p === p.toUpperCase() ? 'w' : 'b') : null; }
+  function typeOf(p) { return p ? p.toLowerCase() : null; }
+  function inb(c, r) { return c >= 0 && c < 8 && r >= 0 && r < 8; }
+
+  var KNIGHT_OFFS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+  var BISHOP_DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  var ROOK_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  var KING_DIRS = BISHOP_DIRS.concat(ROOK_DIRS);
+
+  function sqToIdx(sq) {
+    var col = FILES.indexOf(sq[0]);
+    var row = 8 - parseInt(sq[1], 10);
+    return row * 8 + col;
+  }
+  function idxToSq(idx) { return FILES[idx % 8] + (8 - Math.floor(idx / 8)); }
+
+  function parseFEN(fen) {
+    var parts = String(fen).trim().split(/\s+/);
+    var rows = parts[0].split('/');
+    var board = new Array(64).fill(null);
+    for (var r = 0; r < 8 && r < rows.length; r++) {
+      var col = 0;
+      for (var i = 0; i < rows[r].length; i++) {
+        var ch = rows[r][i];
+        if (ch >= '1' && ch <= '8') col += parseInt(ch, 10);
+        else { if (col < 8) board[r * 8 + col] = ch; col++; }
+      }
+    }
+    return {
+      board: board,
+      turn: parts[1] === 'b' ? 'b' : 'w',
+      castling: (parts[2] && parts[2] !== '-') ? parts[2] : '',
+      ep: (parts[3] && parts[3] !== '-') ? sqToIdx(parts[3]) : -1,
+      halfmove: parseInt(parts[4] || '0', 10) || 0,
+      fullmove: parseInt(parts[5] || '1', 10) || 1
+    };
+  }
+
+  function cloneState(s) {
+    return { board: s.board.slice(), turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove, fullmove: s.fullmove };
+  }
+
+  function hasRight(state, color, side) {
+    var ch = color === 'w' ? (side === 'k' ? 'K' : 'Q') : (side === 'k' ? 'k' : 'q');
+    return state.castling.indexOf(ch) >= 0;
+  }
+  function removeRights(castling, chars) {
+    var out = '';
+    for (var i = 0; i < castling.length; i++) if (chars.indexOf(castling[i]) < 0) out += castling[i];
+    return out;
+  }
+
+  function isAttacked(board, idx, byColor) {
+    var col = idx % 8, row = (idx - col) / 8, i, c, r, pc;
+    var pawn = byColor === 'w' ? 'P' : 'p';
+    var pdir = byColor === 'w' ? 1 : -1;
+    for (var dc = -1; dc <= 1; dc += 2) {
+      c = col + dc; r = row + pdir;
+      if (inb(c, r) && board[r * 8 + c] === pawn) return true;
+    }
+    var kn = byColor === 'w' ? 'N' : 'n';
+    for (i = 0; i < KNIGHT_OFFS.length; i++) {
+      c = col + KNIGHT_OFFS[i][0]; r = row + KNIGHT_OFFS[i][1];
+      if (inb(c, r) && board[r * 8 + c] === kn) return true;
+    }
+    var kg = byColor === 'w' ? 'K' : 'k';
+    for (i = 0; i < KING_DIRS.length; i++) {
+      c = col + KING_DIRS[i][0]; r = row + KING_DIRS[i][1];
+      if (inb(c, r) && board[r * 8 + c] === kg) return true;
+    }
+    var q = byColor === 'w' ? 'Q' : 'q';
+    var b = byColor === 'w' ? 'B' : 'b';
+    var ro = byColor === 'w' ? 'R' : 'r';
+    for (i = 0; i < BISHOP_DIRS.length; i++) {
+      c = col; r = row;
+      while (true) {
+        c += BISHOP_DIRS[i][0]; r += BISHOP_DIRS[i][1];
+        if (!inb(c, r)) break;
+        pc = board[r * 8 + c];
+        if (pc) { if (pc === b || pc === q) return true; break; }
+      }
+    }
+    for (i = 0; i < ROOK_DIRS.length; i++) {
+      c = col; r = row;
+      while (true) {
+        c += ROOK_DIRS[i][0]; r += ROOK_DIRS[i][1];
+        if (!inb(c, r)) break;
+        pc = board[r * 8 + c];
+        if (pc) { if (pc === ro || pc === q) return true; break; }
+      }
+    }
+    return false;
+  }
+
+  function kingIdx(state, color) {
+    var k = color === 'w' ? 'K' : 'k';
+    for (var i = 0; i < 64; i++) if (state.board[i] === k) return i;
+    return -1;
+  }
+
+  function inCheck(state, color) {
+    var ki = kingIdx(state, color);
+    if (ki < 0) return false;
+    return isAttacked(state.board, ki, color === 'w' ? 'b' : 'w');
+  }
+
+  function mkMove(from, to, piece, captured, flag, promo) {
+    return { from: from, to: to, piece: piece, captured: captured || null, flag: flag || 'n', promo: promo || null };
+  }
+
+  function genMoves(state) {
+    var board = state.board, turn = state.turn, opp = turn === 'w' ? 'b' : 'w';
+    var moves = [], idx, p, t, col, row, i, c, r, to, target, piece;
+
+    for (idx = 0; idx < 64; idx++) {
+      p = board[idx];
+      if (!p || colorOf(p) !== turn) continue;
+      t = typeOf(p);
+      col = idx % 8; row = (idx - col) / 8;
+
+      if (t === 'p') {
+        var dir = turn === 'w' ? -1 : 1;
+        var startRow = turn === 'w' ? 6 : 1;
+        var promoRow = turn === 'w' ? 0 : 7;
+        r = row + dir;
+        if (r >= 0 && r < 8) {
+          to = r * 8 + col;
+          if (!board[to]) {
+            if (r === promoRow) {
+              var promos = ['q', 'r', 'b', 'n'];
+              for (i = 0; i < promos.length; i++) moves.push(mkMove(idx, to, p, null, 'p', promos[i]));
+            } else {
+              moves.push(mkMove(idx, to, p, null, 'n'));
+              if (row === startRow) {
+                var r2 = row + 2 * dir, to2 = r2 * 8 + col;
+                if (!board[to2]) moves.push(mkMove(idx, to2, p, null, 'd'));
+              }
+            }
+          }
+          for (var dc = -1; dc <= 1; dc += 2) {
+            c = col + dc;
+            if (!inb(c, r)) continue;
+            to = r * 8 + c;
+            target = board[to];
+            if (target && colorOf(target) !== turn) {
+              if (r === promoRow) {
+                var pr = ['q', 'r', 'b', 'n'];
+                for (i = 0; i < pr.length; i++) moves.push(mkMove(idx, to, p, target, 'p', pr[i]));
+              } else moves.push(mkMove(idx, to, p, target, 'n'));
+            } else if (!target && to === state.ep) {
+              moves.push(mkMove(idx, to, p, turn === 'w' ? 'p' : 'P', 'e'));
+            }
+          }
+        }
+      } else if (t === 'n') {
+        for (i = 0; i < KNIGHT_OFFS.length; i++) {
+          c = col + KNIGHT_OFFS[i][0]; r = row + KNIGHT_OFFS[i][1];
+          if (!inb(c, r)) continue;
+          to = r * 8 + c; target = board[to];
+          if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+          else if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n'));
+        }
+      } else if (t === 'b' || t === 'r' || t === 'q') {
+        var dirs = t === 'b' ? BISHOP_DIRS : (t === 'r' ? ROOK_DIRS : KING_DIRS);
+        for (i = 0; i < dirs.length; i++) {
+          c = col; r = row;
+          while (true) {
+            c += dirs[i][0]; r += dirs[i][1];
+            if (!inb(c, r)) break;
+            to = r * 8 + c; target = board[to];
+            if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+            else { if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n')); break; }
+          }
+        }
+      } else if (t === 'k') {
+        for (i = 0; i < KING_DIRS.length; i++) {
+          c = col + KING_DIRS[i][0]; r = row + KING_DIRS[i][1];
+          if (!inb(c, r)) continue;
+          to = r * 8 + c; target = board[to];
+          if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+          else if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n'));
+        }
+        var homeRow = turn === 'w' ? 7 : 0;
+        var kingHome = homeRow * 8 + 4;
+        var rook = turn === 'w' ? 'R' : 'r';
+        if (idx === kingHome && !isAttacked(board, kingHome, opp)) {
+          if (hasRight(state, turn, 'k') &&
+              !board[homeRow * 8 + 5] && !board[homeRow * 8 + 6] &&
+              board[homeRow * 8 + 7] === rook &&
+              !isAttacked(board, homeRow * 8 + 5, opp) && !isAttacked(board, homeRow * 8 + 6, opp)) {
+            moves.push(mkMove(idx, homeRow * 8 + 6, p, null, 'k'));
+          }
+          if (hasRight(state, turn, 'q') &&
+              !board[homeRow * 8 + 1] && !board[homeRow * 8 + 2] && !board[homeRow * 8 + 3] &&
+              board[homeRow * 8 + 0] === rook &&
+              !isAttacked(board, homeRow * 8 + 3, opp) && !isAttacked(board, homeRow * 8 + 2, opp)) {
+            moves.push(mkMove(idx, homeRow * 8 + 2, p, null, 'q'));
+          }
+        }
+      }
+    }
+    return moves;
+  }
+
+  function makeMove(state, m) {
+    var board = state.board.slice();
+    var turn = state.turn;
+    var p = board[m.from];
+    var t = typeOf(p);
+    board[m.from] = null;
+    board[m.to] = m.promo ? (turn === 'w' ? m.promo.toUpperCase() : m.promo) : p;
+
+    if (m.flag === 'e') {
+      var capRow = (m.to - (m.to % 8)) / 8 + (turn === 'w' ? 1 : -1);
+      board[capRow * 8 + (m.to % 8)] = null;
+    }
+    if (m.flag === 'k' || m.flag === 'q') {
+      var homeRow = turn === 'w' ? 7 : 0;
+      if (m.flag === 'k') { board[homeRow * 8 + 5] = board[homeRow * 8 + 7]; board[homeRow * 8 + 7] = null; }
+      else { board[homeRow * 8 + 3] = board[homeRow * 8 + 0]; board[homeRow * 8 + 0] = null; }
+    }
+
+    var castling = state.castling;
+    if (t === 'k') castling = removeRights(castling, turn === 'w' ? 'KQ' : 'kq');
+    if (t === 'r') {
+      if (m.from === 63) castling = removeRights(castling, 'K');
+      else if (m.from === 56) castling = removeRights(castling, 'Q');
+      else if (m.from === 7) castling = removeRights(castling, 'k');
+      else if (m.from === 0) castling = removeRights(castling, 'q');
+    }
+    if (m.captured) {
+      if (m.to === 63) castling = removeRights(castling, 'K');
+      else if (m.to === 56) castling = removeRights(castling, 'Q');
+      else if (m.to === 7) castling = removeRights(castling, 'k');
+      else if (m.to === 0) castling = removeRights(castling, 'q');
+    }
+
+    return {
+      board: board,
+      turn: turn === 'w' ? 'b' : 'w',
+      castling: castling,
+      ep: m.flag === 'd' ? (m.from + m.to) / 2 : -1,
+      halfmove: (t === 'p' || m.captured) ? 0 : state.halfmove + 1,
+      fullmove: turn === 'b' ? state.fullmove + 1 : state.fullmove
+    };
+  }
+
+  function legalMoves(state) {
+    var out = [], ms = genMoves(state), i, ns;
+    for (i = 0; i < ms.length; i++) {
+      ns = makeMove(state, ms[i]);
+      if (!inCheck(ns, state.turn)) out.push(ms[i]);
+    }
+    return out;
+  }
+
+  function movesFrom(state, from) {
+    return legalMoves(state).filter(function (m) { return m.from === from; });
+  }
+
+  /* ---- Notation (deutsch: K D T L S) ---- */
+  var SAN_LETTER = { p: '', n: 'S', b: 'L', r: 'T', q: 'D', k: 'K' };
+  var SAN_PROMO = { q: 'D', r: 'T', b: 'L', n: 'S' };
+
+  function toSAN(state, move) {
+    var san;
+    if (move.flag === 'k') san = 'O-O';
+    else if (move.flag === 'q') san = 'O-O-O';
+    else {
+      var t = typeOf(move.piece);
+      var letter = SAN_LETTER[t];
+      if (t === 'p') {
+        san = (move.captured ? FILES[move.from % 8] + 'x' : '') + idxToSq(move.to);
+        if (move.promo) san += '=' + SAN_PROMO[move.promo];
+      } else {
+        var legal = legalMoves(state);
+        var same = legal.filter(function (m) {
+          return m.to === move.to && m.from !== move.from && typeOf(m.piece) === t;
+        });
+        var dis = '';
+        if (same.length) {
+          var sameFile = same.some(function (m) { return m.from % 8 === move.from % 8; });
+          var sameRank = same.some(function (m) { return Math.floor(m.from / 8) === Math.floor(move.from / 8); });
+          if (!sameFile) dis = FILES[move.from % 8];
+          else if (!sameRank) dis = String(8 - Math.floor(move.from / 8));
+          else dis = idxToSq(move.from);
+        }
+        san = letter + dis + (move.captured ? 'x' : '') + idxToSq(move.to);
+      }
+    }
+    var ns = makeMove(state, move);
+    if (inCheck(ns, ns.turn)) san += legalMoves(ns).length ? '+' : '#';
+    return san;
+  }
+
+  /* ---- Stellungswert ---- */
+  var VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+
+  var PST = {
+    p: [
+      0, 0, 0, 0, 0, 0, 0, 0,
+      50, 50, 50, 50, 50, 50, 50, 50,
+      10, 10, 20, 30, 30, 20, 10, 10,
+      5, 5, 10, 25, 25, 10, 5, 5,
+      0, 0, 0, 20, 20, 0, 0, 0,
+      5, -5, -10, 0, 0, -10, -5, 5,
+      5, 10, 10, -20, -20, 10, 10, 5,
+      0, 0, 0, 0, 0, 0, 0, 0
+    ],
+    n: [
+      -50, -40, -30, -30, -30, -30, -40, -50,
+      -40, -20, 0, 0, 0, 0, -20, -40,
+      -30, 0, 10, 15, 15, 10, 0, -30,
+      -30, 5, 15, 20, 20, 15, 5, -30,
+      -30, 0, 15, 20, 20, 15, 0, -30,
+      -30, 5, 10, 15, 15, 10, 5, -30,
+      -40, -20, 0, 5, 5, 0, -20, -40,
+      -50, -40, -30, -30, -30, -30, -40, -50
+    ],
+    b: [
+      -20, -10, -10, -10, -10, -10, -10, -20,
+      -10, 0, 0, 0, 0, 0, 0, -10,
+      -10, 0, 5, 10, 10, 5, 0, -10,
+      -10, 5, 5, 10, 10, 5, 5, -10,
+      -10, 0, 10, 10, 10, 10, 0, -10,
+      -10, 10, 10, 10, 10, 10, 10, -10,
+      -10, 5, 0, 0, 0, 0, 5, -10,
+      -20, -10, -10, -10, -10, -10, -10, -20
+    ],
+    r: [
+      0, 0, 0, 0, 0, 0, 0, 0,
+      5, 10, 10, 10, 10, 10, 10, 5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      0, 0, 0, 5, 5, 0, 0, 0
+    ],
+    q: [
+      -20, -10, -10, -5, -5, -10, -10, -20,
+      -10, 0, 0, 0, 0, 0, 0, -10,
+      -10, 0, 5, 5, 5, 5, 0, -10,
+      -5, 0, 5, 5, 5, 5, 0, -5,
+      0, 0, 5, 5, 5, 5, 0, -5,
+      -10, 5, 5, 5, 5, 5, 0, -10,
+      -10, 0, 5, 0, 0, 0, 0, -10,
+      -20, -10, -10, -5, -5, -10, -10, -20
+    ],
+    k: [
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -20, -30, -30, -40, -40, -30, -30, -20,
+      -10, -20, -20, -20, -20, -20, -20, -10,
+      20, 20, 0, 0, 0, 0, 20, 20,
+      20, 30, 10, 0, 0, 10, 30, 20
+    ]
+  };
+
+  function mirror(idx) {
+    var col = idx % 8, row = (idx - col) / 8;
+    return (7 - row) * 8 + col;
+  }
+
+  function evaluate(state) {
+    var score = 0;
+    for (var i = 0; i < 64; i++) {
+      var p = state.board[i];
+      if (!p) continue;
+      var t = typeOf(p), c = colorOf(p);
+      var v = VAL[t] + PST[t][c === 'w' ? i : mirror(i)];
+      score += c === 'w' ? v : -v;
+    }
+    return score;
+  }
+
+  function orderMoves(state, moves) {
+    return moves.slice().sort(function (a, b) {
+      return scoreMove(state, b) - scoreMove(state, a);
+    });
+  }
+  function scoreMove(state, m) {
+    var s = 0;
+    if (m.captured) s += 10 * VAL[typeOf(m.captured)] - VAL[typeOf(m.piece)];
+    if (m.promo) s += 800;
+    return s;
+  }
+
+  function quiesce(state, alpha, beta, depth) {
+    var stand = evaluate(state) * (state.turn === 'w' ? 1 : -1);
+    if (stand >= beta) return beta;
+    if (stand > alpha) alpha = stand;
+    if (depth >= 3) return alpha;
+    var caps = legalMoves(state).filter(function (m) { return m.captured || m.promo; });
+    caps = orderMoves(state, caps);
+    for (var i = 0; i < caps.length; i++) {
+      var score = -quiesce(makeMove(state, caps[i]), -beta, -alpha, depth + 1);
+      if (score >= beta) return beta;
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  function negamax(state, depth, alpha, beta, ply) {
+    var legal = legalMoves(state);
+    if (!legal.length) return inCheck(state, state.turn) ? -99000 + ply : 0;
+    if (depth <= 0) return quiesce(state, alpha, beta, 0);
+    var ordered = orderMoves(state, legal);
+    for (var i = 0; i < ordered.length; i++) {
+      var score = -negamax(makeMove(state, ordered[i]), depth - 1, -beta, -alpha, ply + 1);
+      if (score >= beta) return beta;
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  /* Sucht den besten Zug. opts: {depth, margin} – margin lässt schwächere Züge zu. */
+  function bestMove(state, opts) {
+    opts = opts || {};
+    var depth = opts.depth || 2;
+    var margin = opts.margin || 0;
+    var legal = legalMoves(state);
+    if (!legal.length) return null;
+    var ordered = orderMoves(state, legal);
+    var scored = [];
+    for (var i = 0; i < ordered.length; i++) {
+      var ns = makeMove(state, ordered[i]);
+      var score = -negamax(ns, depth - 1, -Infinity, Infinity, 1);
+      scored.push({ move: ordered[i], score: score });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var best = scored[0].score;
+    var pool = scored.filter(function (s) { return s.score >= best - margin; });
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    return { move: pick.move, score: pick.score };
+  }
+
+  /* Bewertet einen konkreten Zug (Sicht des Ziehenden), inkl. gegnerischer Antwort. */
+  function evalMove(state, move, depth) {
+    depth = depth || 2;
+    return -negamax(makeMove(state, move), depth - 1, -Infinity, Infinity, 1);
+  }
+
+  function insufficientMaterial(state) {
+    var counts = { w: {}, b: {} }, pieces = [];
+    for (var i = 0; i < 64; i++) {
+      var p = state.board[i];
+      if (!p) continue;
+      var t = typeOf(p), c = colorOf(p);
+      counts[c][t] = (counts[c][t] || 0) + 1;
+      pieces.push({ t: t, c: c, i: i });
+    }
+    var minors = pieces.filter(function (p) { return p.t !== 'k'; });
+    if (!minors.length) return true;
+    if (minors.length === 1 && (minors[0].t === 'n' || minors[0].t === 'b')) return true;
+    if (minors.length === 2 && minors.every(function (p) { return p.t === 'b'; }) &&
+        minors[0].c !== minors[1].c) {
+      var sqColor = function (i) { return (Math.floor(i / 8) + (i % 8)) % 2; };
+      if (sqColor(minors[0].i) === sqColor(minors[1].i)) return true;
+    }
+    return false;
+  }
+
+  var api = {
+    START_FEN: START_FEN,
+    parseFEN: parseFEN,
+    cloneState: cloneState,
+    genMoves: genMoves,
+    legalMoves: legalMoves,
+    movesFrom: movesFrom,
+    makeMove: makeMove,
+    inCheck: inCheck,
+    isAttacked: isAttacked,
+    kingIdx: kingIdx,
+    toSAN: toSAN,
+    idxToSq: idxToSq,
+    sqToIdx: sqToIdx,
+    evaluate: evaluate,
+    bestMove: bestMove,
+    evalMove: evalMove,
+    insufficientMaterial: insufficientMaterial,
+    colorOf: colorOf,
+    typeOf: typeOf
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Chess = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Schach-Website: Spiellogik, Oberfläche, Lektionen, Taktikaufgaben */
+(function () {
+  'use strict';
+
+  var Chess = window.Chess;
+  var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  var LEVELS = { 1: { depth: 2, margin: 150 }, 2: { depth: 3, margin: 40 }, 3: { depth: 4, margin: 0 } };
+  var STORE_KEY = 'schach-v1';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Einstellungen & Fortschritt ---------- */
+  var store = { theme: 'light', foresee: false, solved: {}, hits: 0, tries: 0 };
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        store.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+        store.foresee = !!parsed.foresee;
+        store.solved = parsed.solved || {};
+        store.hits = parsed.hits || 0;
+        store.tries = parsed.tries || 0;
+      }
+    }
+  } catch (e) { /* localStorage kann blockiert sein */ }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* egal */ }
+  }
+
+  var settings = { mode: 'ai', level: 2, flipped: false };
+
+  /* ---------- Brett zeichnen ---------- */
+  function drawSquares(el, state, opts) {
+    opts = opts || {};
+    var flipped = !!opts.flipped;
+    var html = '';
+    for (var d = 0; d < 64; d++) {
+      var idx = flipped ? 63 - d : d;
+      var p = state.board[idx];
+      var col = idx % 8, row = (idx - col) / 8;
+      var light = (row + col) % 2 === 0;
+      var cls = 'sq ' + (light ? 'light' : 'dark');
+      if (opts.lastMove && (opts.lastMove.from === idx || opts.lastMove.to === idx)) cls += ' last';
+      if (opts.selected === idx) cls += ' sel';
+      if (opts.highlight && opts.highlight.indexOf(idx) >= 0) cls += ' hl';
+      if (opts.hint && (opts.hint.from === idx || opts.hint.to === idx)) cls += ' hl';
+      if (opts.checkIdx === idx) cls += ' check';
+      if (opts.targets && opts.targets[idx]) cls += p ? ' target-capture' : ' target';
+
+      var inner = '';
+      if (p) inner += '<span class="pc ' + (Chess.colorOf(p) === 'w' ? 'w' : 'b') + '">' + GLYPH[Chess.typeOf(p)] + '</span>';
+      if (opts.coords) {
+        if (d >= 56) inner += '<span class="coord file">' + 'abcdefgh'[col] + '</span>';
+        if (d % 8 === 0) inner += '<span class="coord rank">' + (8 - row) + '</span>';
+      }
+      html += '<div class="' + cls + '" data-idx="' + idx + '">' + inner + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- Lektionen: kleine Bretter ---------- */
+  function renderMinis() {
+    $$('.mini').forEach(function (el) {
+      if (!el.dataset.fen) return;
+      var st = Chess.parseFEN(el.dataset.fen);
+      var targets = {}, selected = -1;
+      if (el.dataset.from) {
+        selected = Chess.sqToIdx(el.dataset.from);
+        Chess.movesFrom(st, selected).forEach(function (m) { targets[m.to] = true; });
+      }
+      var highlight = (el.dataset.highlight || '').split(',')
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean)
+        .map(Chess.sqToIdx);
+      drawSquares(el, st, { targets: targets, selected: selected, highlight: highlight });
+    });
+  }
+
+  /* ---------- Hauptspiel ---------- */
+  var boardEl = $('#board');
+  var game = null;
+
+  function newGame() {
+    game = {
+      state: Chess.parseFEN(Chess.START_FEN),
+      history: [],
+      selected: -1,
+      targets: {},
+      lastMove: null,
+      over: false,
+      result: '',
+      thinking: false,
+      pendingAI: null,
+      guessing: false,
+      hint: null,
+      msg: '',
+      msgKind: ''
+    };
+    hidePromo();
+    renderGame();
+  }
+
+  function posKey(st) { return st.board.join('') + st.turn + st.castling + st.ep; }
+
+  function checkEnd() {
+    var legal = Chess.legalMoves(game.state);
+    if (!legal.length) {
+      game.over = true;
+      if (Chess.inCheck(game.state, game.state.turn)) {
+        game.result = 'Schachmatt – ' + (game.state.turn === 'w' ? 'Schwarz' : 'Weiß') + ' gewinnt.';
+      } else {
+        game.result = 'Patt – unentschieden.';
+      }
+      return;
+    }
+    if (game.state.halfmove >= 100) { game.over = true; game.result = 'Remis (50-Züge-Regel).'; return; }
+    if (Chess.insufficientMaterial(game.state)) { game.over = true; game.result = 'Remis – zu wenig Material zum Mattsetzen.'; return; }
+    var counts = {};
+    var states = game.history.map(function (h) { return h.state; }).concat([game.state]);
+    for (var i = 0; i < states.length; i++) {
+      var k = posKey(states[i]);
+      counts[k] = (counts[k] || 0) + 1;
+      if (counts[k] >= 3) { game.over = true; game.result = 'Remis – dreimal dieselbe Stellung.'; return; }
+    }
+  }
+
+  function statusInfo() {
+    if (game.over) return { dot: 'none', text: game.result };
+    if (game.guessing) return { dot: game.state.turn === 'w' ? 'w' : 'b', text: 'Was zieht der Computer? Klick auf das Feld, das du erwartest.' };
+    if (game.thinking) return { dot: 'b', text: 'Computer denkt …' };
+    var turn = game.state.turn;
+    var check = Chess.inCheck(game.state, turn);
+    if (settings.mode === 'ai' && turn === 'b') return { dot: 'b', text: 'Computer am Zug' + (check ? ' – Schach!' : '') };
+    return { dot: turn === 'w' ? 'w' : 'b', text: (turn === 'w' ? 'Weiß' : 'Schwarz') + ' am Zug' + (check ? ' – Schach!' : '') };
+  }
+
+  function renderGame() {
+    var checkIdx = -1;
+    if (!game.over && Chess.inCheck(game.state, game.state.turn)) checkIdx = Chess.kingIdx(game.state, game.state.turn);
+    drawSquares(boardEl, game.state, {
+      flipped: settings.flipped,
+      selected: game.selected,
+      targets: game.targets,
+      lastMove: game.lastMove,
+      hint: game.hint,
+      checkIdx: checkIdx,
+      coords: true
+    });
+
+    var info = statusInfo();
+    $('#status-text').textContent = info.text;
+    var dot = $('#status-dot');
+    dot.className = 'status-dot' + (info.dot === 'w' ? '' : info.dot === 'b' ? ' is-black' : ' is-none');
+
+    var hintEl = $('#hint-line');
+    hintEl.textContent = game.msg || '';
+    hintEl.className = 'hint-line' + (game.msgKind ? ' ' + game.msgKind : '');
+
+    renderMoves();
+    $('#btn-undo').disabled = !game.history.length;
+    $('#foresee-stats').textContent = store.tries
+      ? 'Vorausschau: ' + store.hits + ' von ' + store.tries + ' Zügen richtig erraten.'
+      : 'Vorausschau: noch keine Versuche.';
+  }
+
+  function renderMoves() {
+    var el = $('#moves');
+    if (!game.history.length) { el.innerHTML = '<li class="empty">Noch keine Züge.</li>'; return; }
+    var html = '';
+    for (var i = 0; i < game.history.length; i += 2) {
+      var n = Math.floor(i / 2) + 1;
+      var w = game.history[i] ? game.history[i].san : '';
+      var b = game.history[i + 1] ? game.history[i + 1].san : '';
+      html += '<li><span class="num">' + n + '.</span><span class="mv">' + w + '</span><span class="mv">' + b + '</span></li>';
+    }
+    el.innerHTML = html;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  /* Zugqualität: Vergleich mit dem besten Zug */
+  function judgeMove(state, move) {
+    var best = Chess.bestMove(state, { depth: 2, margin: 0 });
+    if (!best) return null;
+    var played = Chess.evalMove(state, move, 2);
+    var diff = best.score - played;
+    var bestSan = Chess.toSAN(state, best.move);
+    if (diff < 40) return { kind: 'good', text: 'Guter Zug.' };
+    if (diff < 90) return { kind: 'good', text: 'In Ordnung.' };
+    if (diff < 160) return { kind: 'warn', text: 'Ungenau – besser war ' + bestSan + '.' };
+    return { kind: 'bad', text: 'Das kostet Material – besser war ' + bestSan + '.' };
+  }
+
+  function commit(move) {
+    var before = game.state;
+    var judge = (settings.mode === 'ai' && before.turn === 'w') ? judgeMove(before, move) : null;
+    var san = Chess.toSAN(before, move);
+    game.history.push({ state: before, move: move, san: san });
+    game.state = Chess.makeMove(before, move);
+    game.lastMove = { from: move.from, to: move.to };
+    game.selected = -1;
+    game.targets = {};
+    game.hint = null;
+    game.msg = judge ? judge.text : '';
+    game.msgKind = judge ? judge.kind : '';
+    checkEnd();
+    renderGame();
+
+    if (!game.over && settings.mode === 'ai' && game.state.turn === 'b') {
+      var res = Chess.bestMove(game.state, LEVELS[settings.level]);
+      game.pendingAI = res ? res.move : null;
+      if (!game.pendingAI) { checkEnd(); renderGame(); return; }
+      if (store.foresee) {
+        game.guessing = true;
+        renderGame();
+      } else {
+        game.thinking = true;
+        renderGame();
+        setTimeout(playAI, 240);
+      }
+    }
+  }
+
+  function playAI() {
+    var mv = game.pendingAI;
+    game.pendingAI = null;
+    game.thinking = false;
+    game.guessing = false;
+    if (!mv) { renderGame(); return; }
+    var san = Chess.toSAN(game.state, mv);
+    game.history.push({ state: game.state, move: mv, san: san });
+    game.state = Chess.makeMove(game.state, mv);
+    game.lastMove = { from: mv.from, to: mv.to };
+    checkEnd();
+    renderGame();
+  }
+
+  function answerGuess(idx) {
+    var mv = game.pendingAI;
+    if (!mv) return;
+    var san = Chess.toSAN(game.state, mv);
+    var hit = idx === mv.to;
+    store.tries += 1;
+    if (hit) store.hits += 1;
+    saveStore();
+    game.msg = hit
+      ? 'Getroffen! Der Computer zieht ' + san + '.'
+      : 'Daneben – der Computer zieht ' + san + ' (Feld ' + Chess.idxToSq(mv.to) + ').';
+    game.msgKind = hit ? 'good' : 'warn';
+    playAI();
+  }
+
+  /* ---------- Umwandlung ---------- */
+  var promoMoves = null;
+  function showPromo(moves) {
+    promoMoves = moves;
+    var wrap = $('#promo-choices');
+    wrap.innerHTML = '';
+    ['q', 'r', 'b', 'n'].forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = GLYPH[t];
+      b.className = moves[0].piece === moves[0].piece.toUpperCase() ? 'gw' : 'gb';
+      b.addEventListener('click', function () {
+        var m = promoMoves.filter(function (x) { return x.promo === t; })[0];
+        hidePromo();
+        if (m) commit(m);
+      });
+      wrap.appendChild(b);
+    });
+    $('#promo').hidden = false;
+  }
+  function hidePromo() { promoMoves = null; var p = $('#promo'); if (p) p.hidden = true; }
+
+  /* ---------- Klicks aufs Brett ---------- */
+  boardEl.addEventListener('click', function (e) {
+    var sq = e.target.closest('.sq');
+    if (!sq) return;
+    var idx = parseInt(sq.dataset.idx, 10);
+    if (game.over || game.thinking || promoMoves) return;
+    if (game.guessing) { answerGuess(idx); return; }
+    if (settings.mode === 'ai' && game.state.turn === 'b') return;
+
+    if (game.targets[idx] && game.selected >= 0) {
+      var moves = Chess.movesFrom(game.state, game.selected).filter(function (m) { return m.to === idx; });
+      if (!moves.length) return;
+      if (moves.length > 1 && moves[0].promo) { showPromo(moves); return; }
+      commit(moves[0]);
+      return;
+    }
+    var p = game.state.board[idx];
+    if (p && Chess.colorOf(p) === game.state.turn) {
+      game.selected = idx;
+      game.targets = {};
+      Chess.movesFrom(game.state, idx).forEach(function (m) { game.targets[m.to] = true; });
+      game.hint = null;
+      game.msg = '';
+      game.msgKind = '';
+      renderGame();
+    } else {
+      game.selected = -1;
+      game.targets = {};
+      renderGame();
+    }
+  });
+
+  /* ---------- Bedienelemente ---------- */
+  $('#btn-new').addEventListener('click', newGame);
+
+  $('#btn-undo').addEventListener('click', function () {
+    if (!game.history.length) return;
+    game.over = false;
+    game.result = '';
+    game.msg = '';
+    game.msgKind = '';
+    game.hint = null;
+    game.guessing = false;
+    game.thinking = false;
+    game.pendingAI = null;
+    var entry = game.history.pop();
+    game.state = entry.state;
+    if (settings.mode === 'ai' && game.state.turn === 'b' && game.history.length) {
+      entry = game.history.pop();
+      game.state = entry.state;
+    }
+    var last = game.history[game.history.length - 1];
+    game.lastMove = last ? { from: last.move.from, to: last.move.to } : null;
+    game.selected = -1;
+    game.targets = {};
+    hidePromo();
+    renderGame();
+  });
+
+  $('#btn-flip').addEventListener('click', function () {
+    settings.flipped = !settings.flipped;
+    renderGame();
+  });
+
+  $('#btn-hint').addEventListener('click', function () {
+    if (game.over || game.thinking || game.guessing) return;
+    var res = Chess.bestMove(game.state, { depth: 3, margin: 0 });
+    if (!res) return;
+    game.hint = { from: res.move.from, to: res.move.to };
+    game.msg = 'Vorschlag: ' + Chess.toSAN(game.state, res.move) + ' – überleg, was dieser Zug droht.';
+    game.msgKind = '';
+    renderGame();
+  });
+
+  $$('#mode-switch .seg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      settings.mode = btn.dataset.mode;
+      $$('#mode-switch .seg').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      $('#level-wrap').style.display = settings.mode === 'ai' ? '' : 'none';
+      newGame();
+    });
+  });
+
+  $$('#level-switch .seg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      settings.level = parseInt(btn.dataset.level, 10);
+      $$('#level-switch .seg').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+    });
+  });
+
+  var foreseeSwitch = $('#foresee-switch');
+  function renderForesee() {
+    foreseeSwitch.setAttribute('aria-checked', store.foresee ? 'true' : 'false');
+  }
+  foreseeSwitch.addEventListener('click', function () {
+    store.foresee = !store.foresee;
+    saveStore();
+    renderForesee();
+    renderGame();
+  });
+
+  /* ---------- Taktikaufgaben ---------- */
+  var PUZZLES = [
+    {
+      id: 'grundreihe-turm',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Wie setzt Weiß matt?',
+      fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Schau auf die 8. Reihe – der schwarze König hat dort kein Feld mehr.',
+      explain: 'Tb8# – der Turm beherrscht die 8. Reihe, die eigenen Bauern versperren dem König alles.'
+    },
+    {
+      id: 'grundreihe-dame',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Wie setzt Weiß matt?',
+      fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Die Dame braucht nur ein Feld auf der 8. Reihe.',
+      explain: 'Dd8# – die Dame kontrolliert die ganze 8. Reihe.'
+    },
+    {
+      id: 'ersticktes-matt',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Der Springer schafft es.',
+      fen: '6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Der schwarze König erstickt an seinen eigenen Figuren.',
+      explain: 'Sf7# – ersticktes Matt: Turm und Bauern nehmen dem König jedes Feld.'
+    },
+    {
+      id: 'tausch-d8',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Der Turm darf schlagen.',
+      fen: '3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Nimm den Turm – danach ist die 8. Reihe frei.',
+      explain: 'Txd8# – nach dem Schlag ist die Grundreihe offen und der König eingesperrt.'
+    },
+    {
+      id: 'gabel-springer',
+      title: 'Taktik: Gabel',
+      prompt: 'Weiß am Zug. Gewinne den Turm mit einer Gabel.',
+      fen: 'r3k3/8/1K6/3N4/8/8/8/8 w - - 0 1',
+      goal: 'move',
+      accept: [['d5', 'c7']],
+      hint: 'Der Springer muss König und Turm gleichzeitig angreifen.',
+      explain: 'Sc7+ – Schach und gleichzeitig Angriff auf den Turm a8. Die Gabel.'
+    },
+    {
+      id: 'fessel-laeufer',
+      title: 'Taktik: Fessel',
+      prompt: 'Weiß am Zug. Fessle den Springer an den König.',
+      fen: 'r1bqk2r/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1',
+      goal: 'move',
+      accept: [['f1', 'b5']],
+      hint: 'Der Läufer steht noch zu Hause. Auf welcher Diagonale steht Springer c6 und König e8?',
+      explain: 'Lb5 – der Springer auf c6 darf nicht mehr weg, sonst steht der König im Schach.'
+    }
+  ];
+
+  var puzzle = null;
+
+  function loadPuzzle(i) {
+    var idx = ((i % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+    var def = PUZZLES[idx];
+    puzzle = {
+      def: def,
+      index: idx,
+      state: Chess.parseFEN(def.fen),
+      selected: -1,
+      targets: {},
+      solved: !!store.solved[def.id],
+      wrong: 0,
+      done: false
+    };
+    $('#puzzle-title').textContent = def.title + ' · Aufgabe ' + (idx + 1);
+    $('#puzzle-prompt').textContent = def.prompt;
+    $('#puzzle-feedback').textContent = '';
+    $('#puzzle-feedback').className = 'feedback';
+    renderPuzzle();
+    renderProgress();
+  }
+
+  function renderProgress() {
+    var solved = PUZZLES.filter(function (p) { return store.solved[p.id]; }).length;
+    $('#puzzle-progress').textContent = solved + ' von ' + PUZZLES.length + ' Aufgaben gelöst.';
+  }
+
+  function renderPuzzle() {
+    var checkIdx = -1;
+    if (Chess.inCheck(puzzle.state, puzzle.state.turn)) checkIdx = Chess.kingIdx(puzzle.state, puzzle.state.turn);
+    drawSquares($('#puzzle-board'), puzzle.state, {
+      selected: puzzle.selected,
+      targets: puzzle.targets,
+      checkIdx: checkIdx,
+      coords: true
+    });
+    var txt = puzzle.done ? 'Gelöst!' : 'Weiß am Zug';
+    $('#puzzle-status-text').textContent = txt;
+  }
+
+  function acceptMove(move) {
+    var def = puzzle.def;
+    if (def.goal === 'mate') {
+      var ns = Chess.makeMove(puzzle.state, move);
+      return Chess.inCheck(ns, ns.turn) && Chess.legalMoves(ns).length === 0;
+    }
+    return (def.accept || []).some(function (a) {
+      return Chess.sqToIdx(a[0]) === move.from && Chess.sqToIdx(a[1]) === move.to;
+    });
+  }
+
+  $('#puzzle-board').addEventListener('click', function (e) {
+    var sq = e.target.closest('.sq');
+    if (!sq || puzzle.done) return;
+    var idx = parseInt(sq.dataset.idx, 10);
+    if (puzzle.targets[idx] && puzzle.selected >= 0) {
+      var moves = Chess.movesFrom(puzzle.state, puzzle.selected).filter(function (m) { return m.to === idx; });
+      if (!moves.length) return;
+      var move = moves[0];
+      if (acceptMove(move)) {
+        puzzle.state = Chess.makeMove(puzzle.state, move);
+        puzzle.done = true;
+        puzzle.selected = -1;
+        puzzle.targets = {};
+        store.solved[puzzle.def.id] = true;
+        saveStore();
+        var fb = $('#puzzle-feedback');
+        fb.className = 'feedback good';
+        fb.textContent = puzzle.def.explain;
+        renderPuzzle();
+        renderProgress();
+      } else {
+        puzzle.wrong += 1;
+        puzzle.selected = -1;
+        puzzle.targets = {};
+        var fb2 = $('#puzzle-feedback');
+        fb2.className = 'feedback bad';
+        fb2.textContent = puzzle.wrong >= 2
+          ? 'Noch nicht. Tipp: ' + puzzle.def.hint
+          : 'Das ist es nicht. Versuch es nochmal.';
+        renderPuzzle();
+      }
+      return;
+    }
+    var p = puzzle.state.board[idx];
+    if (p && Chess.colorOf(p) === 'w') {
+      puzzle.selected = idx;
+      puzzle.targets = {};
+      Chess.movesFrom(puzzle.state, idx).forEach(function (m) { puzzle.targets[m.to] = true; });
+      renderPuzzle();
+    } else {
+      puzzle.selected = -1;
+      puzzle.targets = {};
+      renderPuzzle();
+    }
+  });
+
+  $('#btn-puzzle-next').addEventListener('click', function () { loadPuzzle(puzzle.index + 1); });
+  $('#btn-puzzle-retry').addEventListener('click', function () { loadPuzzle(puzzle.index); });
+
+  /* ---------- Reiter ---------- */
+  $$('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $$('.tab').forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+      $$('.view').forEach(function (v) { v.classList.toggle('is-active', v.id === 'view-' + tab.dataset.view); });
+    });
+  });
+
+  /* ---------- Thema ---------- */
+  function applyTheme() {
+    document.documentElement.dataset.theme = store.theme;
+    var btn = $('#theme-toggle');
+    btn.textContent = store.theme === 'dark' ? '☀' : '☾';
+    btn.setAttribute('aria-label', store.theme === 'dark' ? 'Helles Design' : 'Dunkles Design');
+  }
+  $('#theme-toggle').addEventListener('click', function () {
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    saveStore();
+    applyTheme();
+  });
+
+  /* ---------- Start ---------- */
+  applyTheme();
+  renderForesee();
+  renderMinis();
+  newGame();
+  loadPuzzle(0);
+})();
+
+</script>
+</body>
+</html>
