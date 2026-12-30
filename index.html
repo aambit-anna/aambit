@@ -1978,7 +1978,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Vorschlag: {0} – überleg, was dieser Zug droht.": "Suggestion: {0} – think about what this move threatens.",
  "Zug zurückgenommen. Ich schaue mir die neue Stellung an.": "Move taken back. I am looking at the new position.",
  "Diesen Zug kann ich gerade nicht beurteilen.": "I cannot judge that move right now.",
- "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.": "I am Rusty and I look over your shoulder. Make a move and I will tell you what I think of it – and what I would have played instead.",
  "Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.": "In two-player mode I stay out of it – two people are playing here. Let me know when you play the computer again.",
  "Schachmatt – du gewinnst. Stark zu Ende gespielt.": "Checkmate – you win. Strong finish.",
  "Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?": "Checkmate – Black wins. New game, new luck?",
@@ -1988,7 +1987,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Matt": "Mate",
  "Starker Zug": "Strong move",
  "Guter Zug": "Good move",
- "In Ordnung": "Fine",
  "Ungenau": "Inaccurate",
  "Fehler": "Mistake",
  "Patzer": "Blunder",
@@ -2003,7 +2001,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Du nimmst {0} auf {1} – das ist der stärkste Zug hier.": "You take {0} on {1} – that is the strongest move here.",
  "Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.": "Castling at the right time: the king is safe and the rook joins the game.",
  "Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.": "A check, and the right one: {0} puts Black under pressure.",
- "Guter Zug, der hält mit dem Besten mit.": "Good move, that keeps up with the best.",
  "Stark, mehr gibt diese Stellung gerade nicht her.": "Strong – this position does not offer more right now.",
  "Nichts zu meckern, das ist einer der besten Züge hier.": "Nothing to complain about, that is one of the best moves here.",
  "Passt, der Zug stellt deine Figuren vernünftig auf.": "Fine, that move puts your pieces in sensible places.",
@@ -2018,9 +2015,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Du kannst nicht zurücknehmen.": "You cannot take back.",
  "Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.": "{1} on {0} was already attacked before – this move does not save it. Black captures with {3}.",
  "Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.": "Promoting to a queen was clearly stronger than {0} – rook, bishop and knight are worth much less.",
- "Kein Fehler, aber es geht stärker.": "No mistake, but there is something stronger.",
- "Solide, trotzdem gibt es mehr.": "Solid, though there is more in the position.",
- "In Ordnung, nur nicht das Beste.": "Fine, just not the best.",
  "gleich stark wie deiner": "just as strong as yours",
  "mein Favorit, deiner ist aber gut": "my favourite, but yours is good too",
  "{0} · Aufgabe {1}": "{0} · Puzzle {1}",
@@ -2072,7 +2066,16 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.": "No connection – your progress is saved locally and sent later.",
  "{0} %": "{0}%",
  "Weiß": "White",
- "Schwarz": "Black"
+ "Schwarz": "Black",
+ "Mittelmäßig": "Mediocre",
+ "Solid ist nicht gut genug.": "Solid is not good enough.",
+ "Das lässt zu viel liegen.": "That leaves too much on the table.",
+ "Nur Durchschnitt – da geht mehr.": "Just average – there is more here.",
+ "Das war zu passiv.": "That was too passive.",
+ "Da verschenkst du etwas.": "You are giving something away there.",
+ "Zu sorglos.": "Too careless.",
+ "Gut, aber da war mehr drin.": "Good, but there was more in it.",
+ "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.": "I am Rusty and I look over your shoulder. Make a move and I will tell you honestly what I think of it – and what I would have played instead. I am strict, but I mean well."
 }
 </script>
 
@@ -2599,7 +2602,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (rep.isCastleMove) return T('Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.');
     if (rep.givesCheck) return T('Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.', [rep.san]);
     var lines = rep.altMove ? [
-      T('Guter Zug, der hält mit dem Besten mit.'),
+      T('Gut, aber da war mehr drin.'),
       T('Stark, mehr gibt diese Stellung gerade nicht her.'),
       T('Nichts zu meckern, das ist einer der besten Züge hier.'),
       T('Passt, der Zug stellt deine Figuren vernünftig auf.')
@@ -2621,7 +2624,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       say = T('Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', [rep.san]);
     } else if (rep.mateThreatSan) {
       say = T('Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.', [rep.mateThreatSan]);
-    } else if (rep.threat && rep.threat.net >= 100) {
+    } else if (rep.threat && rep.threat.net >= 80) {
       var sq = Chess.idxToSq(rep.threat.to);
       if (!rep.threat.preexisting) {
         say = T('Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.',
@@ -2631,16 +2634,17 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         say = T('Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.',
           [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]);
       }
-    } else if (rep.diff <= 70) {
+    } else if (rep.diff <= 40) {
       say = praiseTextFor(rep);
-      if (rep.altMove) altNote = T(rep.diff <= 25 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut');
+      if (rep.altMove) altNote = T(rep.diff <= 12 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut');
     } else if (rep.promoBad) {
       say = T('Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.', [rep.san]);
-    } else if (rep.diff <= 130) {
-      var lead = [T('Kein Fehler, aber es geht stärker.'), T('Solide, trotzdem gibt es mehr.'), T('In Ordnung, nur nicht das Beste.')];
+    } else if (rep.diff <= 80) {
+      var lead = [T('Solid ist nicht gut genug.'), T('Das lässt zu viel liegen.'), T('Nur Durchschnitt – da geht mehr.')];
       say = lead[(rep.fromSq + rep.toSq) % lead.length] + ' ' + whyBestText(rep);
     } else {
-      say = whyBestText(rep);
+      var jab = [T('Das war zu passiv.'), T('Da verschenkst du etwas.'), T('Zu sorglos.')];
+      say = jab[(rep.fromSq + rep.toSq) % jab.length] + ' ' + whyBestText(rep);
     }
     return { label: T(rep.label), say: say, altMove: rep.altMove, altNote: altNote };
   }
@@ -2702,22 +2706,22 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     }
 
     var mateThreat = null, threat = null;
-    if (diff > 70) {
+    if (diff > 40) {
       mateThreat = mateInOne(after);
       if (!mateThreat) threat = worstThreat(after, before);
     }
 
     var kind, label;
-    if (diff <= 25) {
+    if (diff <= 12) {
       kind = 'good';
       label = (move.captured || isCastle(move)) ? 'Starker Zug' : 'Guter Zug';
-    } else if (diff <= 70) { kind = 'good'; label = 'Guter Zug'; }
-    else if (diff <= 130) { kind = 'ok'; label = 'In Ordnung'; }
-    else if (diff <= 220) { kind = 'warn'; label = 'Ungenau'; }
-    else if (diff <= 450) { kind = 'bad'; label = 'Fehler'; }
+    } else if (diff <= 40) { kind = 'good'; label = 'Guter Zug'; }
+    else if (diff <= 80) { kind = 'ok'; label = 'Mittelmäßig'; }
+    else if (diff <= 150) { kind = 'warn'; label = 'Ungenau'; }
+    else if (diff <= 320) { kind = 'bad'; label = 'Fehler'; }
     else { kind = 'bad'; label = 'Patzer'; }
     if (mateThreat) { kind = 'bad'; label = 'Patzer'; }
-    else if (threat && threat.net >= 280 && kind !== 'bad') { kind = 'bad'; label = 'Fehler'; }
+    else if (threat && threat.net >= 200 && kind !== 'bad') { kind = 'bad'; label = 'Fehler'; }
     else if (!mateThreat && kind === 'bad' && best.score <= -800) { kind = 'warn'; label = 'Ungenau'; }
 
     rep.kind = kind;
@@ -2731,8 +2735,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     else if (threat && !threat.preexisting) cat = 'hanging';
     else if (threat && threat.preexisting) cat = 'hanging_prior';
     else if (move.promo && move.promo !== 'q') cat = 'promo';
-    else if (diff > 130) cat = 'missed_best';
-    else if (diff > 70) cat = 'inaccuracy';
+    else if (diff > 80) cat = 'missed_best';
+    else if (diff > 40) cat = 'inaccuracy';
     else cat = 'other';
     if ((kind === 'bad' || kind === 'warn') && cat === 'missed_best' && best.move) {
       var bm = best.move;
@@ -2852,7 +2856,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       return;
     }
     refereeIdle(
-      function () { return T('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.'); },
+      function () { return T('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.'); },
       function () { return T('Bereit'); });
   }
 
