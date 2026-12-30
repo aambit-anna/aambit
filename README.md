@@ -1,8 +1,10 @@
 # Aambit – Website zum Spielen und Lernen
 
 Eine einzelne Datei (`index.html`), die alles enthält: Schach gegen den Computer
-oder zu zweit, ein Lernbereich mit kleinen Beispielbrettern und Taktikaufgaben.
-Keine Bibliotheken, keine Anmeldung, keine Server – läuft komplett im Browser.
+oder zu zweit, ein Lernbereich mit kleinen Beispielbrettern, Taktikaufgaben und
+eine Analyse der eigenen Fehler. Keine Bibliotheken, kein Build – läuft im Browser.
+Wer will, legt ein Konto an; dann wird der Fortschritt gespeichert. Ohne Konto
+funktioniert alles genauso, nur eben lokal.
 
 ## Was drin ist
 
@@ -12,8 +14,9 @@ Keine Bibliotheken, keine Anmeldung, keine Server – läuft komplett im Browser
 - Zugliste in deutscher Notation (K D T L S), Zug zurück, Brett drehen, Tipp
 - **Vorausdenken üben**: Der Computer hält seinen Zug zurück, bis du geraten hast,
   wohin er zieht. Dazu ein Zähler, wie oft du richtig lagst.
-- **Coach**: Nach jedem Zug wird er mit dem besten Zug verglichen. Unter dem Brett
-  steht dann zum Beispiel „Ungenau – besser war Sc3“ oder „Das kostet Material“.
+- **Rusty, der Spielleiter**: Nach jedem Zug wird er mit dem besten Zug verglichen.
+  Unter dem Brett steht dann zum Beispiel „Ungenau – besser war Sc3“ oder „Das
+  kostet Material“, und Rusty sagt, was er statt deiner gespielt hätte.
 
 **Lernen**
 - 8 kurze Lektionen: Ziel, Figuren, Sonderregeln, Schach/Matt/Patt,
@@ -22,7 +25,14 @@ Keine Bibliotheken, keine Anmeldung, keine Server – läuft komplett im Browser
 
 **Taktik**
 - 6 Aufgaben (Matt in 1, Gabel, Fessel) mit Hinweis nach dem zweiten Fehlversuch
-- gelöste Aufgaben werden im Browser gespeichert
+- gelöste Aufgaben werden gespeichert (im Browser, mit Konto im Konto)
+
+**Konto & Analyse**
+- Anmeldung mit E-Mail und Passwort (Supabase), Benutzername als Anzeigename
+- Fortschritt pro Konto: gelöste Aufgaben, Partien, Vorausschauen
+- Reiter *Analyse*: Fehlerquellen (Figur eingestellt, Matt zugelassen, Schlag
+  übersehen …) und Entwicklung über die Partien hinweg
+- ohne Konto bleibt alles lokal im Browser, angemeldet wird zusätzlich gespeichert
 
 Dunkles Design über den Mond oben rechts, hell/dunkel wird ebenfalls gespeichert.
 
@@ -50,6 +60,8 @@ Die Seite ist nach etwa einer Minute aktualisiert.
 ## Technischer Hinweis
 
 Die Schachlogik ist selbst geschrieben (Zuggenerierung, Bewertung, Suche mit
-Alpha-Beta). Die Zuggenerierung ist mit Perft-Tests gegen bekannte Referenzwerte
+Alpha-Beta). Konten und Fortschritt laufen über ein kostenloses Supabase-Projekt
+(Auth + zwei Tabellen mit Row Level Security); im Code steht nur der
+veröffentlichbare Key, kein Service-Key. Die Zuggenerierung ist mit Perft-Tests gegen bekannte Referenzwerte
 geprüft. Auf „Schwer“ rechnet der Computer 4 Halbzüge tief, das dauert auf einem
 Laptop meist unter einer Sekunde.

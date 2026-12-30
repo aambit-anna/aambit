@@ -431,7 +431,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 .hint-line.warn { color: var(--warn); }
 .hint-line.bad { color: var(--bad); }
 
-/* ===== Reineke – der Spielleiter ===== */
+/* ===== Rusty – der Spielleiter ===== */
 .referee {
   --mood: var(--accent);
   position: relative;
@@ -775,6 +775,128 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 }
 
 /* ===== Schmal ===== */
+
+/* ===== Konto, Anmeldung, Analyse ===== */
+.account-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  max-width: 210px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.account-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
+.account-btn .acc-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-btn.is-in {
+  border-color: var(--hairline);
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  color: var(--on-accent);
+  box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.acc-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .28); flex: none; }
+.account-btn.is-in .acc-dot { display: block; }
+#analyse-login { margin-top: 12px; }
+#btn-logout { margin-top: 14px; }
+
+.modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(10, 3, 6, .64); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal-card {
+  position: relative;
+  width: min(100%, 430px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--card-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  animation: fade .2s ease;
+}
+.modal-card h2 { font-size: 20px; margin: 0 0 6px; }
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-close:hover { color: var(--text); border-color: var(--accent); }
+.modal-lede { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+.auth-form { display: grid; gap: 12px; margin-top: 14px; }
+.auth-field { display: grid; gap: 6px; }
+.auth-field > span { font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+.auth-field input {
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.auth-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.auth-msg { font-size: 13px; margin: 12px 0 0; min-height: 18px; color: var(--muted); }
+.auth-msg.is-bad { color: var(--accent); }
+.auth-msg.is-good { color: var(--good); }
+.auth-note { font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+.profile-name { font-size: 18px; font-weight: 700; margin: 4px 0 2px; }
+.profile-mail { font-size: 13px; color: var(--muted); margin: 0 0 16px; word-break: break-all; }
+.btn[disabled] { opacity: .55; cursor: default; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--bg-2); }
+.stat b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.analyse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.analyse-grid .wide { grid-column: 1 / -1; }
+.analyse-empty { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; line-height: 1.55; }
+
+.cat-list { display: grid; gap: 11px; margin-top: 4px; }
+.cat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+.cat-name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+.cat-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat-bar { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.cat-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #ff8a52); }
+
+.trend { display: flex; align-items: flex-end; gap: 7px; height: 118px; padding: 8px 0 0; margin-top: 4px; }
+.trend-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.trend-bar { width: 100%; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #ff8a52, var(--accent)); min-height: 4px; }
+.trend-bar.is-best { background: linear-gradient(180deg, #7ad3a8, var(--good)); }
+.trend-cap { font-size: 10px; color: var(--muted); }
+.trend-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+.trend-note b { color: var(--text); }
+
+@media (max-width: 430px) {
+  .tab { padding: 8px 10px; font-size: 12.8px; }
+  .account-btn { height: 38px; padding: 0 11px; font-size: 13px; max-width: 150px; }
+  .theme-btn { width: 38px; height: 38px; font-size: 16px; }
+  .modal-card { padding: 18px 16px; border-radius: 18px; }
+  .trend { gap: 4px; }
+}
+
 @media (max-width: 900px) {
   .play-grid, .puzzle-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .board, .puzzle-board { max-width: min(100%, 520px); margin: 0 auto; }
@@ -830,8 +952,14 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         <button class="tab is-active" data-view="play" role="tab">Spielen</button>
         <button class="tab" data-view="learn" role="tab">Lernen</button>
         <button class="tab" data-view="tactics" role="tab">Taktik</button>
+        <button class="tab" data-view="analyse" role="tab">Analyse</button>
       </nav>
       <button class="theme-btn" id="theme-toggle" aria-label="Dunkles Design">☾</button>
+      <button class="account-btn" id="account-btn" type="button" aria-haspopup="dialog" aria-controls="auth-modal">
+        <span class="acc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.9 20c.9-3.6 3.7-5.4 7.1-5.4s6.2 1.8 7.1 5.4"/></svg></span>
+        <span class="acc-label" id="account-label">Anmelden</span>
+        <span class="acc-dot" aria-hidden="true" hidden></span>
+      </button>
     </div>
   </header>
 
@@ -897,11 +1025,11 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
             </div>
             <div class="referee-body">
               <div class="referee-head">
-                <span class="referee-name">Reineke</span>
+                <span class="referee-name">Rusty</span>
                 <span class="referee-role">Unabhängiger Spielleiter</span>
                 <span class="referee-rating" id="referee-rating">Bereit</span>
               </div>
-              <p class="referee-say" id="referee-say" aria-live="polite">Ich bin Reineke und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.</p>
+              <p class="referee-say" id="referee-say" aria-live="polite">Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.</p>
               <p class="referee-alt" id="referee-alt" hidden></p>
             </div>
           </div>
@@ -934,7 +1062,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
               </div>
             </div>
             <p class="foresee-stats" id="foresee-stats"></p>
-            <p class="switch-hint coach-hint">Außerdem sitzt Reineke unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.</p>
+            <p class="switch-hint coach-hint">Außerdem sitzt Rusty unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.</p>
           </div>
 
           <div class="card">
@@ -1115,12 +1243,86 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         </div>
       </div>
     </section>
+
+    <!-- ============ ANALYSE ============ -->
+    <section id="view-analyse" class="view">
+      <p class="lede">Was für Fehler du machst und wie du dich entwickelst. Grundlage sind Rustys Bewertungen deiner Züge gegen den Computer.</p>
+      <div class="analyse-grid">
+        <div class="card">
+          <h2>Überblick</h2>
+          <div class="stat-row" id="analyse-stats"></div>
+          <p class="analyse-empty" id="analyse-source"></p>
+          <button class="btn" type="button" id="analyse-login">Konto anlegen oder anmelden</button>
+        </div>
+        <div class="card">
+          <h2>Fehlerquellen</h2>
+          <div class="cat-list" id="analyse-cats"></div>
+          <p class="analyse-empty" id="analyse-cats-empty" hidden>Noch keine Fehler aufgezeichnet. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden.</p>
+        </div>
+        <div class="card wide">
+          <h2>Entwicklung</h2>
+          <div class="trend" id="analyse-trend"></div>
+          <p class="trend-note" id="analyse-trend-note"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
-    <p>Alles läuft im Browser – keine Anmeldung, keine Daten verlassen dein Gerät. Fortschritt wird lokal gespeichert.</p>
+    <p>Spielen und Lernen laufen im Browser. Ohne Konto bleibt dein Fortschritt auf diesem Gerät; mit Konto wird er gespeichert – samt Fehlerquellen und Entwicklung.</p>
   </footer>
+
+  <!-- ============ KONTO ============ -->
+  <div class="modal" id="auth-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal-close" id="auth-close" type="button" aria-label="Schließen">×</button>
+
+      <div id="auth-guest">
+        <h2 id="auth-title">Dein Konto</h2>
+        <p class="modal-lede">Mit Konto wird dein Fortschritt gespeichert und du siehst, welche Fehler du machst und wie du dich entwickelst.</p>
+        <div class="segmented" id="auth-tabs">
+          <button class="seg is-active" type="button" data-auth="login">Anmelden</button>
+          <button class="seg" type="button" data-auth="signup">Neu hier</button>
+        </div>
+        <form class="auth-form" id="form-login">
+          <label class="auth-field"><span>E-Mail</span>
+            <input type="email" id="login-email" name="email" autocomplete="username" inputmode="email" required>
+          </label>
+          <label class="auth-field"><span>Passwort</span>
+            <input type="password" id="login-pass" name="password" autocomplete="current-password" required>
+          </label>
+          <button class="btn primary full" type="submit">Anmelden</button>
+        </form>
+        <form class="auth-form" id="form-signup" hidden>
+          <label class="auth-field"><span>Benutzername</span>
+            <input type="text" id="signup-name" name="username" autocomplete="nickname" minlength="3" maxlength="24" required>
+          </label>
+          <label class="auth-field"><span>E-Mail</span>
+            <input type="email" id="signup-email" name="email" autocomplete="email" inputmode="email" required>
+          </label>
+          <label class="auth-field"><span>Passwort (mindestens 6 Zeichen)</span>
+            <input type="password" id="signup-pass" name="new-password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <button class="btn primary full" type="submit">Konto erstellen</button>
+        </form>
+        <p class="auth-note">Ohne Konto funktioniert alles wie bisher – der Fortschritt bleibt dann nur in diesem Browser.</p>
+      </div>
+
+      <div id="auth-profile" hidden>
+        <h2>Angemeldet</h2>
+        <p class="profile-name" id="profile-name"></p>
+        <p class="profile-mail" id="profile-mail"></p>
+        <div class="stat-row" id="profile-stats"></div>
+        <p class="auth-note">Dein Fortschritt und deine Zug-Analyse werden in deinem Konto gespeichert.</p>
+        <button class="btn full" type="button" id="btn-logout">Abmelden</button>
+      </div>
+
+      <p class="auth-msg" id="auth-msg" aria-live="polite"></p>
+    </div>
+  </div>
 </div>
+
 
 <script>
 /* Schach-Engine (Brett, Zuggenerierung, Bewertung, Suche)
@@ -1637,7 +1839,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
   /* ---------- Einstellungen & Fortschritt ---------- */
-  var store = { theme: 'dark', foresee: false, solved: {}, hits: 0, tries: 0 };
+  var store = { theme: 'dark', foresee: false, solved: {}, hits: 0, tries: 0, games: 0, moves: 0, log: [] };
   try {
     var raw = localStorage.getItem(STORE_KEY);
     if (raw) {
@@ -1648,12 +1850,68 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         store.solved = parsed.solved || {};
         store.hits = parsed.hits || 0;
         store.tries = parsed.tries || 0;
+        store.games = parsed.games || 0;
+        store.moves = parsed.moves || 0;
+        store.log = Object.prototype.toString.call(parsed.log) === '[object Array]' ? parsed.log : [];
       }
     }
   } catch (e) { /* localStorage kann blockiert sein */ }
   function saveStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* egal */ }
+    emitChange();
   }
+
+  /* ---------- Bruecke fuer Konto & Analyse (zweites Skript) ---------- */
+  var changeListeners = [];
+  var moveListeners = [];
+
+  function emitChange() {
+    for (var i = 0; i < changeListeners.length; i++) {
+      try { changeListeners[i](); } catch (e) { /* egal */ }
+    }
+  }
+  function emitMove(entry) {
+    for (var i = 0; i < moveListeners.length; i++) {
+      try { moveListeners[i](entry); } catch (e) { /* egal */ }
+    }
+  }
+  function refreshProgressUI() {
+    if (game) renderGame();
+    if (puzzle) { puzzle.solved = !!store.solved[puzzle.def.id]; renderProgress(); }
+  }
+  function persistQuiet() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* egal */ }
+  }
+
+  window.Aambit = {
+    progress: function () {
+      return { solved: store.solved, hits: store.hits, tries: store.tries, games: store.games, moves: store.moves };
+    },
+    log: function () { return store.log.slice(); },
+    apply: function (p) {
+      if (!p) return;
+      var s = p.solved || {};
+      for (var k in s) { if (s[k]) store.solved[k] = true; }
+      store.hits = Math.max(store.hits, p.hits || 0);
+      store.tries = Math.max(store.tries, p.tries || 0);
+      store.games = Math.max(store.games, p.games || 0);
+      store.moves = Math.max(store.moves, p.moves || 0);
+      persistQuiet();
+      refreshProgressUI();
+    },
+    reset: function () {
+      store.solved = {};
+      store.hits = 0;
+      store.tries = 0;
+      store.games = 0;
+      store.moves = 0;
+      store.log = [];
+      persistQuiet();
+      refreshProgressUI();
+    },
+    onChange: function (cb) { if (typeof cb === 'function') changeListeners.push(cb); },
+    onMove: function (cb) { if (typeof cb === 'function') moveListeners.push(cb); }
+  };
 
   var settings = { mode: 'ai', level: 2, flipped: false };
 
@@ -1710,6 +1968,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
   function newGame() {
     game = {
+      id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       state: Chess.parseFEN(Chess.START_FEN),
       history: [],
       selected: -1,
@@ -1806,7 +2065,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     el.scrollTop = el.scrollHeight;
   }
 
-  /* ---------- Reineke, der Spielleiter ---------- */
+  /* ---------- Rusty, der Spielleiter ---------- */
   var PTS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
   var PIECE_DE = {
     p: { nom: 'Bauer', akk: 'Bauern', dat: 'Bauern', artNom: 'der', artDat: 'dem' },
@@ -1925,7 +2184,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var after = Chess.makeMove(before, move);
 
     if (Chess.inCheck(after, after.turn) && !Chess.legalMoves(after).length) {
-      return { kind: 'good', label: 'Matt', say: 'Matt! ' + san + ' – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', altMove: null, altNote: '' };
+      return { kind: 'good', label: 'Matt', say: 'Matt! ' + san + ' – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', altMove: null, altNote: '', cat: 'other', cpl: 0 };
     }
 
     var mateThreat = null, threat = null;
@@ -1975,10 +2234,26 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       say = whyBest(before, best);
     }
 
-    return { kind: kind, label: label, say: say, altMove: altMove, altNote: altNote };
+    /* Fehlerquelle fuer die Analyse */
+    var cat;
+    if (mateThreat) cat = 'mate_allowed';
+    else if (threat && !threat.preexisting) cat = 'hanging';
+    else if (threat && threat.preexisting) cat = 'hanging_prior';
+    else if (move.promo && move.promo !== 'q') cat = 'promo';
+    else if (diff > 130) cat = 'missed_best';
+    else if (diff > 70) cat = 'inaccuracy';
+    else cat = 'other';
+    if ((kind === 'bad' || kind === 'warn') && cat === 'missed_best' && best.move) {
+      var bm = best.move;
+      if (bm.captured) cat = 'missed_capture';
+      else if (Chess.inCheck(Chess.makeMove(before, bm), Chess.makeMove(before, bm).turn)) cat = 'missed_check';
+      else if (isCastle(bm)) cat = 'missed_castle';
+    }
+
+    return { kind: kind, label: label, say: say, altMove: altMove, altNote: altNote, cat: cat, cpl: Math.round(diff) };
   }
 
-  /* ---------- Reineke: Anzeige ---------- */
+  /* ---------- Rusty: Anzeige ---------- */
   var refEl = $('#referee');
   var refSay = $('#referee-say');
   var refAlt = $('#referee-alt');
@@ -2022,6 +2297,21 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     }, 700);
   }
 
+  function logReferee(rep) {
+    var entry = {
+      t: Date.now(),
+      g: game && game.id ? game.id : 'unbekannt',
+      v: rep.kind,
+      l: rep.label,
+      c: rep.cat || 'other',
+      cpl: rep.cpl || 0
+    };
+    store.log.push(entry);
+    if (store.log.length > 400) store.log = store.log.slice(-400);
+    saveStore();
+    emitMove(entry);
+  }
+
   function askReferee(before, move) {
     var token = ++refToken;
     refereeThinking();
@@ -2030,7 +2320,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       var rep = null;
       try { rep = refereeReport(before, move); } catch (e) { rep = null; }
       if (token !== refToken) return;
-      if (rep) refereeShow(rep);
+      if (rep) { refereeShow(rep); logReferee(rep); }
       else refereeIdle('Diesen Zug kann ich gerade nicht beurteilen.', 'Bereit');
     }, 40);
   }
@@ -2052,12 +2342,13 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       refereeIdle('Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.', 'Bereit');
       return;
     }
-    refereeIdle('Ich bin Reineke und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.', 'Bereit');
+    refereeIdle('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.', 'Bereit');
   }
 
   function commit(move) {
     var before = game.state;
     var askFox = settings.mode === 'ai' && before.turn === 'w';
+    if (askFox) { store.moves += 1; saveStore(); }
     var san = Chess.toSAN(before, move);
     game.history.push({ state: before, move: move, san: san });
     game.state = Chess.makeMove(before, move);
@@ -2172,7 +2463,11 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   });
 
   /* ---------- Bedienelemente ---------- */
-  $('#btn-new').addEventListener('click', newGame);
+  $('#btn-new').addEventListener('click', function () {
+    store.games += 1;
+    saveStore();
+    newGame();
+  });
 
   $('#btn-undo').addEventListener('click', function () {
     if (!game.history.length) return;
@@ -2425,6 +2720,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   });
 
   /* ---------- Start ---------- */
+  window.AAMBIT_PUZZLE_COUNT = PUZZLES.length;
   applyTheme();
   renderForesee();
   renderMinis();
@@ -2433,5 +2729,577 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 })();
 
 </script>
+
+<script>
+/* Konto & Fortschritt: Anmeldung über Supabase (E-Mail + Passwort),
+   Fortschritt und Zug-Analyse pro Konto. Ohne Konto bleibt alles lokal. */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://ivnusvmcivaryrrdvdvf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_thuqn0j2-pimDRuFa_s4Ww_z_mdyyg5';
+  var SESSION_KEY = 'schach-auth-v1';
+
+  var A = window.Aambit;
+  var session = null;
+  var remoteMoves = [];
+  var queue = [];
+  var flushTimer = null;
+  var busy = false;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Sitzung ---------- */
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.access_token ? s : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(s) {
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* egal */ }
+  }
+
+  function request(path, opts) {
+    opts = opts || {};
+    var headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if (!opts.anon) {
+      var tok = opts.token || (session && session.access_token);
+      if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    }
+    var extra = opts.headers || {};
+    for (var k in extra) { if (extra.hasOwnProperty(k)) headers[k] = extra[k]; }
+    return fetch(SUPABASE_URL + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('Fehler ' + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function applyAuth(data) {
+    session = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      user: {
+        id: data.user.id,
+        email: data.user.email || '',
+        username: (data.user.user_metadata && data.user.user_metadata.username) || ''
+      }
+    };
+    writeSession(session);
+  }
+
+  function ensureToken() {
+    if (!session) return Promise.resolve(null);
+    var now = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at - 90 > now) return Promise.resolve(session.access_token);
+    return request('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', anon: true, body: { refresh_token: session.refresh_token }
+    }).then(function (data) {
+      if (!data || !data.access_token) throw new Error('Sitzung abgelaufen');
+      applyAuth(data);
+      return session.access_token;
+    });
+  }
+
+  /* ---------- Fortschritt ---------- */
+  function fetchProgress() {
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_progress?select=username,solved,hits,tries,games,moves&user_id=eq.' + encodeURIComponent(session.user.id));
+    }).then(function (rows) { return (rows && rows[0]) || null; });
+  }
+
+  function pushProgress(p) {
+    if (!session) return Promise.resolve();
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_progress', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: [{
+          user_id: session.user.id,
+          username: session.user.username || null,
+          solved: p.solved || {},
+          hits: p.hits || 0,
+          tries: p.tries || 0,
+          games: p.games || 0,
+          moves: p.moves || 0,
+          updated_at: new Date().toISOString()
+        }]
+      });
+    });
+  }
+
+  function mergeProgress(local, remote) {
+    var solved = {};
+    var i, k;
+    if (remote && remote.solved) { for (k in remote.solved) { if (remote.solved[k]) solved[k] = true; } }
+    if (local && local.solved) { for (k in local.solved) { if (local.solved[k]) solved[k] = true; } }
+    return {
+      solved: solved,
+      hits: Math.max((local && local.hits) || 0, (remote && remote.hits) || 0),
+      tries: Math.max((local && local.tries) || 0, (remote && remote.tries) || 0),
+      games: Math.max((local && local.games) || 0, (remote && remote.games) || 0),
+      moves: Math.max((local && local.moves) || 0, (remote && remote.moves) || 0)
+    };
+  }
+
+  /* ---------- Zug-Protokoll ---------- */
+  function fetchMoves() {
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_moves?select=game_id,verdict,category,cpl,created_at&order=created_at.asc&limit=1000');
+    }).then(function (rows) { return rows || []; });
+  }
+
+  function pushMoves(entries) {
+    if (!session || !entries.length) return Promise.resolve();
+    var rows = entries.map(function (e) {
+      return {
+        user_id: session.user.id,
+        game_id: e.g || 'unbekannt',
+        verdict: e.v || 'ok',
+        category: e.c || 'other',
+        cpl: Math.max(0, Math.round(e.cpl || 0)),
+        created_at: new Date(e.t || Date.now()).toISOString()
+      };
+    });
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_moves', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=minimal' },
+        body: rows
+      });
+    });
+  }
+
+  function flushMoves() {
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    if (!session || !queue.length) return;
+    var batch = queue.slice();
+    queue = [];
+    pushMoves(batch).then(function () {
+      if (remoteMoves.length < 1000) {
+        batch.forEach(function (e) {
+          remoteMoves.push({ game_id: e.g, verdict: e.v, category: e.c, cpl: e.cpl, created_at: new Date(e.t).toISOString() });
+        });
+      }
+    }).catch(function () {
+      queue = batch.concat(queue);
+      offlineNote();
+    });
+  }
+
+  function queueMove(entry) {
+    if (!session) return;
+    queue.push(entry);
+    if (queue.length >= 5) flushMoves();
+    else if (!flushTimer) flushTimer = setTimeout(flushMoves, 4000);
+  }
+
+  /* ---------- Oberfläche: Konto ---------- */
+  var modal = $('#auth-modal');
+  var accBtn = $('#account-btn');
+  var accLabel = $('#account-label');
+
+  function offlineNote() {
+    var el = $('#auth-msg');
+    if (el && session) {
+      el.className = 'auth-msg is-bad';
+      el.textContent = 'Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.';
+    }
+  }
+
+  function renderAccount() {
+    var loggedIn = !!session;
+    accBtn.classList.toggle('is-in', loggedIn);
+    accLabel.textContent = loggedIn ? '@' + (session.user.username || session.user.email.split('@')[0]) : 'Anmelden';
+    accBtn.setAttribute('aria-label', loggedIn ? 'Konto: ' + (session.user.username || session.user.email) : 'Anmelden oder Konto erstellen');
+    $('#auth-guest').hidden = loggedIn;
+    $('#auth-profile').hidden = !loggedIn;
+    if (loggedIn) {
+      $('#profile-name').textContent = '@' + (session.user.username || session.user.email.split('@')[0]);
+      $('#profile-mail').textContent = session.user.email || '';
+      renderProfileStats();
+    }
+  }
+
+  function renderProfileStats() {
+    var p = A.progress();
+    var solved = 0;
+    for (var k in p.solved) { if (p.solved[k]) solved += 1; }
+    $('#profile-stats').innerHTML =
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), 'Aufgaben gelöst') +
+      statHtml(p.games, 'Partien') +
+      statHtml(p.hits + ' / ' + p.tries, 'Vorausschau richtig');
+  }
+  function PUZZLE_COUNT() { return (window.AAMBIT_PUZZLE_COUNT || 6); }
+  function statHtml(value, label) {
+    return '<div class="stat"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function openModal() {
+    modal.hidden = false;
+    setMsg('', '');
+    var first = session ? $('#btn-logout') : $('#login-email');
+    if (first && first.focus) setTimeout(function () { first.focus(); }, 60);
+  }
+  function closeModal() { modal.hidden = true; }
+
+  function setMsg(text, kind) {
+    var el = $('#auth-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'auth-msg' + (kind ? ' is-' + kind : '');
+  }
+
+  function setBusy(on, label) {
+    busy = on;
+    $$('#form-login button, #form-signup button').forEach(function (b) {
+      b.disabled = on;
+      if (on) { b.dataset.label = b.textContent; b.textContent = label || 'Einen Moment …'; }
+      else if (b.dataset.label) { b.textContent = b.dataset.label; }
+    });
+  }
+
+  function authError(e) {
+    var msg = (e && e.message) || 'Unbekannter Fehler';
+    if (/already registered|already exists/i.test(msg)) return 'Diese E-Mail hat schon ein Konto. Melde dich an.';
+    if (/Invalid login credentials/i.test(msg)) return 'E-Mail oder Passwort stimmt nicht.';
+    if (/Email not confirmed/i.test(msg)) return 'Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.';
+    if (/Password should be at least/i.test(msg)) return 'Das Passwort ist zu kurz (mindestens 6 Zeichen).';
+    if (/rate limit|too many/i.test(msg)) return 'Zu viele Versuche. Warte einen Moment.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Keine Verbindung. Prüf dein Netz und versuch es nochmal.';
+    return msg;
+  }
+
+  /* ---------- Anmelden / Registrieren ---------- */
+  function doSignup(ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var username = ($('#signup-name').value || '').trim();
+    var email = ($('#signup-email').value || '').trim();
+    var pass = $('#signup-pass').value || '';
+    if (username.length < 3) { setMsg('Der Benutzername braucht mindestens 3 Zeichen.', 'bad'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Bitte eine gültige E-Mail-Adresse.', 'bad'); return; }
+    if (pass.length < 6) { setMsg('Das Passwort braucht mindestens 6 Zeichen.', 'bad'); return; }
+    setBusy(true, 'Konto wird erstellt …');
+    setMsg('');
+    request('/auth/v1/signup', {
+      method: 'POST', anon: true,
+      body: { email: email, password: pass, data: { username: username } }
+    }).then(function (data) {
+      if (data && data.access_token) {
+        applyAuth(data);
+        return afterLogin('Konto erstellt. Willkommen, @' + username + '!');
+      }
+      setMsg('Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.', 'good');
+      $('#auth-tabs').querySelector('[data-auth="login"]').click();
+      $('#login-email').value = email;
+    }).catch(function (e) {
+      setMsg(authError(e), 'bad');
+    }).then(function () { setBusy(false); });
+  }
+
+  function doSignin(ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var email = ($('#login-email').value || '').trim();
+    var pass = $('#login-pass').value || '';
+    if (!email || !pass) { setMsg('Bitte E-Mail und Passwort eingeben.', 'bad'); return; }
+    setBusy(true, 'Anmelden …');
+    setMsg('');
+    request('/auth/v1/token?grant_type=password', {
+      method: 'POST', anon: true, body: { email: email, password: pass }
+    }).then(function (data) {
+      if (!data || !data.access_token) throw new Error('Anmeldung fehlgeschlagen');
+      applyAuth(data);
+      return afterLogin('Angemeldet als @' + (session.user.username || email.split('@')[0]) + '.');
+    }).catch(function (e) {
+      setMsg(authError(e), 'bad');
+    }).then(function () { setBusy(false); });
+  }
+
+  function afterLogin(greeting) {
+    renderAccount();
+    var local = A.progress();
+    return fetchProgress().then(function (remote) {
+      var merged = mergeProgress(local, remote);
+      A.apply(merged);
+      renderProfileStats();
+      return pushProgress(merged);
+    }).then(function () {
+      return fetchMoves();
+    }).then(function (rows) {
+      remoteMoves = rows || [];
+      // Erste Anmeldung: lokal erspielte Züge mit ins Konto nehmen.
+      if (!remoteMoves.length) {
+        var localLog = A.log();
+        if (localLog.length) {
+          return pushMoves(localLog).then(function () { return fetchMoves(); }).then(function (rows2) {
+            remoteMoves = rows2 || [];
+          });
+        }
+      }
+    }).then(function () {
+      renderAnalysis();
+      setMsg(greeting || 'Angemeldet.', 'good');
+    }).catch(function (e) {
+      setMsg('Angemeldet, aber der Fortschritt ließ sich nicht laden: ' + authError(e), 'bad');
+      renderAnalysis();
+    });
+  }
+
+  function finishLogout(token, ok) {
+    session = null;
+    writeSession(null);
+    remoteMoves = [];
+    queue = [];
+    if (ok) A.reset();
+    renderAccount();
+    renderAnalysis();
+    setMsg(ok
+      ? 'Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.'
+      : 'Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.', ok ? 'good' : 'bad');
+    if (token) request('/auth/v1/logout', { method: 'POST', token: token }).catch(function () { /* egal */ });
+  }
+
+  function doLogout() {
+    var token = session && session.access_token;
+    if (!token) { finishLogout(null, true); return; }
+    flushMoves();
+    setMsg('Einen Moment – Fortschritt wird gesichert …', '');
+    pushProgress(A.progress()).then(function () {
+      finishLogout(token, true);
+    }).catch(function () {
+      finishLogout(token, false);
+    });
+  }
+
+  /* ---------- Analyse ---------- */
+  var CAT_LABELS = {
+    hanging: 'Figur eingestellt',
+    hanging_prior: 'Angegriffene Figur stehen gelassen',
+    mate_allowed: 'Matt zugelassen',
+    promo: 'Umwandlung verdorben',
+    missed_capture: 'Schlag übersehen',
+    missed_check: 'Schach übersehen',
+    missed_castle: 'Rochade verpasst',
+    missed_best: 'Besserer Zug verpasst',
+    inaccuracy: 'Ungenauigkeit',
+    other: 'Sonstiges'
+  };
+
+  function currentRows() {
+    if (session) {
+      return remoteMoves.map(function (r) {
+        return { t: Date.parse(r.created_at) || 0, g: r.game_id, v: r.verdict, c: r.category, cpl: r.cpl || 0 };
+      });
+    }
+    return A.log().map(function (r) {
+      return { t: r.t || 0, g: r.g, v: r.v, c: r.c, cpl: r.cpl || 0 };
+    });
+  }
+
+  function renderAnalysis() {
+    var rows = currentRows();
+    var p = A.progress();
+    var solved = 0;
+    for (var k in p.solved) { if (p.solved[k]) solved += 1; }
+
+    var n = rows.length;
+    var good = 0, bad = 0, cplSum = 0;
+    rows.forEach(function (r) {
+      if (r.v === 'good') good += 1;
+      if (r.v === 'bad' || r.v === 'warn') bad += 1;
+      cplSum += r.cpl || 0;
+    });
+    var goodPct = n ? Math.round(good / n * 100) : 0;
+    var avgCpl = n ? cplSum / n : 0;
+
+    $('#analyse-stats').innerHTML =
+      statHtml(n, 'Bewertete Züge') +
+      statHtml(n ? goodPct + ' %' : '–', 'Gute Züge') +
+      statHtml(n ? (avgCpl / 100).toFixed(2) : '–', '⌀ Verlust (Bauer)') +
+      statHtml(p.games, 'Partien') +
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), 'Aufgaben gelöst') +
+      statHtml(p.hits + ' / ' + p.tries, 'Vorausschau richtig');
+
+    var src = $('#analyse-source');
+    if (session) {
+      src.innerHTML = 'Gespeichert in deinem Konto <b>@' + esc(session.user.username || session.user.email) + '</b>.';
+      $('#analyse-login').hidden = true;
+    } else {
+      src.innerHTML = 'Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.';
+      $('#analyse-login').hidden = false;
+    }
+
+    // Fehlerquellen
+    var cats = {};
+    rows.forEach(function (r) {
+      if (r.v !== 'bad' && r.v !== 'warn') return;
+      var key = CAT_LABELS[r.c] ? r.c : 'other';
+      cats[key] = (cats[key] || 0) + 1;
+    });
+    var catKeys = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    var catWrap = $('#analyse-cats');
+    var maxCat = catKeys.length ? cats[catKeys[0]] : 0;
+    catWrap.innerHTML = catKeys.map(function (key) {
+      var pct = maxCat ? Math.round(cats[key] / maxCat * 100) : 0;
+      return '<div class="cat"><span class="cat-name">' + esc(CAT_LABELS[key]) + '</span>' +
+        '<span class="cat-count">' + cats[key] + '×</span>' +
+        '<span class="cat-bar"><i style="width:' + pct + '%"></i></span></div>';
+    }).join('');
+    $('#analyse-cats-empty').hidden = catKeys.length > 0;
+
+    // Entwicklung: pro Partie der Anteil guter Züge
+    var games = {};
+    var order = [];
+    rows.forEach(function (r) {
+      var g = r.g || 'x';
+      if (!games[g]) { games[g] = { g: g, t: r.t, n: 0, good: 0, cpl: 0 }; order.push(g); }
+      var e = games[g];
+      e.n += 1;
+      if (r.v === 'good') e.good += 1;
+      e.cpl += r.cpl || 0;
+      if (r.t && (!e.t || r.t < e.t)) e.t = r.t;
+    });
+    order.sort(function (a, b) { return games[a].t - games[b].t; });
+    var series = order.map(function (g) {
+      var e = games[g];
+      return { g: g, n: e.n, pct: e.n ? e.good / e.n * 100 : 0, cpl: e.n ? e.cpl / e.n : 0 };
+    }).filter(function (e) { return e.n >= 3; }).slice(-12);
+
+    var trendEl = $('#analyse-trend');
+    var noteEl = $('#analyse-trend-note');
+    if (!series.length) {
+      trendEl.innerHTML = '';
+      noteEl.textContent = n
+        ? 'Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.'
+        : 'Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.';
+      return;
+    }
+    var best = series.reduce(function (a, b) { return b.pct > a.pct ? b : a; }, series[0]);
+    trendEl.innerHTML = series.map(function (e, i) {
+      var h = Math.max(4, Math.round(e.pct));
+      return '<div class="trend-col" title="Partie ' + (i + 1) + ': ' + Math.round(e.pct) + ' % gute Züge">' +
+        '<div class="trend-bar' + (e === best ? ' is-best' : '') + '" style="height:' + h + '%"></div>' +
+        '<span class="trend-cap">' + (i + 1) + '</span></div>';
+    }).join('');
+
+    var recent = series.slice(-3);
+    var earlier = series.slice(-6, -3);
+    var avg = function (arr, key) { return arr.reduce(function (a, e) { return a + e[key]; }, 0) / arr.length; };
+    var parts = [];
+    if (earlier.length) {
+      var d = avg(recent, 'pct') - avg(earlier, 'pct');
+      var dCpl = avg(recent, 'cpl') - avg(earlier, 'cpl');
+      if (d > 3) parts.push('Es geht bergauf: die letzten Partien sind <b>' + Math.round(d) + ' Prozentpunkte</b> besser bewertet als die davor.');
+      else if (d < -3) parts.push('Zuletzt etwas schwächer: <b>' + Math.round(-d) + ' Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.');
+      else parts.push('Dein Niveau ist stabil bei <b>' + Math.round(avg(recent, 'pct')) + ' %</b> guten Zügen.');
+      if (dCpl < -15) parts.push('Der Verlust pro Zug ist zuletzt um ' + (Math.abs(dCpl) / 100).toFixed(2) + ' Bauer gesunken.');
+    } else {
+      parts.push('Bisher <b>' + series.length + '</b> ' + (series.length === 1 ? 'Partie' : 'Partien') + ' mit zusammen ' + n + ' bewerteten Zügen.');
+    }
+    parts.push('Balken = Anteil guter Züge pro Partie, links die älteste.');
+    noteEl.innerHTML = parts.join(' ');
+  }
+
+  /* ---------- Verdrahtung ---------- */
+  accBtn.addEventListener('click', function () { modal.hidden ? openModal() : closeModal(); });
+  $('#auth-close').addEventListener('click', closeModal);
+  $$('[data-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  $$('#auth-tabs .seg').forEach(function (seg) {
+    seg.addEventListener('click', function () {
+      $$('#auth-tabs .seg').forEach(function (s) { s.classList.toggle('is-active', s === seg); });
+      var isLogin = seg.dataset.auth === 'login';
+      $('#form-login').hidden = !isLogin;
+      $('#form-signup').hidden = isLogin;
+      setMsg('');
+    });
+  });
+
+  $('#form-login').addEventListener('submit', doSignin);
+  $('#form-signup').addEventListener('submit', doSignup);
+  $('#btn-logout').addEventListener('click', doLogout);
+  $('#analyse-login').addEventListener('click', openModal);
+
+  $$('.tab').forEach(function (tab) {
+    if (tab.dataset.view === 'analyse') {
+      tab.addEventListener('click', function () { renderAnalysis(); });
+    }
+  });
+
+  var saveTimer = null;
+  A.onChange(function () {
+    if (session) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        pushProgress(A.progress()).catch(function () { offlineNote(); });
+      }, 1200);
+    }
+    if (document.querySelector('#view-analyse.is-active')) renderAnalysis();
+    if (session) renderProfileStats();
+  });
+
+  A.onMove(function (entry) {
+    queueMove(entry);
+    if (document.querySelector('#view-analyse.is-active')) renderAnalysis();
+  });
+
+  window.addEventListener('pagehide', function () { flushMoves(); pushProgress(A.progress()).catch(function () {}); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flushMoves();
+  });
+
+  /* ---------- Start ---------- */
+  session = readSession();
+  renderAccount();
+  renderAnalysis();
+  if (session) {
+    ensureToken().then(function () {
+      return fetchProgress();
+    }).then(function (remote) {
+      var merged = mergeProgress(A.progress(), remote);
+      A.apply(merged);
+      return pushProgress(merged).then(function () { return fetchMoves(); });
+    }).then(function (rows) {
+      remoteMoves = rows || [];
+      renderAnalysis();
+    }).catch(function () {
+      // Sitzung abgelaufen oder offline: lokal weiterarbeiten.
+      if (session) {
+        session = null;
+        writeSession(null);
+        renderAccount();
+        renderAnalysis();
+      }
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
