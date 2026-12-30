@@ -431,6 +431,102 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 .hint-line.warn { color: var(--warn); }
 .hint-line.bad { color: var(--bad); }
 
+/* ===== Reineke – der Spielleiter ===== */
+.referee {
+  --mood: var(--accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 14px 0 0;
+  padding: 14px 16px 15px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.referee[data-kind="good"] { --mood: var(--good); }
+.referee[data-kind="ok"] { --mood: var(--muted); }
+.referee[data-kind="warn"] { --mood: var(--warn); }
+.referee[data-kind="bad"] { --mood: var(--bad); }
+
+.referee::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+  pointer-events: none;
+}
+.referee::after {
+  content: "";
+  position: absolute;
+  right: -70px; bottom: -110px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--mood) 30%, transparent), transparent 66%);
+  opacity: .5;
+  pointer-events: none;
+  transition: background .35s ease;
+}
+
+.referee-fox {
+  position: relative;
+  z-index: 1;
+  width: 64px; height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 120% at 30% 6%, rgba(255, 150, 90, .20), transparent 62%),
+    var(--bg-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mood) 28%, transparent), 0 8px 20px rgba(0, 0, 0, .18);
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+.referee-fox svg { width: 50px; height: 50px; display: block; }
+.referee[data-state="thinking"] .referee-fox svg { animation: fox-think 1.5s ease-in-out infinite; }
+.referee[data-state="speaking"] .referee-fox svg { animation: fox-nod .55s ease; }
+@keyframes fox-think { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+@keyframes fox-nod { 0% { transform: scale(.94) } 55% { transform: scale(1.05) } 100% { transform: scale(1) } }
+
+.referee-body { position: relative; z-index: 1; min-width: 0; }
+.referee-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.referee-name { font-size: 13.5px; font-weight: 700; letter-spacing: .01em; }
+.referee-role {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.referee-rating {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--mood);
+  border: 1px solid color-mix(in srgb, var(--mood) 50%, transparent);
+  background: color-mix(in srgb, var(--mood) 12%, transparent);
+  white-space: nowrap;
+  transition: color .25s ease, border-color .25s ease, background .25s ease;
+}
+.referee-say { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.referee-alt { margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.referee-alt b { color: var(--text); font-weight: 700; }
+.referee-alt[hidden] { display: none; }
+
+/* Augen je nach Bewertung */
+.referee .fox-eyes-happy, .referee .fox-eyes-stern { display: none; }
+.referee[data-kind="good"] .fox-eyes-neutral { display: none; }
+.referee[data-kind="good"] .fox-eyes-happy { display: block; }
+.referee[data-kind="warn"] .fox-eyes-neutral, .referee[data-kind="bad"] .fox-eyes-neutral { display: none; }
+.referee[data-kind="warn"] .fox-eyes-stern, .referee[data-kind="bad"] .fox-eyes-stern { display: block; }
+
 /* ===== Panel ===== */
 .panel { display: grid; gap: 14px; min-width: 0; }
 
@@ -696,10 +792,24 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   .lesson { padding: 18px 16px; }
   .card { padding: 14px 15px; }
   .coord { font-size: 8px; }
+  .referee { grid-template-columns: 52px minmax(0, 1fr); gap: 11px; padding: 12px 13px 13px; }
+  .referee-fox { width: 52px; height: 52px; border-radius: 15px; }
+  .referee-fox svg { width: 41px; height: 41px; }
+  .referee-say { font-size: 13.5px; }
+  .referee-alt { font-size: 12.5px; }
+  .referee-role { font-size: 9.5px; letter-spacing: .08em; }
+  .referee-rating { font-size: 9.5px; padding: 2px 8px; }
+}
+
+@media (max-width: 360px) {
+  .referee { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
+  .referee-fox { width: 46px; height: 46px; border-radius: 13px; }
+  .referee-fox svg { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .view { animation: none; }
+  .referee-fox svg { animation: none !important; }
 }
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -744,6 +854,57 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
             </div>
           </div>
           <p class="hint-line" id="hint-line"></p>
+
+          <div class="referee" id="referee" data-kind="idle" data-state="idle">
+            <div class="referee-fox">
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="fox-fur" x1="12" y1="6" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ff8a52"/>
+                    <stop offset=".42" stop-color="#e51d47"/>
+                    <stop offset="1" stop-color="#7e0b22"/>
+                  </linearGradient>
+                  <linearGradient id="fox-cream" x1="32" y1="32" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#fff4ef"/>
+                    <stop offset="1" stop-color="#efc9c0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 28 7 3 26.5 17Z" fill="url(#fox-fur)"/>
+                <path d="M50 28 57 3 37.5 17Z" fill="url(#fox-fur)"/>
+                <path d="M16.4 24 13.4 9.6 23 17.6Z" fill="url(#fox-cream)" opacity=".78"/>
+                <path d="M47.6 24 50.6 9.6 41 17.6Z" fill="url(#fox-cream)" opacity=".78"/>
+                <path d="M32 11.5 51.5 23.5 46.5 41 32 56 17.5 41 12.5 23.5Z" fill="url(#fox-fur)"/>
+                <path d="M32 35 40.2 43 32 52.2 23.8 43Z" fill="url(#fox-cream)"/>
+                <g class="fox-eyes-neutral">
+                  <path d="M20.6 28.2 28.2 30.2 27.4 33.4 20.2 31Z" fill="#1b0a10"/>
+                  <path d="M43.4 28.2 35.8 30.2 36.6 33.4 43.8 31Z" fill="#1b0a10"/>
+                  <circle cx="22.4" cy="30.4" r=".85" fill="#ffd9c9" opacity=".85"/>
+                  <circle cx="41.6" cy="30.4" r=".85" fill="#ffd9c9" opacity=".85"/>
+                </g>
+                <g class="fox-eyes-happy">
+                  <path d="M20.4 31.2q4.2-4.6 8.4 0" fill="none" stroke="#1b0a10" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M35.2 31.2q4.2-4.6 8.4 0" fill="none" stroke="#1b0a10" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <g class="fox-eyes-stern">
+                  <path d="M19.9 26.6 28.7 29.6 27.9 32.6 19.5 29.8Z" fill="#1b0a10"/>
+                  <path d="M44.1 26.6 35.3 29.6 36.1 32.6 44.5 29.8Z" fill="#1b0a10"/>
+                  <path d="M19.2 23.2 28.8 25.8" fill="none" stroke="#1b0a10" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M44.8 23.2 35.2 25.8" fill="none" stroke="#1b0a10" stroke-width="1.7" stroke-linecap="round"/>
+                </g>
+                <path d="M32 42 35.4 44.8 32 47.8 28.6 44.8Z" fill="#2a0d16"/>
+                <path d="M32 47.2v2.6" stroke="#2a0d16" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+              </svg>
+            </div>
+            <div class="referee-body">
+              <div class="referee-head">
+                <span class="referee-name">Reineke</span>
+                <span class="referee-role">Unabhängiger Spielleiter</span>
+                <span class="referee-rating" id="referee-rating">Bereit</span>
+              </div>
+              <p class="referee-say" id="referee-say" aria-live="polite">Ich bin Reineke und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.</p>
+              <p class="referee-alt" id="referee-alt" hidden></p>
+            </div>
+          </div>
         </div>
 
         <aside class="panel">
@@ -773,7 +934,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
               </div>
             </div>
             <p class="foresee-stats" id="foresee-stats"></p>
-            <p class="switch-hint coach-hint">Außerdem prüft ein Coach jeden deiner Züge und schreibt unter das Brett, wenn ein anderer Zug stärker gewesen wäre.</p>
+            <p class="switch-hint coach-hint">Außerdem sitzt Reineke unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.</p>
           </div>
 
           <div class="card">
@@ -1565,6 +1726,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     };
     hidePromo();
     renderGame();
+    refereeGreeting();
   }
 
   function posKey(st) { return st.board.join('') + st.turn + st.castling + st.ep; }
@@ -1644,22 +1806,258 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     el.scrollTop = el.scrollHeight;
   }
 
-  /* Zugqualität: Vergleich mit dem besten Zug */
-  function judgeMove(state, move) {
-    var best = Chess.bestMove(state, { depth: 2, margin: 0 });
-    if (!best) return null;
-    var played = Chess.evalMove(state, move, 2);
-    var diff = best.score - played;
-    var bestSan = Chess.toSAN(state, best.move);
-    if (diff < 40) return { kind: 'good', text: 'Guter Zug.' };
-    if (diff < 90) return { kind: 'good', text: 'In Ordnung.' };
-    if (diff < 160) return { kind: 'warn', text: 'Ungenau – besser war ' + bestSan + '.' };
-    return { kind: 'bad', text: 'Das kostet Material – besser war ' + bestSan + '.' };
+  /* ---------- Reineke, der Spielleiter ---------- */
+  var PTS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  var PIECE_DE = {
+    p: { nom: 'Bauer', akk: 'Bauern', dat: 'Bauern', artNom: 'der', artDat: 'dem' },
+    n: { nom: 'Springer', akk: 'Springer', dat: 'Springer', artNom: 'der', artDat: 'dem' },
+    b: { nom: 'Läufer', akk: 'Läufer', dat: 'Läufer', artNom: 'der', artDat: 'dem' },
+    r: { nom: 'Turm', akk: 'Turm', dat: 'Turm', artNom: 'der', artDat: 'dem' },
+    q: { nom: 'Dame', akk: 'Dame', dat: 'Dame', artNom: 'die', artDat: 'der' },
+    k: { nom: 'König', akk: 'König', dat: 'König', artNom: 'der', artDat: 'dem' }
+  };
+
+  function nomPiece(t) { var p = PIECE_DE[t]; return p.artNom + ' ' + p.nom; }
+  function akkPiece(t) { var p = PIECE_DE[t]; return (t === 'q' ? 'die ' : 'den ') + p.akk; }
+  function datPiece(t) { var p = PIECE_DE[t]; return p.artDat + ' ' + p.dat; }
+  function pronoun(t) { return t === 'q' ? 'sie' : 'ihn'; }
+  function isCastle(move) {
+    return Chess.typeOf(move.piece) === 'k' && Math.abs(move.to - move.from) === 2;
+  }
+
+  /* Welches Material gewinnt der Gegner mit seinem besten Schlag? */
+  function worstThreat(state, before) {
+    var caps = Chess.legalMoves(state).filter(function (m) { return m.captured; });
+    var worst = null;
+    for (var i = 0; i < caps.length; i++) {
+      var m = caps[i];
+      var val = PTS[Chess.typeOf(m.captured)] || 0;
+      if (!val) continue;
+      var ns = Chess.makeMove(state, m);
+      var recaps = Chess.legalMoves(ns).filter(function (r) { return r.captured && r.to === m.to; });
+      var back = 0;
+      for (var j = 0; j < recaps.length; j++) {
+        var v = PTS[Chess.typeOf(recaps[j].captured)] || 0;
+        if (v > back) back = v;
+      }
+      var net = val - back;
+      if (!worst || net > worst.net) {
+        worst = {
+          net: net,
+          to: m.to,
+          victim: Chess.typeOf(m.captured),
+          attacker: Chess.typeOf(m.piece),
+          defended: recaps.length > 0,
+          preexisting: !!(before && before.board[m.to] && before.board[m.to] === state.board[m.to])
+        };
+      }
+    }
+    return worst;
+  }
+
+  /* Hat der Gegner einen Zug, der sofort matt setzt? */
+  function mateInOne(state) {
+    var ms = Chess.legalMoves(state);
+    for (var i = 0; i < ms.length; i++) {
+      var ns = Chess.makeMove(state, ms[i]);
+      if (Chess.inCheck(ns, ns.turn) && !Chess.legalMoves(ns).length) return ms[i];
+    }
+    return null;
+  }
+
+  /* Warum war der beste Zug besser? */
+  function whyBest(before, best) {
+    var m = best.move;
+    var bestSan = Chess.toSAN(before, m);
+    var ns = Chess.makeMove(before, m);
+    var t = Chess.typeOf(m.piece);
+    if (Chess.inCheck(ns, ns.turn) && !Chess.legalMoves(ns).length) return 'Mit ' + bestSan + ' wäre es Matt gewesen.';
+    if (m.captured) return 'Mit ' + bestSan + ' hättest du ' + akkPiece(Chess.typeOf(m.captured)) + ' auf ' + Chess.idxToSq(m.to) + ' geschlagen.';
+    if (isCastle(m)) return 'Die Rochade ' + bestSan + ' hätte deinen König in Sicherheit gebracht.';
+    if (m.promo) return 'Mit ' + bestSan + ' wärst du zur Dame umgewandelt.';
+    if (Chess.inCheck(ns, ns.turn)) return bestSan + ' hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.';
+    if (m.from >= 56 && (t === 'n' || t === 'b')) {
+      return 'Mit ' + bestSan + ' hättest du eine Figur ins Spiel gebracht.';
+    }
+    if (m.from >= 56 && t === 'q') {
+      return bestSan + ' hätte die Dame verbunden und den Turm frei gemacht.';
+    }
+    return bestSan + ' war der stärkere Zug.';
+  }
+
+  /* Lob für einen Zug, der (fast) der beste ist */
+  function praiseText(before, move, san, hasAlt) {
+    if (move.captured) {
+      return 'Du nimmst ' + akkPiece(Chess.typeOf(move.captured)) + ' auf ' + Chess.idxToSq(move.to) + ' – das ist der stärkste Zug hier.';
+    }
+    if (isCastle(move)) return 'Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.';
+    var ns = Chess.makeMove(before, move);
+    if (Chess.inCheck(ns, ns.turn)) return 'Schach, und zwar das richtige: ' + san + ' setzt Schwarz unter Druck.';
+    var lines = hasAlt ? [
+      'Guter Zug, der hält mit dem Besten mit.',
+      'Stark, mehr gibt diese Stellung gerade nicht her.',
+      'Nichts zu meckern, das ist einer der besten Züge hier.',
+      'Passt, der Zug stellt deine Figuren vernünftig auf.'
+    ] : [
+      'Sauber, genau das hätte ich auch gespielt.',
+      'Nichts zu meckern, das ist der beste Zug hier.',
+      'Gut gesehen, ich hätte es genauso gemacht.',
+      'Genau so. Da gibt es nichts zu verbessern.'
+    ];
+    return lines[(move.from * 3 + move.to * 5) % lines.length];
+  }
+
+  /* Bewertet einen Zug und schreibt einen Kommentar dazu */
+  function refereeReport(before, move) {
+    /* Erst flach rechnen. Nur wenn es nach Fehler aussieht, tiefer nachschauen. */
+    var quick = Chess.bestMove(before, { depth: 2, margin: 0 });
+    if (!quick) return null;
+    var quickDiff = quick.score - Chess.evalMove(before, move, 2);
+    var depth = quickDiff > 40 ? 3 : 2;
+
+    var best = depth === 2 ? quick : Chess.bestMove(before, { depth: depth, margin: 0 });
+    var played = Chess.evalMove(before, move, depth);
+    var diff = Math.max(0, best.score - played);
+    var san = Chess.toSAN(before, move);
+    var bestSan = Chess.toSAN(before, best.move);
+    var sameMove = best.move.from === move.from && best.move.to === move.to &&
+      (best.move.promo || '') === (move.promo || '');
+    var after = Chess.makeMove(before, move);
+
+    if (Chess.inCheck(after, after.turn) && !Chess.legalMoves(after).length) {
+      return { kind: 'good', label: 'Matt', say: 'Matt! ' + san + ' – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', altMove: null, altNote: '' };
+    }
+
+    var mateThreat = null, threat = null;
+    if (diff > 70) {
+      mateThreat = mateInOne(after);
+      if (!mateThreat) threat = worstThreat(after, before);
+    }
+
+    var kind, label;
+    if (diff <= 25) {
+      kind = 'good';
+      label = (move.captured || isCastle(move)) ? 'Starker Zug' : 'Guter Zug';
+    } else if (diff <= 70) { kind = 'good'; label = 'Guter Zug'; }
+    else if (diff <= 130) { kind = 'ok'; label = 'In Ordnung'; }
+    else if (diff <= 220) { kind = 'warn'; label = 'Ungenau'; }
+    else if (diff <= 450) { kind = 'bad'; label = 'Fehler'; }
+    else { kind = 'bad'; label = 'Patzer'; }
+    if (mateThreat) { kind = 'bad'; label = 'Patzer'; }
+    else if (threat && threat.net >= 280 && kind !== 'bad') { kind = 'bad'; label = 'Fehler'; }
+    else if (!mateThreat && kind === 'bad' && best.score <= -800) { kind = 'warn'; label = 'Ungenau'; }
+
+    var altMove = sameMove ? null : bestSan;
+    var altNote = '';
+    var say;
+
+    if (mateThreat) {
+      say = 'Achtung, das lässt Matt zu: ' + Chess.toSAN(after, mateThreat) + '. Diesen Zug musst du verhindern.';
+    } else if (threat && threat.net >= 100) {
+      var sq = Chess.idxToSq(threat.to);
+      if (!threat.preexisting) {
+        say = 'Achtung: auf ' + sq + ' steht jetzt ' + nomPiece(threat.victim) + ' ungedeckt – Schwarz schlägt ' +
+          pronoun(threat.victim) + ' mit ' + datPiece(threat.attacker) + '.' +
+          (threat.defended ? ' Zurücknehmen bringt dir nichts mehr.' : ' Du kannst nicht zurücknehmen.');
+      } else {
+        say = 'Auf ' + sq + ' war ' + nomPiece(threat.victim) + ' schon vorher angegriffen – dieser Zug rettet ' +
+          pronoun(threat.victim) + ' nicht. Schwarz schlägt mit ' + datPiece(threat.attacker) + '.';
+      }
+    } else if (diff <= 70) {
+      say = praiseText(before, move, san, !!altMove);
+      if (altMove) altNote = diff <= 25 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut';
+    } else if (move.promo && move.promo !== 'q') {
+      say = 'Die Umwandlung zur Dame war klar stärker als ' + san + ' – Turm, Läufer und Springer sind deutlich weniger wert.';
+    } else if (diff <= 130) {
+      var lead = ['Kein Fehler, aber es geht stärker. ', 'Solide, trotzdem gibt es mehr. ', 'In Ordnung, nur nicht das Beste. '];
+      say = lead[(move.from + move.to) % lead.length] + whyBest(before, best);
+    } else {
+      say = whyBest(before, best);
+    }
+
+    return { kind: kind, label: label, say: say, altMove: altMove, altNote: altNote };
+  }
+
+  /* ---------- Reineke: Anzeige ---------- */
+  var refEl = $('#referee');
+  var refSay = $('#referee-say');
+  var refAlt = $('#referee-alt');
+  var refRating = $('#referee-rating');
+  var refToken = 0;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function refereeIdle(text, label, kind) {
+    refToken++;
+    refEl.dataset.kind = kind || 'idle';
+    refEl.dataset.state = 'idle';
+    refRating.textContent = label || 'Bereit';
+    refSay.textContent = text;
+    refAlt.hidden = true;
+    refAlt.textContent = '';
+  }
+
+  function refereeThinking() {
+    refEl.dataset.state = 'thinking';
+    refRating.textContent = 'Prüft';
+  }
+
+  function refereeShow(rep) {
+    refEl.dataset.kind = rep.kind;
+    refEl.dataset.state = 'speaking';
+    refRating.textContent = rep.label;
+    refSay.textContent = rep.say;
+    if (rep.altMove) {
+      refAlt.hidden = false;
+      refAlt.innerHTML = 'Ich hätte <b>' + esc(rep.altMove) + '</b> gespielt' +
+        (rep.altNote ? ' – ' + esc(rep.altNote) + '.' : '.');
+    } else {
+      refAlt.hidden = false;
+      refAlt.innerHTML = 'Ich hätte genauso gezogen.';
+    }
+    setTimeout(function () {
+      if (refEl.dataset.state === 'speaking') refEl.dataset.state = 'ready';
+    }, 700);
+  }
+
+  function askReferee(before, move) {
+    var token = ++refToken;
+    refereeThinking();
+    setTimeout(function () {
+      if (token !== refToken) return;
+      var rep = null;
+      try { rep = refereeReport(before, move); } catch (e) { rep = null; }
+      if (token !== refToken) return;
+      if (rep) refereeShow(rep);
+      else refereeIdle('Diesen Zug kann ich gerade nicht beurteilen.', 'Bereit');
+    }, 40);
+  }
+
+  function refereeResult() {
+    if (!game || !game.result) return;
+    if (/Schachmatt/.test(game.result)) {
+      var won = /Weiß gewinnt/.test(game.result);
+      refereeIdle(won
+        ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.'
+        : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?', won ? 'Gewonnen' : 'Verloren', won ? 'good' : 'bad');
+    } else {
+      refereeIdle(game.result + ' Noch eine Partie?', 'Remis', 'ok');
+    }
+  }
+
+  function refereeGreeting() {
+    if (settings.mode === 'two') {
+      refereeIdle('Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.', 'Bereit');
+      return;
+    }
+    refereeIdle('Ich bin Reineke und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.', 'Bereit');
   }
 
   function commit(move) {
     var before = game.state;
-    var judge = (settings.mode === 'ai' && before.turn === 'w') ? judgeMove(before, move) : null;
+    var askFox = settings.mode === 'ai' && before.turn === 'w';
     var san = Chess.toSAN(before, move);
     game.history.push({ state: before, move: move, san: san });
     game.state = Chess.makeMove(before, move);
@@ -1667,10 +2065,12 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     game.selected = -1;
     game.targets = {};
     game.hint = null;
-    game.msg = judge ? judge.text : '';
-    game.msgKind = judge ? judge.kind : '';
+    game.msg = '';
+    game.msgKind = '';
     checkEnd();
     renderGame();
+    if (askFox) askReferee(before, move);
+    else if (game.over) refereeResult();
 
     if (!game.over && settings.mode === 'ai' && game.state.turn === 'b') {
       var res = Chess.bestMove(game.state, LEVELS[settings.level]);
@@ -1699,6 +2099,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     game.lastMove = { from: mv.from, to: mv.to };
     checkEnd();
     renderGame();
+    if (game.over) refereeResult();
   }
 
   function answerGuess(idx) {
@@ -1795,6 +2196,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     game.targets = {};
     hidePromo();
     renderGame();
+    if (game.over) refereeResult();
+    else refereeIdle('Zug zurückgenommen. Ich schaue mir die neue Stellung an.', 'Bereit');
   });
 
   $('#btn-flip').addEventListener('click', function () {
