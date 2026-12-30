@@ -520,6 +520,22 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 }
 .referee-say { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
 .referee-alt { margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+/* Meme-Reaktion zu Rustys strengen Urteilen */
+.meme {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0 0;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 159, 67, .42);
+  background: rgba(255, 159, 67, .09);
+  color: var(--hl);
+}
+.meme[hidden] { display: none; }
+.meme svg { width: 26px; height: 26px; display: block; flex: none; }
+.meme-cap { font-size: 11.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 .referee-alt b { color: var(--text); font-weight: 700; }
 .referee-alt[hidden] { display: none; }
 
@@ -1041,6 +1057,27 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
               </div>
               <p class="referee-say" id="referee-say" aria-live="polite">Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.</p>
               <p class="referee-alt" id="referee-alt" hidden></p>
+              <div class="meme" id="referee-meme" hidden>
+                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="meme-fur" x1="12" y1="6" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#ff8a52"/>
+                      <stop offset=".42" stop-color="#e51d47"/>
+                      <stop offset="1" stop-color="#7e0b22"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M14 28 7 3 26.5 17Z" fill="url(#meme-fur)"/>
+                  <path d="M50 28 57 3 37.5 17Z" fill="url(#meme-fur)"/>
+                  <path d="M32 11.5 51.5 23.5 46.5 41 32 56 17.5 41 12.5 23.5Z" fill="url(#meme-fur)"/>
+                  <path d="M32 35 40.2 43 32 52.2 23.8 43Z" fill="#fff4ef"/>
+                  <g stroke="#1b0a10" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M21.5 27.5 27.5 33.5"/><path d="M27.5 27.5 21.5 33.5"/>
+                    <path d="M36.5 27.5 42.5 33.5"/><path d="M42.5 27.5 36.5 33.5"/>
+                  </g>
+                  <path d="M32 42 35.4 44.8 32 47.8 28.6 44.8Z" fill="#2a0d16"/>
+                </svg>
+                <span class="meme-cap" id="referee-meme-cap"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -2075,7 +2112,11 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Da verschenkst du etwas.": "You are giving something away there.",
  "Zu sorglos.": "Too careless.",
  "Gut, aber da war mehr drin.": "Good, but there was more in it.",
- "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.": "I am Rusty and I look over your shoulder. Make a move and I will tell you honestly what I think of it – and what I would have played instead. I am strict, but I mean well."
+ "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.": "I am Rusty and I look over your shoulder. Make a move and I will tell you honestly what I think of it – and what I would have played instead. I am strict, but I mean well.",
+ "Naja.": "Meh.",
+ "Hm.": "Hmm.",
+ "Autsch.": "Ouch.",
+ "Aua.": "Yikes."
 }
 </script>
 
@@ -2646,7 +2687,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       var jab = [T('Das war zu passiv.'), T('Da verschenkst du etwas.'), T('Zu sorglos.')];
       say = jab[(rep.fromSq + rep.toSq) % jab.length] + ' ' + whyBestText(rep);
     }
-    return { label: T(rep.label), say: say, altMove: rep.altMove, altNote: altNote };
+    var memes = { 'Mittelmäßig': 'Naja.', 'Ungenau': 'Hm.', 'Fehler': 'Autsch.', 'Patzer': 'Aua.' };
+    var meme = memes[rep.label] ? T(memes[rep.label]) : '';
+    return { label: T(rep.label), say: say, altMove: rep.altMove, altNote: altNote, meme: meme };
   }
 
   /* Bewertet einen Zug und sammelt die Fakten für den Kommentar */
@@ -2755,6 +2798,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   var refSay = $('#referee-say');
   var refAlt = $('#referee-alt');
   var refRating = $('#referee-rating');
+  var refMeme = $('#referee-meme');
+  var refMemeCap = $('#referee-meme-cap');
   var refToken = 0;
 
   function esc(s) {
@@ -2774,6 +2819,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     refSay.textContent = textFn ? textFn() : '';
     refAlt.hidden = true;
     refAlt.textContent = '';
+    if (refMeme) refMeme.hidden = true;
   }
 
   function refereeThinking() {
@@ -2795,6 +2841,10 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         (view.altNote ? ' – ' + esc(view.altNote) + '.' : '.');
     } else {
       refAlt.innerHTML = T('Ich hätte genauso gezogen.');
+    }
+    if (refMeme) {
+      refMeme.hidden = !view.meme;
+      if (refMemeCap) refMemeCap.textContent = view.meme || '';
     }
     setTimeout(function () {
       if (refEl.dataset.state === 'speaking') refEl.dataset.state = 'ready';
