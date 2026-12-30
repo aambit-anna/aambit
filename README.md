@@ -1,4 +1,4 @@
-# Schach – Website zum Spielen und Lernen
+# Aambit – Website zum Spielen und Lernen
 
 Eine einzelne Datei (`index.html`), die alles enthält: Schach gegen den Computer
 oder zu zweit, ein Lernbereich mit kleinen Beispielbrettern und Taktikaufgaben.
@@ -29,13 +29,13 @@ Dunkles Design über den Mond oben rechts, hell/dunkel wird ebenfalls gespeicher
 ## Online stellen mit GitHub Pages
 
 1. Auf [github.com](https://github.com) ein kostenloses Konto anlegen (falls noch keins da ist).
-2. Oben rechts **+ → New repository**. Name z. B. `schach`, **Public**, dann **Create repository**.
+2. Oben rechts **+ → New repository**. Name z. B. `aambit`, **Public**, dann **Create repository**.
 3. Im leeren Repository auf **uploading an existing file** klicken, `index.html`
    hineinziehen, unten **Commit changes**.
 4. **Settings → Pages** (linke Spalte). Bei *Source* „Deploy from a branch“ wählen,
    Branch `main`, Ordner `/ (root)`, dann **Save**.
 5. Ein bis zwei Minuten warten, Seite neu laden. Oben auf der Pages-Seite steht dann
-   die Adresse: `https://DEIN-NAME.github.io/schach/`
+   die Adresse: `https://DEIN-NAME.github.io/aambit/`
 
 Später ändern: Datei im Repository öffnen → Stift-Symbol → ändern → Commit.
 Die Seite ist nach etwa einer Minute aktualisiert.
