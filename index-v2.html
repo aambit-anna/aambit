@@ -1,0 +1,4015 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0608">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aambit">
+<meta property="og:title" content="Aambit – spielen &amp; lernen">
+<meta property="og:description" content="Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.">
+<meta property="og:url" content="https://aambit-anna.github.io/aambit/">
+<meta property="og:image" content="https://aambit-anna.github.io/aambit/og-image-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Aambit – spielen &amp; lernen</title>
+<meta name="description" content="Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.">
+<style>
+/* ===== Grundlagen ===== */
+:root {
+  --bg: #f7f0ed;
+  --bg-2: #f1e5e1;
+  --card: #fffbfa;
+  --card-2: #ffffff;
+  --glow-1: rgba(190, 18, 52, .13);
+  --glow-2: rgba(214, 88, 62, .08);
+  --glow-3: rgba(96, 16, 36, .08);
+  --grid: rgba(120, 22, 42, .055);
+  --vignette: rgba(90, 40, 50, .16);
+  --text: #26141a;
+  --muted: #7a5f61;
+  --line: rgba(78, 20, 34, .14);
+  --line-strong: rgba(78, 20, 34, .24);
+  --hairline: rgba(176, 18, 47, .32);
+  --accent: #b0122f;
+  --accent-strong: #8b0c24;
+  --accent-soft: #f9e4e7;
+  --on-accent: #fff8f8;
+  --knob: #ffffff;
+  --light-sq: #edd8d0;
+  --dark-sq: #96414f;
+  --last: rgba(255, 190, 90, .40);
+  --sel: rgba(255, 168, 56, .60);
+  --target: rgba(176, 18, 47, .26);
+  --hl: #c9801a;
+  --check: rgba(214, 44, 40, .72);
+  --good: #1c7a54;
+  --warn: #8f5c0d;
+  --bad: #b0122f;
+  --shadow: 0 16px 44px rgba(72, 22, 34, .12), 0 2px 6px rgba(72, 22, 34, .06);
+  --shadow-sm: 0 2px 10px rgba(72, 22, 34, .09);
+  --board-glow: rgba(190, 24, 56, .22);
+  --accent-glow: rgba(190, 18, 52, .30);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --board-max: 560px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0c0608;
+  --bg-2: #150a0e;
+  --card: rgba(37, 16, 23, .86);
+  --card-2: #2a1119;
+  --glow-1: rgba(232, 26, 68, .22);
+  --glow-2: rgba(255, 96, 62, .10);
+  --glow-3: rgba(146, 12, 46, .24);
+  --grid: rgba(255, 96, 118, .055);
+  --vignette: rgba(0, 0, 0, .46);
+  --text: #f7eaec;
+  --muted: #ab8d93;
+  --line: rgba(255, 120, 138, .14);
+  --line-strong: rgba(255, 120, 138, .28);
+  --hairline: rgba(255, 120, 138, .55);
+  --accent: #e51d47;
+  --accent-strong: #bf0f36;
+  --accent-soft: #2b0f18;
+  --on-accent: #fff6f7;
+  --knob: #fff6f7;
+  --light-sq: #e6d1c9;
+  --dark-sq: #96414f;
+  --last: rgba(255, 186, 92, .30);
+  --sel: rgba(255, 176, 64, .48);
+  --target: rgba(255, 88, 108, .40);
+  --hl: #ff9f43;
+  --check: rgba(255, 72, 62, .78);
+  --good: #59dda4;
+  --warn: #ffc46b;
+  --bad: #ff6f80;
+  --shadow: 0 22px 54px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 90, 110, .06);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, .45);
+  --board-glow: rgba(236, 30, 70, .34);
+  --accent-glow: rgba(229, 29, 71, .45);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); }
+
+body {
+  position: relative;
+  color: var(--text);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 620px at 14% -12%, var(--glow-1), transparent 62%),
+    radial-gradient(900px 520px at 88% -6%, var(--glow-2), transparent 66%),
+    radial-gradient(1100px 720px at 50% 116%, var(--glow-3), transparent 64%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+  background-repeat: no-repeat;
+}
+
+/* Indirektes Licht: feines Raster + Vignette über der Fläche */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 68px 68px, 68px 68px;
+  -webkit-mask-image: radial-gradient(125% 95% at 50% 0%, #000 0%, rgba(0, 0, 0, .45) 55%, transparent 88%);
+  mask-image: radial-gradient(125% 95% at 50% 0%, #000 0%, rgba(0, 0, 0, .45) 55%, transparent 88%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(140% 100% at 50% 0%, transparent 42%, var(--vignette) 100%);
+}
+
+h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+/* ===== Kopf ===== */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-mark {
+  display: block;
+  flex: none;
+  width: 116px;
+  height: 116px;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #0a0407;
+  box-shadow: 0 10px 26px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.brand h1 { font-size: 27px; margin: 0; }
+.tagline { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.top-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.tab:hover { color: var(--text); }
+.tab.is-active {
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+.theme-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.theme-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
+
+.lang-btn { width: 42px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
+.lang-btn:hover { color: var(--accent); }
+
+/* ===== Ansichten ===== */
+.view { display: none; animation: fade .25s ease; }
+.view.is-active { display: block; }
+
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 22px; }
+
+/* ===== Spiel-Layout ===== */
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--board-max)) minmax(0, 320px);
+  gap: 28px;
+  align-items: start;
+  justify-content: center;
+}
+
+.board-column { min-width: 0; }
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  min-height: 44px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f8eeeb;
+  border: 1px solid rgba(0, 0, 0, .35);
+  box-shadow: 0 0 10px rgba(255, 255, 255, .35);
+  flex: none;
+}
+.status-dot.is-black { background: #1b0d11; border-color: rgba(255, 255, 255, .45); box-shadow: none; }
+.status-dot.is-none { background: transparent; border-color: var(--muted); box-shadow: none; }
+
+.board-holder { position: relative; }
+.board-holder::before {
+  content: "";
+  position: absolute;
+  inset: 7% 2% 9%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--board-glow), transparent 74%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.board, .mini {
+  container-type: inline-size;
+}
+
+.board {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow), 0 0 0 1px var(--line-strong);
+  border: 1px solid var(--line);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sq.light { background: var(--light-sq); }
+.sq.dark { background: var(--dark-sq); }
+.sq.last::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--last);
+}
+.sq.sel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sel);
+}
+.sq.hl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 4px var(--hl);
+  border-radius: 2px;
+}
+.sq.check::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--check), transparent 72%);
+}
+
+.pc {
+  position: relative;
+  z-index: 2;
+  font-size: 42px;
+  font-size: 9.4cqw;
+  line-height: 1;
+  pointer-events: none;
+}
+.pc.w { color: #fdfdfb; -webkit-text-stroke: 1.2px #2b2620; text-shadow: 0 2px 3px rgba(0, 0, 0, .28); }
+.pc.b { color: #262220; -webkit-text-stroke: 1px #15120f; text-shadow: 0 2px 3px rgba(0, 0, 0, .28); }
+
+.sq.target .pc { opacity: .96; }
+.sq.target::after,
+.sq.target-capture::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sq.target::after {
+  width: 26%;
+  height: 26%;
+  background: var(--target);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .10);
+}
+.sq.target-capture::after {
+  inset: 6%;
+  width: auto;
+  height: auto;
+  border: 6px solid var(--target);
+  background: transparent;
+}
+
+.coord {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: rgba(38, 12, 18, .70);
+  text-shadow: 0 0 4px rgba(255, 244, 240, .75);
+  z-index: 4;
+  pointer-events: none;
+}
+.coord.file { right: 4px; bottom: 2px; }
+.coord.rank { left: 4px; top: 2px; }
+
+/* Umwandlung */
+.promo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 5, 9, .55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-radius: var(--radius-sm);
+  z-index: 10;
+}
+.promo[hidden] { display: none; }
+.promo-inner {
+  background: var(--card-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.promo-inner p { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.promo-choices { display: flex; gap: 8px; }
+.promo-choices button {
+  width: 52px;
+  height: 52px;
+  font-size: 30px;
+  line-height: 1;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.promo-choices button:hover { border-color: var(--accent); }
+.promo-choices button.gw { background: var(--dark-sq); color: #fdfdfb; -webkit-text-stroke: 1.2px #2b2620; }
+.promo-choices button.gb { background: var(--light-sq); color: #262220; }
+
+.hint-line {
+  min-height: 24px;
+  margin: 12px 2px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.hint-line.good { color: var(--good); }
+.hint-line.warn { color: var(--warn); }
+.hint-line.bad { color: var(--bad); }
+
+/* ===== Rusty – der Spielleiter ===== */
+.referee {
+  --mood: var(--accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 14px 0 0;
+  padding: 14px 16px 15px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.referee[data-kind="good"] { --mood: var(--good); }
+.referee[data-kind="ok"] { --mood: var(--muted); }
+.referee[data-kind="warn"] { --mood: var(--warn); }
+.referee[data-kind="bad"] { --mood: var(--bad); }
+
+.referee::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+  pointer-events: none;
+}
+.referee::after {
+  content: "";
+  position: absolute;
+  right: -70px; bottom: -110px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--mood) 30%, transparent), transparent 66%);
+  opacity: .5;
+  pointer-events: none;
+  transition: background .35s ease;
+}
+
+.referee-fox {
+  position: relative;
+  z-index: 1;
+  width: 64px; height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 120% at 30% 6%, rgba(255, 150, 90, .20), transparent 62%),
+    var(--bg-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mood) 28%, transparent), 0 8px 20px rgba(0, 0, 0, .18);
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+.referee-fox svg { width: 50px; height: 50px; display: block; }
+.referee[data-state="thinking"] .referee-fox svg { animation: fox-think 1.5s ease-in-out infinite; }
+.referee[data-state="speaking"] .referee-fox svg { animation: fox-nod .55s ease; }
+@keyframes fox-think { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+@keyframes fox-nod { 0% { transform: scale(.94) } 55% { transform: scale(1.05) } 100% { transform: scale(1) } }
+
+.referee-body { position: relative; z-index: 1; min-width: 0; }
+.referee-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.referee-name { font-size: 13.5px; font-weight: 700; letter-spacing: .01em; }
+.referee-role {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.referee-rating {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--mood);
+  border: 1px solid color-mix(in srgb, var(--mood) 50%, transparent);
+  background: color-mix(in srgb, var(--mood) 12%, transparent);
+  white-space: nowrap;
+  transition: color .25s ease, border-color .25s ease, background .25s ease;
+}
+.referee-say { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.referee-alt { margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+/* Meme-Reaktion zu Rustys strengen Urteilen */
+.meme {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0 0;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 159, 67, .42);
+  background: rgba(255, 159, 67, .09);
+  color: var(--hl);
+}
+.meme[hidden] { display: none; }
+.meme svg { width: 26px; height: 26px; display: block; flex: none; }
+.meme-cap { font-size: 11.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.referee-alt b { color: var(--text); font-weight: 700; }
+.referee-alt[hidden] { display: none; }
+
+/* Augen je nach Bewertung */
+.referee .fox-eyes-happy, .referee .fox-eyes-stern { display: none; }
+.referee[data-kind="good"] .fox-eyes-neutral { display: none; }
+.referee[data-kind="good"] .fox-eyes-happy { display: block; }
+.referee[data-kind="warn"] .fox-eyes-neutral, .referee[data-kind="bad"] .fox-eyes-neutral { display: none; }
+.referee[data-kind="warn"] .fox-eyes-stern, .referee[data-kind="bad"] .fox-eyes-stern { display: block; }
+
+/* ===== Panel ===== */
+.panel { display: grid; gap: 14px; min-width: 0; }
+
+.card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+  pointer-events: none;
+}
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+.card h2::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  flex: none;
+}
+.card h2.mt { margin-top: 16px; }
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+.seg {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.seg:hover { color: var(--text); }
+.seg.is-active {
+  background: var(--card-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
+}
+
+.moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 14.5px;
+}
+.moves li:nth-child(odd) { background: var(--bg-2); }
+.moves li .num { color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+.moves li.empty { display: block; color: var(--muted); font-size: 14px; background: transparent; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions .btn.primary { grid-column: 1 / -1; }
+.actions .btn.full { grid-column: 1 / -1; }
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn:active { transform: translateY(1px); }
+.btn.primary {
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+  box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .20);
+}
+.btn.primary:hover {
+  background: linear-gradient(180deg, var(--accent), var(--accent));
+  box-shadow: 0 10px 26px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+
+/* Schalter */
+.switch-row { display: flex; align-items: flex-start; gap: 12px; }
+.switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease;
+  margin-top: 2px;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  transition: transform .18s ease;
+}
+.switch[aria-checked="true"] { background: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+.switch[aria-checked="true"]::after { transform: translateX(19px); }
+.switch-label { font-size: 14px; font-weight: 600; }
+.switch-hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.foresee-stats { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.coach-hint { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ===== Lernen ===== */
+.lesson {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.lesson::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+  pointer-events: none;
+}
+.lesson h2 { font-size: 20px; margin: 0 0 10px; }
+.lesson p { margin: 0 0 12px; max-width: 70ch; }
+.lesson ul { margin: 0 0 14px; padding-left: 20px; max-width: 70ch; }
+.lesson li { margin-bottom: 7px; }
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+  max-width: 740px;
+}
+.mini-fig { margin: 0; }
+.mini-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+.mini {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--line-strong);
+  border: 1px solid var(--line);
+}
+.mini .sq { cursor: default; }
+.mini .pc { font-size: 9.6cqw; -webkit-text-stroke-width: .9px; }
+.mini .sq.target::after { width: 24%; height: 24%; }
+.mini .sq.target-capture::after { border-width: 3px; }
+
+/* ===== Taktik ===== */
+.puzzle-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 320px);
+  gap: 28px;
+  align-items: start;
+  justify-content: center;
+}
+.puzzle-board-wrap { position: relative; min-width: 0; }
+.puzzle-board-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 8% 3% 10%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--board-glow), transparent 74%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+.puzzle-board { position: relative; z-index: 1; max-width: 430px; }
+.puzzle-prompt { margin: 0 0 10px; font-size: 15px; }
+.feedback { min-height: 44px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.feedback.good { color: var(--good); font-weight: 600; }
+.feedback.bad { color: var(--bad); }
+.progress-line { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ===== Fuß ===== */
+.foot {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: .01em;
+  text-align: center;
+}
+
+/* ===== Schmal ===== */
+
+/* ===== Konto, Anmeldung, Analyse ===== */
+[hidden] { display: none !important; }
+.account-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  max-width: 210px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.account-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
+.account-btn .acc-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-btn.is-in {
+  border-color: var(--hairline);
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  color: var(--on-accent);
+  box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.acc-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .28); flex: none; }
+.account-btn.is-in .acc-dot { display: block; }
+#analyse-login { margin-top: 12px; }
+#btn-logout { margin-top: 14px; }
+
+.modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(10, 3, 6, .64); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal-card {
+  position: relative;
+  width: min(100%, 430px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--card-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  animation: fade .2s ease;
+}
+.modal-card h2 { font-size: 20px; margin: 0 0 6px; }
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-close:hover { color: var(--text); border-color: var(--accent); }
+.modal-lede { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+.auth-form { display: grid; gap: 12px; margin-top: 14px; }
+.auth-field { display: grid; gap: 6px; }
+.auth-field > span { font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+.auth-field input {
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.auth-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.auth-msg { font-size: 13px; margin: 12px 0 0; min-height: 18px; color: var(--muted); }
+.auth-msg.is-bad { color: var(--accent); }
+.auth-msg.is-good { color: var(--good); }
+.auth-note { font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+.profile-name { font-size: 18px; font-weight: 700; margin: 4px 0 2px; }
+.profile-mail { font-size: 13px; color: var(--muted); margin: 0 0 16px; word-break: break-all; }
+.btn[disabled] { opacity: .55; cursor: default; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--bg-2); }
+.stat b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.analyse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.analyse-grid .wide { grid-column: 1 / -1; }
+.analyse-empty { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; line-height: 1.55; }
+
+.cat-list { display: grid; gap: 11px; margin-top: 4px; }
+.cat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+.cat-name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+.cat-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat-bar { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.cat-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #ff8a52); }
+
+.trend { display: flex; align-items: flex-end; gap: 7px; height: 118px; padding: 8px 0 0; margin-top: 4px; }
+.trend-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.trend-bar { width: 100%; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #ff8a52, var(--accent)); min-height: 4px; }
+.trend-bar.is-best { background: linear-gradient(180deg, #7ad3a8, var(--good)); }
+.trend-cap { font-size: 10px; color: var(--muted); }
+.trend-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+.trend-note b { color: var(--text); }
+
+@media (max-width: 430px) {
+  .top-right { width: 100%; justify-content: center; }
+  .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; padding: 8px 10px; font-size: 12.8px; }
+  .account-btn { height: 38px; padding: 0 11px; font-size: 13px; max-width: 150px; }
+  .theme-btn { width: 38px; height: 38px; font-size: 16px; }
+  .lang-btn { width: 38px; font-size: 11.5px; }
+  .modal-card { padding: 18px 16px; border-radius: 18px; }
+  .trend { gap: 4px; }
+}
+
+@media (max-width: 900px) {
+  .play-grid, .puzzle-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .board, .puzzle-board { max-width: min(100%, 520px); margin: 0 auto; }
+  .panel { max-width: 520px; margin: 0 auto; width: 100%; }
+  .top { justify-content: center; text-align: center; }
+  .brand { justify-content: center; }
+  .brand > div { text-align: left; }
+}
+
+@media (max-width: 430px) {
+  .app { padding: 20px 14px 40px; }
+  .brand-mark { width: 100px; height: 100px; border-radius: 28px; }
+  .brand h1 { font-size: 24px; }
+  .tab { padding: 8px 13px; font-size: 13.5px; }
+  .lesson { padding: 18px 16px; }
+  .card { padding: 14px 15px; }
+  .coord { font-size: 8px; }
+  .referee { grid-template-columns: 52px minmax(0, 1fr); gap: 11px; padding: 12px 13px 13px; }
+  .referee-fox { width: 52px; height: 52px; border-radius: 15px; }
+  .referee-fox svg { width: 41px; height: 41px; }
+  .referee-say { font-size: 13.5px; }
+  .referee-alt { font-size: 12.5px; }
+  .referee-role { font-size: 9.5px; letter-spacing: .08em; }
+  .referee-rating { font-size: 9.5px; padding: 2px 8px; }
+}
+
+@media (max-width: 360px) {
+  .tab { padding: 7px 9px; font-size: 12.2px; }
+  .referee { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
+  .referee-fox { width: 46px; height: 46px; border-radius: 13px; }
+  .referee-fox svg { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view { animation: none; }
+  .referee-fox svg { animation: none !important; }
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark"><img src="aambit-mark-v2.png" alt="" width="116" height="116" decoding="async"></span>
+      <div>
+        <h1>Aambit</h1>
+        <p class="tagline">Spielen, Regeln lernen, Taktik üben</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-view="play" role="tab">Spielen</button>
+        <button class="tab" data-view="learn" role="tab">Lernen</button>
+        <button class="tab" data-view="tactics" role="tab">Taktik</button>
+        <button class="tab" data-view="analyse" role="tab">Analyse</button>
+      </nav>
+      <button class="theme-btn lang-btn" id="lang-toggle" type="button" lang="en" aria-label="Auf Englisch umschalten">EN</button>
+      <button class="theme-btn" id="theme-toggle" aria-label="Dunkles Design">☾</button>
+      <button class="account-btn" id="account-btn" type="button" aria-haspopup="dialog" aria-controls="auth-modal">
+        <span class="acc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.9 20c.9-3.6 3.7-5.4 7.1-5.4s6.2 1.8 7.1 5.4"/></svg></span>
+        <span class="acc-label" id="account-label">Anmelden</span>
+        <span class="acc-dot" aria-hidden="true" hidden></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ SPIELEN ============ -->
+    <section id="view-play" class="view is-active">
+      <div class="play-grid">
+        <div class="board-column">
+          <div class="status" id="status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Weiß am Zug</span>
+          </div>
+          <div class="board-holder">
+            <div class="board" id="board"></div>
+            <div class="promo" id="promo" hidden>
+              <div class="promo-inner">
+                <p>Umwandlung – welche Figur?</p>
+                <div class="promo-choices" id="promo-choices"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint-line" id="hint-line"></p>
+
+          <div class="referee" id="referee" data-kind="idle" data-state="idle">
+            <div class="referee-fox">
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="fox-fur" x1="12" y1="6" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ff8a52"/>
+                    <stop offset=".42" stop-color="#e51d47"/>
+                    <stop offset="1" stop-color="#7e0b22"/>
+                  </linearGradient>
+                  <linearGradient id="fox-cream" x1="32" y1="32" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#fff4ef"/>
+                    <stop offset="1" stop-color="#efc9c0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 28 7 3 26.5 17Z" fill="url(#fox-fur)"/>
+                <path d="M50 28 57 3 37.5 17Z" fill="url(#fox-fur)"/>
+                <path d="M16.4 24 13.4 9.6 23 17.6Z" fill="url(#fox-cream)" opacity=".78"/>
+                <path d="M47.6 24 50.6 9.6 41 17.6Z" fill="url(#fox-cream)" opacity=".78"/>
+                <path d="M32 11.5 51.5 23.5 46.5 41 32 56 17.5 41 12.5 23.5Z" fill="url(#fox-fur)"/>
+                <path d="M32 35 40.2 43 32 52.2 23.8 43Z" fill="url(#fox-cream)"/>
+                <g class="fox-eyes-neutral">
+                  <path d="M20.6 28.2 28.2 30.2 27.4 33.4 20.2 31Z" fill="#1b0a10"/>
+                  <path d="M43.4 28.2 35.8 30.2 36.6 33.4 43.8 31Z" fill="#1b0a10"/>
+                  <circle cx="22.4" cy="30.4" r=".85" fill="#ffd9c9" opacity=".85"/>
+                  <circle cx="41.6" cy="30.4" r=".85" fill="#ffd9c9" opacity=".85"/>
+                </g>
+                <g class="fox-eyes-happy">
+                  <path d="M20.4 31.2q4.2-4.6 8.4 0" fill="none" stroke="#1b0a10" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M35.2 31.2q4.2-4.6 8.4 0" fill="none" stroke="#1b0a10" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <g class="fox-eyes-stern">
+                  <path d="M19.9 26.6 28.7 29.6 27.9 32.6 19.5 29.8Z" fill="#1b0a10"/>
+                  <path d="M44.1 26.6 35.3 29.6 36.1 32.6 44.5 29.8Z" fill="#1b0a10"/>
+                  <path d="M19.2 23.2 28.8 25.8" fill="none" stroke="#1b0a10" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M44.8 23.2 35.2 25.8" fill="none" stroke="#1b0a10" stroke-width="1.7" stroke-linecap="round"/>
+                </g>
+                <path d="M32 42 35.4 44.8 32 47.8 28.6 44.8Z" fill="#2a0d16"/>
+                <path d="M32 47.2v2.6" stroke="#2a0d16" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+              </svg>
+            </div>
+            <div class="referee-body">
+              <div class="referee-head">
+                <span class="referee-name">Rusty</span>
+                <span class="referee-role">Unabhängiger Spielleiter</span>
+                <span class="referee-rating" id="referee-rating">Bereit</span>
+              </div>
+              <p class="referee-say" id="referee-say" aria-live="polite">Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir, was ich davon halte – und was ich statt deiner gespielt hätte.</p>
+              <p class="referee-alt" id="referee-alt" hidden></p>
+              <div class="meme" id="referee-meme" hidden>
+                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="meme-fur" x1="12" y1="6" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#ff8a52"/>
+                      <stop offset=".42" stop-color="#e51d47"/>
+                      <stop offset="1" stop-color="#7e0b22"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M14 28 7 3 26.5 17Z" fill="url(#meme-fur)"/>
+                  <path d="M50 28 57 3 37.5 17Z" fill="url(#meme-fur)"/>
+                  <path d="M32 11.5 51.5 23.5 46.5 41 32 56 17.5 41 12.5 23.5Z" fill="url(#meme-fur)"/>
+                  <path d="M32 35 40.2 43 32 52.2 23.8 43Z" fill="#fff4ef"/>
+                  <g stroke="#1b0a10" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M21.5 27.5 27.5 33.5"/><path d="M27.5 27.5 21.5 33.5"/>
+                    <path d="M36.5 27.5 42.5 33.5"/><path d="M42.5 27.5 36.5 33.5"/>
+                  </g>
+                  <path d="M32 42 35.4 44.8 32 47.8 28.6 44.8Z" fill="#2a0d16"/>
+                </svg>
+                <span class="meme-cap" id="referee-meme-cap"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="card">
+            <h2>Modus</h2>
+            <div class="segmented" id="mode-switch">
+              <button class="seg is-active" data-mode="ai">Gegen Computer</button>
+              <button class="seg" data-mode="two">Zu zweit</button>
+            </div>
+            <div id="level-wrap">
+              <h2 class="mt">Stärke</h2>
+              <div class="segmented" id="level-switch">
+                <button class="seg" data-level="1">Leicht</button>
+                <button class="seg is-active" data-level="2">Mittel</button>
+                <button class="seg" data-level="3">Schwer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Lernhilfen</h2>
+            <div class="switch-row">
+              <button class="switch" id="foresee-switch" role="switch" aria-checked="false" aria-label="Vorausdenken üben"></button>
+              <div>
+                <p class="switch-label">Vorausdenken üben</p>
+                <p class="switch-hint">Der Computer hält seinen Zug zurück, bis du geraten hast, wohin er zieht. Erst überlegen, dann sehen.</p>
+              </div>
+            </div>
+            <p class="foresee-stats" id="foresee-stats"></p>
+            <p class="switch-hint coach-hint">Außerdem sitzt Rusty unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.</p>
+          </div>
+
+          <div class="card">
+            <h2>Züge</h2>
+            <ol class="moves" id="moves"><li class="empty">Noch keine Züge.</li></ol>
+          </div>
+
+          <div class="card actions">
+            <button class="btn primary" id="btn-new">Neues Spiel</button>
+            <button class="btn" id="btn-undo">Zug zurück</button>
+            <button class="btn" id="btn-flip">Brett drehen</button>
+            <button class="btn full" id="btn-hint">Tipp</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ LERNEN ============ -->
+    <section id="view-learn" class="view">
+      <p class="lede">Die Regeln in kurzen Schritten. Die kleinen Bretter zeigen, was gemeint ist – Punkte sind erlaubte Züge.</p>
+
+      <article class="lesson">
+        <h2>1. Das Ziel: Schachmatt</h2>
+        <p>Schach wird auf einem Brett mit 8×8 Feldern gespielt. Ziel ist es, den gegnerischen König so anzugreifen, dass er nicht mehr entkommen kann. Das nennt man <strong>Schachmatt</strong> – wer matt ist, hat verloren.</p>
+        <p>Der König wird nie geschlagen: Das Spiel endet mit dem Matt.</p>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1" data-highlight="a8,g8"></div>
+            <figcaption>Matt: Der Turm kontrolliert die 8. Reihe, die eigenen Bauern nehmen dem König die Fluchtfelder.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>2. Die Figuren</h2>
+        <p>Jede Figur zieht anders. Die Punkte auf den Brettern zeigen alle erlaubten Züge.</p>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/8/8/8/3P4/K6k w - - 0 1" data-from="d2"></div>
+            <figcaption><strong>Bauer:</strong> ein Feld vorwärts, aus der Grundstellung auch zwei. Schlagen kann er nur schräg nach vorn.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3N4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Springer:</strong> im L – zwei Felder gerade, eins zur Seite. Als einzige Figur darf er über andere springen.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3B4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Läufer:</strong> beliebig weit diagonal. Er bleibt immer auf seiner Feldfarbe.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3R4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Turm:</strong> beliebig weit gerade – waagerecht oder senkrecht.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3Q4/8/8/8/K6k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>Dame:</strong> gerade und diagonal, so weit sie will. Die stärkste Figur.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3K4/8/8/8/7k w - - 0 1" data-from="d5"></div>
+            <figcaption><strong>König:</strong> ein Feld in jede Richtung. Er darf nie auf ein Feld ziehen, das angegriffen wird.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>3. Sonderregeln</h2>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1" data-highlight="e1,g1,c1"></div>
+            <figcaption><strong>Rochade:</strong> Der König zieht zwei Felder zur Seite, der Turm springt über ihn. Nur wenn beide noch nicht gezogen haben, die Felder frei sind und der König nicht im Schach steht (auch nicht über ein angegriffenes Feld zieht).</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/8/8/3pP3/8/8/8/4K2k w - d6 0 1" data-from="e5"></div>
+            <figcaption><strong>En passant:</strong> Zieht ein Bauer zwei Felder an einem gegnerischen Bauern vorbei, darf dieser sofort danach schräg hinter ihn schlagen.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="8/4P3/8/8/8/8/8/4K2k w - - 0 1" data-from="e7"></div>
+            <figcaption><strong>Umwandlung:</strong> Erreicht ein Bauer die letzte Reihe, wird er zu Dame, Turm, Läufer oder Springer – fast immer Dame.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>4. Schach, Matt und Patt</h2>
+        <ul>
+          <li><strong>Schach:</strong> Der König wird angegriffen. Du musst reagieren – wegziehen, blocken oder den Angreifer schlagen.</li>
+          <li><strong>Matt:</strong> Schach und keine Rettung. Das Spiel ist vorbei.</li>
+          <li><strong>Patt:</strong> Du stehst nicht im Schach, hast aber keinen erlaubten Zug. Das ist unentschieden (Remis).</li>
+        </ul>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="7k/5Q2/6K1/8/8/8/8/8 b - - 0 1" data-highlight="h8"></div>
+            <figcaption>Patt: Schwarz ist nicht im Schach, kann aber nicht ziehen. Remis.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1" data-from="d1"></div>
+            <figcaption>Weiß zieht die Dame nach d8: Schachmatt auf der Grundreihe.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>5. Die ersten Züge</h2>
+        <ul>
+          <li><strong>Zentrum:</strong> Bauern nach e4/d4 (bzw. e5/d5). Wer das Zentrum beherrscht, hat mehr Raum.</li>
+          <li><strong>Entwickeln:</strong> Springer und Läufer früh ins Spiel bringen, nicht nur mit Bauern ziehen.</li>
+          <li><strong>Königssicherheit:</strong> früh rochieren.</li>
+          <li><strong>Dame zurückhalten:</strong> Wer die Dame zu früh rausschickt, macht sie zur Zielscheibe.</li>
+          <li><strong>Bauern vor dem König</strong> nur mit gutem Grund ziehen – sie sind sein Schutzschild.</li>
+        </ul>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"></div>
+            <figcaption>Nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5: beide Seiten haben Bauern im Zentrum, Springer und Läufer entwickelt.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="lesson">
+        <h2>6. Taktik: die kleinen Tricks</h2>
+        <div class="board-row">
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r3k3/8/1K6/3N4/8/8/8/8 w - - 0 1" data-from="d5" data-highlight="c7"></div>
+            <figcaption><strong>Gabel:</strong> Eine Figur greift zwei Ziele gleichzeitig an. Hier zieht der Springer nach c7 und greift König und Turm an.</figcaption>
+          </figure>
+          <figure class="mini-fig">
+            <div class="mini" data-fen="r1bqk2r/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1" data-highlight="b5,c6,e8"></div>
+            <figcaption><strong>Fessel:</strong> Der Läufer auf b5 fesselt den Springer an den König – der Springer darf nicht weg.</figcaption>
+          </figure>
+        </div>
+        <p>Gabel, Fessel, Spieß und Abzug sind Muster, die immer wieder auftauchen. Wer sie erkennt, gewinnt Figuren – im Tab <em>Taktik</em> kannst du sie üben.</p>
+      </article>
+
+      <article class="lesson">
+        <h2>7. Vorausschauend spielen</h2>
+        <p>Der Unterschied zwischen Anfängern und starken Spielern ist selten die Regelkenntnis, sondern das Vorausdenken. Drei Gewohnheiten bringen dich am schnellsten weiter:</p>
+        <ul>
+          <li><strong>Frag nach jedem gegnerischen Zug:</strong> Was hat sich verändert? Welche Figur greift jetzt was an? Was droht er als Nächstes?</li>
+          <li><strong>Geh die CCT-Liste durch:</strong> Checks, Captures, Threats – also Schachs, Schläge, Drohungen. Erst die eigenen, dann die des Gegners.</li>
+          <li><strong>Rechne zwei Züge weit:</strong> „Ich ziehe X, er antwortet wahrscheinlich Y, dann …“ Wer das vor dem Ziehen macht, hängt seltener Figuren.</li>
+        </ul>
+        <p>Im Tab <em>Spielen</em> kannst du das mit <strong>Vorausdenken üben</strong> trainieren: Der Computer zeigt seinen Zug erst, nachdem du geraten hast, wohin er zieht.</p>
+      </article>
+
+      <article class="lesson">
+        <h2>8. So werden Züge notiert</h2>
+        <ul>
+          <li><strong>Sf3</strong> – Springer nach f3 (S = Springer, L = Läufer, T = Turm, D = Dame, K = König; Bauern ohne Buchstaben).</li>
+          <li><strong>Lxc6</strong> – Läufer schlägt auf c6.</li>
+          <li><strong>O-O</strong> – kurze Rochade, <strong>O-O-O</strong> – lange Rochade.</li>
+          <li><strong>e8=D</strong> – Bauer zieht nach e8 und wird Dame. <strong>+</strong> heißt Schach, <strong>#</strong> heißt Matt.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ============ TAKTIK ============ -->
+    <section id="view-tactics" class="view">
+      <p class="lede">Kleine Aufgaben: Du ziehst die weißen Figuren. Klick eine Figur an, dann das Zielfeld.</p>
+      <div class="puzzle-layout">
+        <div class="puzzle-board-wrap">
+          <div class="status" id="puzzle-status">
+            <span class="status-dot" id="puzzle-dot"></span>
+            <span id="puzzle-status-text">Weiß am Zug</span>
+          </div>
+          <div class="board puzzle-board" id="puzzle-board"></div>
+        </div>
+        <div class="panel">
+          <div class="card">
+            <h2 id="puzzle-title">Aufgabe</h2>
+            <p id="puzzle-prompt" class="puzzle-prompt"></p>
+            <p id="puzzle-feedback" class="feedback" aria-live="polite"></p>
+            <div class="actions">
+              <button class="btn primary" id="btn-puzzle-next">Nächste Aufgabe</button>
+              <button class="btn" id="btn-puzzle-retry">Nochmal</button>
+            </div>
+            <p class="progress-line" id="puzzle-progress"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYSE ============ -->
+    <section id="view-analyse" class="view">
+      <p class="lede">Was für Fehler du machst und wie du dich entwickelst. Grundlage sind Rustys Bewertungen deiner Züge gegen den Computer.</p>
+      <div class="analyse-grid">
+        <div class="card">
+          <h2>Überblick</h2>
+          <div class="stat-row" id="analyse-stats"></div>
+          <p class="analyse-empty" id="analyse-source"></p>
+          <button class="btn" type="button" id="analyse-login">Konto anlegen oder anmelden</button>
+        </div>
+        <div class="card">
+          <h2>Fehlerquellen</h2>
+          <div class="cat-list" id="analyse-cats"></div>
+          <p class="analyse-empty" id="analyse-cats-empty" hidden>Noch keine Fehler aufgezeichnet. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden.</p>
+        </div>
+        <div class="card wide">
+          <h2>Entwicklung</h2>
+          <div class="trend" id="analyse-trend"></div>
+          <p class="trend-note" id="analyse-trend-note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Spielen und Lernen laufen im Browser. Ohne Konto bleibt dein Fortschritt auf diesem Gerät; mit Konto wird er gespeichert – samt Fehlerquellen und Entwicklung.</p>
+  </footer>
+
+  <!-- ============ KONTO ============ -->
+  <div class="modal" id="auth-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal-close" id="auth-close" type="button" aria-label="Schließen">×</button>
+
+      <div id="auth-guest">
+        <h2 id="auth-title">Dein Konto</h2>
+        <p class="modal-lede">Mit Konto wird dein Fortschritt gespeichert und du siehst, welche Fehler du machst und wie du dich entwickelst.</p>
+        <div class="segmented" id="auth-tabs">
+          <button class="seg is-active" type="button" data-auth="login">Anmelden</button>
+          <button class="seg" type="button" data-auth="signup">Neu hier</button>
+        </div>
+        <form class="auth-form" id="form-login">
+          <label class="auth-field"><span>E-Mail</span>
+            <input type="email" id="login-email" name="email" autocomplete="username" inputmode="email" required>
+          </label>
+          <label class="auth-field"><span>Passwort</span>
+            <input type="password" id="login-pass" name="password" autocomplete="current-password" required>
+          </label>
+          <button class="btn primary full" type="submit">Anmelden</button>
+        </form>
+        <form class="auth-form" id="form-signup" hidden>
+          <label class="auth-field"><span>Benutzername</span>
+            <input type="text" id="signup-name" name="username" autocomplete="nickname" minlength="3" maxlength="24" required>
+          </label>
+          <label class="auth-field"><span>E-Mail</span>
+            <input type="email" id="signup-email" name="email" autocomplete="email" inputmode="email" required>
+          </label>
+          <label class="auth-field"><span>Passwort (mindestens 6 Zeichen)</span>
+            <input type="password" id="signup-pass" name="new-password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <button class="btn primary full" type="submit">Konto erstellen</button>
+        </form>
+        <p class="auth-note">Ohne Konto funktioniert alles wie bisher – der Fortschritt bleibt dann nur in diesem Browser.</p>
+      </div>
+
+      <div id="auth-profile" hidden>
+        <h2>Angemeldet</h2>
+        <p class="profile-name" id="profile-name"></p>
+        <p class="profile-mail" id="profile-mail"></p>
+        <div class="stat-row" id="profile-stats"></div>
+        <p class="auth-note">Dein Fortschritt und deine Zug-Analyse werden in deinem Konto gespeichert.</p>
+        <button class="btn full" type="button" id="btn-logout">Abmelden</button>
+      </div>
+
+      <p class="auth-msg" id="auth-msg" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* Schach-Engine (Brett, Zuggenerierung, Bewertung, Suche)
+   Reines JavaScript ohne Abhängigkeiten. Läuft im Browser und in Node. */
+(function (root) {
+  'use strict';
+
+  var START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  var FILES = 'abcdefgh';
+
+  function colorOf(p) { return p ? (p === p.toUpperCase() ? 'w' : 'b') : null; }
+  function typeOf(p) { return p ? p.toLowerCase() : null; }
+  function inb(c, r) { return c >= 0 && c < 8 && r >= 0 && r < 8; }
+
+  var KNIGHT_OFFS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+  var BISHOP_DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  var ROOK_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  var KING_DIRS = BISHOP_DIRS.concat(ROOK_DIRS);
+
+  function sqToIdx(sq) {
+    var col = FILES.indexOf(sq[0]);
+    var row = 8 - parseInt(sq[1], 10);
+    return row * 8 + col;
+  }
+  function idxToSq(idx) { return FILES[idx % 8] + (8 - Math.floor(idx / 8)); }
+
+  function parseFEN(fen) {
+    var parts = String(fen).trim().split(/\s+/);
+    var rows = parts[0].split('/');
+    var board = new Array(64).fill(null);
+    for (var r = 0; r < 8 && r < rows.length; r++) {
+      var col = 0;
+      for (var i = 0; i < rows[r].length; i++) {
+        var ch = rows[r][i];
+        if (ch >= '1' && ch <= '8') col += parseInt(ch, 10);
+        else { if (col < 8) board[r * 8 + col] = ch; col++; }
+      }
+    }
+    return {
+      board: board,
+      turn: parts[1] === 'b' ? 'b' : 'w',
+      castling: (parts[2] && parts[2] !== '-') ? parts[2] : '',
+      ep: (parts[3] && parts[3] !== '-') ? sqToIdx(parts[3]) : -1,
+      halfmove: parseInt(parts[4] || '0', 10) || 0,
+      fullmove: parseInt(parts[5] || '1', 10) || 1
+    };
+  }
+
+  function cloneState(s) {
+    return { board: s.board.slice(), turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove, fullmove: s.fullmove };
+  }
+
+  function hasRight(state, color, side) {
+    var ch = color === 'w' ? (side === 'k' ? 'K' : 'Q') : (side === 'k' ? 'k' : 'q');
+    return state.castling.indexOf(ch) >= 0;
+  }
+  function removeRights(castling, chars) {
+    var out = '';
+    for (var i = 0; i < castling.length; i++) if (chars.indexOf(castling[i]) < 0) out += castling[i];
+    return out;
+  }
+
+  function isAttacked(board, idx, byColor) {
+    var col = idx % 8, row = (idx - col) / 8, i, c, r, pc;
+    var pawn = byColor === 'w' ? 'P' : 'p';
+    var pdir = byColor === 'w' ? 1 : -1;
+    for (var dc = -1; dc <= 1; dc += 2) {
+      c = col + dc; r = row + pdir;
+      if (inb(c, r) && board[r * 8 + c] === pawn) return true;
+    }
+    var kn = byColor === 'w' ? 'N' : 'n';
+    for (i = 0; i < KNIGHT_OFFS.length; i++) {
+      c = col + KNIGHT_OFFS[i][0]; r = row + KNIGHT_OFFS[i][1];
+      if (inb(c, r) && board[r * 8 + c] === kn) return true;
+    }
+    var kg = byColor === 'w' ? 'K' : 'k';
+    for (i = 0; i < KING_DIRS.length; i++) {
+      c = col + KING_DIRS[i][0]; r = row + KING_DIRS[i][1];
+      if (inb(c, r) && board[r * 8 + c] === kg) return true;
+    }
+    var q = byColor === 'w' ? 'Q' : 'q';
+    var b = byColor === 'w' ? 'B' : 'b';
+    var ro = byColor === 'w' ? 'R' : 'r';
+    for (i = 0; i < BISHOP_DIRS.length; i++) {
+      c = col; r = row;
+      while (true) {
+        c += BISHOP_DIRS[i][0]; r += BISHOP_DIRS[i][1];
+        if (!inb(c, r)) break;
+        pc = board[r * 8 + c];
+        if (pc) { if (pc === b || pc === q) return true; break; }
+      }
+    }
+    for (i = 0; i < ROOK_DIRS.length; i++) {
+      c = col; r = row;
+      while (true) {
+        c += ROOK_DIRS[i][0]; r += ROOK_DIRS[i][1];
+        if (!inb(c, r)) break;
+        pc = board[r * 8 + c];
+        if (pc) { if (pc === ro || pc === q) return true; break; }
+      }
+    }
+    return false;
+  }
+
+  function kingIdx(state, color) {
+    var k = color === 'w' ? 'K' : 'k';
+    for (var i = 0; i < 64; i++) if (state.board[i] === k) return i;
+    return -1;
+  }
+
+  function inCheck(state, color) {
+    var ki = kingIdx(state, color);
+    if (ki < 0) return false;
+    return isAttacked(state.board, ki, color === 'w' ? 'b' : 'w');
+  }
+
+  function mkMove(from, to, piece, captured, flag, promo) {
+    return { from: from, to: to, piece: piece, captured: captured || null, flag: flag || 'n', promo: promo || null };
+  }
+
+  function genMoves(state) {
+    var board = state.board, turn = state.turn, opp = turn === 'w' ? 'b' : 'w';
+    var moves = [], idx, p, t, col, row, i, c, r, to, target, piece;
+
+    for (idx = 0; idx < 64; idx++) {
+      p = board[idx];
+      if (!p || colorOf(p) !== turn) continue;
+      t = typeOf(p);
+      col = idx % 8; row = (idx - col) / 8;
+
+      if (t === 'p') {
+        var dir = turn === 'w' ? -1 : 1;
+        var startRow = turn === 'w' ? 6 : 1;
+        var promoRow = turn === 'w' ? 0 : 7;
+        r = row + dir;
+        if (r >= 0 && r < 8) {
+          to = r * 8 + col;
+          if (!board[to]) {
+            if (r === promoRow) {
+              var promos = ['q', 'r', 'b', 'n'];
+              for (i = 0; i < promos.length; i++) moves.push(mkMove(idx, to, p, null, 'p', promos[i]));
+            } else {
+              moves.push(mkMove(idx, to, p, null, 'n'));
+              if (row === startRow) {
+                var r2 = row + 2 * dir, to2 = r2 * 8 + col;
+                if (!board[to2]) moves.push(mkMove(idx, to2, p, null, 'd'));
+              }
+            }
+          }
+          for (var dc = -1; dc <= 1; dc += 2) {
+            c = col + dc;
+            if (!inb(c, r)) continue;
+            to = r * 8 + c;
+            target = board[to];
+            if (target && colorOf(target) !== turn) {
+              if (r === promoRow) {
+                var pr = ['q', 'r', 'b', 'n'];
+                for (i = 0; i < pr.length; i++) moves.push(mkMove(idx, to, p, target, 'p', pr[i]));
+              } else moves.push(mkMove(idx, to, p, target, 'n'));
+            } else if (!target && to === state.ep) {
+              moves.push(mkMove(idx, to, p, turn === 'w' ? 'p' : 'P', 'e'));
+            }
+          }
+        }
+      } else if (t === 'n') {
+        for (i = 0; i < KNIGHT_OFFS.length; i++) {
+          c = col + KNIGHT_OFFS[i][0]; r = row + KNIGHT_OFFS[i][1];
+          if (!inb(c, r)) continue;
+          to = r * 8 + c; target = board[to];
+          if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+          else if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n'));
+        }
+      } else if (t === 'b' || t === 'r' || t === 'q') {
+        var dirs = t === 'b' ? BISHOP_DIRS : (t === 'r' ? ROOK_DIRS : KING_DIRS);
+        for (i = 0; i < dirs.length; i++) {
+          c = col; r = row;
+          while (true) {
+            c += dirs[i][0]; r += dirs[i][1];
+            if (!inb(c, r)) break;
+            to = r * 8 + c; target = board[to];
+            if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+            else { if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n')); break; }
+          }
+        }
+      } else if (t === 'k') {
+        for (i = 0; i < KING_DIRS.length; i++) {
+          c = col + KING_DIRS[i][0]; r = row + KING_DIRS[i][1];
+          if (!inb(c, r)) continue;
+          to = r * 8 + c; target = board[to];
+          if (!target) moves.push(mkMove(idx, to, p, null, 'n'));
+          else if (colorOf(target) !== turn) moves.push(mkMove(idx, to, p, target, 'n'));
+        }
+        var homeRow = turn === 'w' ? 7 : 0;
+        var kingHome = homeRow * 8 + 4;
+        var rook = turn === 'w' ? 'R' : 'r';
+        if (idx === kingHome && !isAttacked(board, kingHome, opp)) {
+          if (hasRight(state, turn, 'k') &&
+              !board[homeRow * 8 + 5] && !board[homeRow * 8 + 6] &&
+              board[homeRow * 8 + 7] === rook &&
+              !isAttacked(board, homeRow * 8 + 5, opp) && !isAttacked(board, homeRow * 8 + 6, opp)) {
+            moves.push(mkMove(idx, homeRow * 8 + 6, p, null, 'k'));
+          }
+          if (hasRight(state, turn, 'q') &&
+              !board[homeRow * 8 + 1] && !board[homeRow * 8 + 2] && !board[homeRow * 8 + 3] &&
+              board[homeRow * 8 + 0] === rook &&
+              !isAttacked(board, homeRow * 8 + 3, opp) && !isAttacked(board, homeRow * 8 + 2, opp)) {
+            moves.push(mkMove(idx, homeRow * 8 + 2, p, null, 'q'));
+          }
+        }
+      }
+    }
+    return moves;
+  }
+
+  function makeMove(state, m) {
+    var board = state.board.slice();
+    var turn = state.turn;
+    var p = board[m.from];
+    var t = typeOf(p);
+    board[m.from] = null;
+    board[m.to] = m.promo ? (turn === 'w' ? m.promo.toUpperCase() : m.promo) : p;
+
+    if (m.flag === 'e') {
+      var capRow = (m.to - (m.to % 8)) / 8 + (turn === 'w' ? 1 : -1);
+      board[capRow * 8 + (m.to % 8)] = null;
+    }
+    if (m.flag === 'k' || m.flag === 'q') {
+      var homeRow = turn === 'w' ? 7 : 0;
+      if (m.flag === 'k') { board[homeRow * 8 + 5] = board[homeRow * 8 + 7]; board[homeRow * 8 + 7] = null; }
+      else { board[homeRow * 8 + 3] = board[homeRow * 8 + 0]; board[homeRow * 8 + 0] = null; }
+    }
+
+    var castling = state.castling;
+    if (t === 'k') castling = removeRights(castling, turn === 'w' ? 'KQ' : 'kq');
+    if (t === 'r') {
+      if (m.from === 63) castling = removeRights(castling, 'K');
+      else if (m.from === 56) castling = removeRights(castling, 'Q');
+      else if (m.from === 7) castling = removeRights(castling, 'k');
+      else if (m.from === 0) castling = removeRights(castling, 'q');
+    }
+    if (m.captured) {
+      if (m.to === 63) castling = removeRights(castling, 'K');
+      else if (m.to === 56) castling = removeRights(castling, 'Q');
+      else if (m.to === 7) castling = removeRights(castling, 'k');
+      else if (m.to === 0) castling = removeRights(castling, 'q');
+    }
+
+    return {
+      board: board,
+      turn: turn === 'w' ? 'b' : 'w',
+      castling: castling,
+      ep: m.flag === 'd' ? (m.from + m.to) / 2 : -1,
+      halfmove: (t === 'p' || m.captured) ? 0 : state.halfmove + 1,
+      fullmove: turn === 'b' ? state.fullmove + 1 : state.fullmove
+    };
+  }
+
+  function legalMoves(state) {
+    var out = [], ms = genMoves(state), i, ns;
+    for (i = 0; i < ms.length; i++) {
+      ns = makeMove(state, ms[i]);
+      if (!inCheck(ns, state.turn)) out.push(ms[i]);
+    }
+    return out;
+  }
+
+  function movesFrom(state, from) {
+    return legalMoves(state).filter(function (m) { return m.from === from; });
+  }
+
+  /* ---- Notation (deutsch: K D T L S, englisch: K Q R B N) ---- */
+  var SAN_LETTER = { p: '', n: 'S', b: 'L', r: 'T', q: 'D', k: 'K' };
+  var SAN_PROMO = { q: 'D', r: 'T', b: 'L', n: 'S' };
+  var SAN_LETTER_EN = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' };
+  var SAN_PROMO_EN = { q: 'Q', r: 'R', b: 'B', n: 'N' };
+
+  function setNotation(lang) {
+    if (lang === 'en') { SAN_LETTER = SAN_LETTER_EN; SAN_PROMO = SAN_PROMO_EN; }
+    else {
+      SAN_LETTER = { p: '', n: 'S', b: 'L', r: 'T', q: 'D', k: 'K' };
+      SAN_PROMO = { q: 'D', r: 'T', b: 'L', n: 'S' };
+    }
+  }
+
+  function toSAN(state, move) {
+    var san;
+    if (move.flag === 'k') san = 'O-O';
+    else if (move.flag === 'q') san = 'O-O-O';
+    else {
+      var t = typeOf(move.piece);
+      var letter = SAN_LETTER[t];
+      if (t === 'p') {
+        san = (move.captured ? FILES[move.from % 8] + 'x' : '') + idxToSq(move.to);
+        if (move.promo) san += '=' + SAN_PROMO[move.promo];
+      } else {
+        var legal = legalMoves(state);
+        var same = legal.filter(function (m) {
+          return m.to === move.to && m.from !== move.from && typeOf(m.piece) === t;
+        });
+        var dis = '';
+        if (same.length) {
+          var sameFile = same.some(function (m) { return m.from % 8 === move.from % 8; });
+          var sameRank = same.some(function (m) { return Math.floor(m.from / 8) === Math.floor(move.from / 8); });
+          if (!sameFile) dis = FILES[move.from % 8];
+          else if (!sameRank) dis = String(8 - Math.floor(move.from / 8));
+          else dis = idxToSq(move.from);
+        }
+        san = letter + dis + (move.captured ? 'x' : '') + idxToSq(move.to);
+      }
+    }
+    var ns = makeMove(state, move);
+    if (inCheck(ns, ns.turn)) san += legalMoves(ns).length ? '+' : '#';
+    return san;
+  }
+
+  /* ---- Stellungswert ---- */
+  var VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+
+  var PST = {
+    p: [
+      0, 0, 0, 0, 0, 0, 0, 0,
+      50, 50, 50, 50, 50, 50, 50, 50,
+      10, 10, 20, 30, 30, 20, 10, 10,
+      5, 5, 10, 25, 25, 10, 5, 5,
+      0, 0, 0, 20, 20, 0, 0, 0,
+      5, -5, -10, 0, 0, -10, -5, 5,
+      5, 10, 10, -20, -20, 10, 10, 5,
+      0, 0, 0, 0, 0, 0, 0, 0
+    ],
+    n: [
+      -50, -40, -30, -30, -30, -30, -40, -50,
+      -40, -20, 0, 0, 0, 0, -20, -40,
+      -30, 0, 10, 15, 15, 10, 0, -30,
+      -30, 5, 15, 20, 20, 15, 5, -30,
+      -30, 0, 15, 20, 20, 15, 0, -30,
+      -30, 5, 10, 15, 15, 10, 5, -30,
+      -40, -20, 0, 5, 5, 0, -20, -40,
+      -50, -40, -30, -30, -30, -30, -40, -50
+    ],
+    b: [
+      -20, -10, -10, -10, -10, -10, -10, -20,
+      -10, 0, 0, 0, 0, 0, 0, -10,
+      -10, 0, 5, 10, 10, 5, 0, -10,
+      -10, 5, 5, 10, 10, 5, 5, -10,
+      -10, 0, 10, 10, 10, 10, 0, -10,
+      -10, 10, 10, 10, 10, 10, 10, -10,
+      -10, 5, 0, 0, 0, 0, 5, -10,
+      -20, -10, -10, -10, -10, -10, -10, -20
+    ],
+    r: [
+      0, 0, 0, 0, 0, 0, 0, 0,
+      5, 10, 10, 10, 10, 10, 10, 5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5,
+      0, 0, 0, 5, 5, 0, 0, 0
+    ],
+    q: [
+      -20, -10, -10, -5, -5, -10, -10, -20,
+      -10, 0, 0, 0, 0, 0, 0, -10,
+      -10, 0, 5, 5, 5, 5, 0, -10,
+      -5, 0, 5, 5, 5, 5, 0, -5,
+      0, 0, 5, 5, 5, 5, 0, -5,
+      -10, 5, 5, 5, 5, 5, 0, -10,
+      -10, 0, 5, 0, 0, 0, 0, -10,
+      -20, -10, -10, -5, -5, -10, -10, -20
+    ],
+    k: [
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -30, -40, -40, -50, -50, -40, -40, -30,
+      -20, -30, -30, -40, -40, -30, -30, -20,
+      -10, -20, -20, -20, -20, -20, -20, -10,
+      20, 20, 0, 0, 0, 0, 20, 20,
+      20, 30, 10, 0, 0, 10, 30, 20
+    ]
+  };
+
+  function mirror(idx) {
+    var col = idx % 8, row = (idx - col) / 8;
+    return (7 - row) * 8 + col;
+  }
+
+  function evaluate(state) {
+    var score = 0;
+    for (var i = 0; i < 64; i++) {
+      var p = state.board[i];
+      if (!p) continue;
+      var t = typeOf(p), c = colorOf(p);
+      var v = VAL[t] + PST[t][c === 'w' ? i : mirror(i)];
+      score += c === 'w' ? v : -v;
+    }
+    return score;
+  }
+
+  function orderMoves(state, moves) {
+    return moves.slice().sort(function (a, b) {
+      return scoreMove(state, b) - scoreMove(state, a);
+    });
+  }
+  function scoreMove(state, m) {
+    var s = 0;
+    if (m.captured) s += 10 * VAL[typeOf(m.captured)] - VAL[typeOf(m.piece)];
+    if (m.promo) s += 800;
+    return s;
+  }
+
+  function quiesce(state, alpha, beta, depth) {
+    var stand = evaluate(state) * (state.turn === 'w' ? 1 : -1);
+    if (stand >= beta) return beta;
+    if (stand > alpha) alpha = stand;
+    if (depth >= 3) return alpha;
+    var caps = legalMoves(state).filter(function (m) { return m.captured || m.promo; });
+    caps = orderMoves(state, caps);
+    for (var i = 0; i < caps.length; i++) {
+      var score = -quiesce(makeMove(state, caps[i]), -beta, -alpha, depth + 1);
+      if (score >= beta) return beta;
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  function negamax(state, depth, alpha, beta, ply) {
+    var legal = legalMoves(state);
+    if (!legal.length) return inCheck(state, state.turn) ? -99000 + ply : 0;
+    if (depth <= 0) return quiesce(state, alpha, beta, 0);
+    var ordered = orderMoves(state, legal);
+    for (var i = 0; i < ordered.length; i++) {
+      var score = -negamax(makeMove(state, ordered[i]), depth - 1, -beta, -alpha, ply + 1);
+      if (score >= beta) return beta;
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  /* Sucht den besten Zug. opts: {depth, margin} – margin lässt schwächere Züge zu. */
+  function bestMove(state, opts) {
+    opts = opts || {};
+    var depth = opts.depth || 2;
+    var margin = opts.margin || 0;
+    var legal = legalMoves(state);
+    if (!legal.length) return null;
+    var ordered = orderMoves(state, legal);
+    var scored = [];
+    for (var i = 0; i < ordered.length; i++) {
+      var ns = makeMove(state, ordered[i]);
+      var score = -negamax(ns, depth - 1, -Infinity, Infinity, 1);
+      scored.push({ move: ordered[i], score: score });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var best = scored[0].score;
+    var pool = scored.filter(function (s) { return s.score >= best - margin; });
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    return { move: pick.move, score: pick.score };
+  }
+
+  /* Bewertet einen konkreten Zug (Sicht des Ziehenden), inkl. gegnerischer Antwort. */
+  function evalMove(state, move, depth) {
+    depth = depth || 2;
+    return -negamax(makeMove(state, move), depth - 1, -Infinity, Infinity, 1);
+  }
+
+  function insufficientMaterial(state) {
+    var counts = { w: {}, b: {} }, pieces = [];
+    for (var i = 0; i < 64; i++) {
+      var p = state.board[i];
+      if (!p) continue;
+      var t = typeOf(p), c = colorOf(p);
+      counts[c][t] = (counts[c][t] || 0) + 1;
+      pieces.push({ t: t, c: c, i: i });
+    }
+    var minors = pieces.filter(function (p) { return p.t !== 'k'; });
+    if (!minors.length) return true;
+    if (minors.length === 1 && (minors[0].t === 'n' || minors[0].t === 'b')) return true;
+    if (minors.length === 2 && minors.every(function (p) { return p.t === 'b'; }) &&
+        minors[0].c !== minors[1].c) {
+      var sqColor = function (i) { return (Math.floor(i / 8) + (i % 8)) % 2; };
+      if (sqColor(minors[0].i) === sqColor(minors[1].i)) return true;
+    }
+    return false;
+  }
+
+  var api = {
+    START_FEN: START_FEN,
+    parseFEN: parseFEN,
+    cloneState: cloneState,
+    genMoves: genMoves,
+    legalMoves: legalMoves,
+    movesFrom: movesFrom,
+    makeMove: makeMove,
+    inCheck: inCheck,
+    isAttacked: isAttacked,
+    kingIdx: kingIdx,
+    toSAN: toSAN,
+    setNotation: setNotation,
+    idxToSq: idxToSq,
+    sqToIdx: sqToIdx,
+    evaluate: evaluate,
+    bestMove: bestMove,
+    evalMove: evalMove,
+    insufficientMaterial: insufficientMaterial,
+    colorOf: colorOf,
+    typeOf: typeOf
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Chess = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script type="application/json" id="aambit-i18n">
+{
+ "Spielen, Regeln lernen, Taktik üben": "Play, learn the rules, practise tactics",
+ "Spielen": "Play",
+ "Lernen": "Learn",
+ "Taktik": "Tactics",
+ "Analyse": "Analysis",
+ "Anmelden": "Sign in",
+ "Anmelden oder Konto erstellen": "Sign in or create an account",
+ "Konto: {0}": "Account: {0}",
+ "Abmelden": "Sign out",
+ "Dunkles Design": "Dark theme",
+ "Helles Design": "Light theme",
+ "Schließen": "Close",
+ "Vorausdenken üben": "Practise looking ahead",
+ "Umwandlung – welche Figur?": "Promotion – which piece?",
+ "Unabhängiger Spielleiter": "Independent referee",
+ "Bereit": "Ready",
+ "Prüft": "Checking",
+ "Gewonnen": "Won",
+ "Verloren": "Lost",
+ "Remis": "Draw",
+ "Modus": "Mode",
+ "Gegen Computer": "Vs computer",
+ "Zu zweit": "Two players",
+ "Stärke": "Strength",
+ "Leicht": "Easy",
+ "Mittel": "Medium",
+ "Schwer": "Hard",
+ "Lernhilfen": "Learning aids",
+ "Der Computer hält seinen Zug zurück, bis du geraten hast, wohin er zieht. Erst überlegen, dann sehen.": "The computer holds back its move until you have guessed where it is going. Think first, then look.",
+ "Außerdem sitzt Rusty unter dem Brett: ein Fuchs, der jeden deiner Züge bewertet, Fehler erklärt und dir sagt, was er statt deiner gespielt hätte.": "Rusty also sits under the board: a fox who rates every one of your moves, explains mistakes and tells you what he would have played instead.",
+ "Züge": "Moves",
+ "Noch keine Züge.": "No moves yet.",
+ "Neues Spiel": "New game",
+ "Zug zurück": "Undo move",
+ "Brett drehen": "Flip board",
+ "Tipp": "Hint",
+ "Die Regeln in kurzen Schritten. Die kleinen Bretter zeigen, was gemeint ist – Punkte sind erlaubte Züge.": "The rules in short steps. The small boards show what is meant – dots are legal moves.",
+ "1. Das Ziel: Schachmatt": "1. The goal: checkmate",
+ "Schach wird auf einem Brett mit 8×8 Feldern gespielt. Ziel ist es, den gegnerischen König so anzugreifen, dass er nicht mehr entkommen kann. Das nennt man <strong>Schachmatt</strong> – wer matt ist, hat verloren.": "Chess is played on a board of 8×8 squares. The aim is to attack the opponent's king so that it cannot escape. That is called <strong>checkmate</strong> – whoever is mated has lost.",
+ "Der König wird nie geschlagen: Das Spiel endet mit dem Matt.": "The king is never captured: the game ends with mate.",
+ "Matt: Der Turm kontrolliert die 8. Reihe, die eigenen Bauern nehmen dem König die Fluchtfelder.": "Mate: the rook controls the 8th rank and its own pawns take away the king's escape squares.",
+ "2. Die Figuren": "2. The pieces",
+ "Jede Figur zieht anders. Die Punkte auf den Brettern zeigen alle erlaubten Züge.": "Every piece moves differently. The dots on the boards show all legal moves.",
+ "<strong>Bauer:</strong> ein Feld vorwärts, aus der Grundstellung auch zwei. Schlagen kann er nur schräg nach vorn.": "<strong>Pawn:</strong> one square forward, two from its starting square. It captures only diagonally forward.",
+ "<strong>Springer:</strong> im L – zwei Felder gerade, eins zur Seite. Als einzige Figur darf er über andere springen.": "<strong>Knight:</strong> in an L – two squares straight, one to the side. It is the only piece that jumps over others.",
+ "<strong>Läufer:</strong> beliebig weit diagonal. Er bleibt immer auf seiner Feldfarbe.": "<strong>Bishop:</strong> any distance diagonally. It always stays on its own square colour.",
+ "<strong>Turm:</strong> beliebig weit gerade – waagerecht oder senkrecht.": "<strong>Rook:</strong> any distance in a straight line – along a rank or a file.",
+ "<strong>Dame:</strong> gerade und diagonal, so weit sie will. Die stärkste Figur.": "<strong>Queen:</strong> straight and diagonal, as far as she likes. The strongest piece.",
+ "<strong>König:</strong> ein Feld in jede Richtung. Er darf nie auf ein Feld ziehen, das angegriffen wird.": "<strong>King:</strong> one square in any direction. It may never move to a square that is attacked.",
+ "3. Sonderregeln": "3. Special rules",
+ "<strong>Rochade:</strong> Der König zieht zwei Felder zur Seite, der Turm springt über ihn. Nur wenn beide noch nicht gezogen haben, die Felder frei sind und der König nicht im Schach steht (auch nicht über ein angegriffenes Feld zieht).": "<strong>Castling:</strong> the king moves two squares towards the rook and the rook jumps over it. Only if neither has moved yet, the squares in between are empty and the king is not in check (and does not pass over an attacked square).",
+ "<strong>En passant:</strong> Zieht ein Bauer zwei Felder an einem gegnerischen Bauern vorbei, darf dieser sofort danach schräg hinter ihn schlagen.": "<strong>En passant:</strong> if a pawn moves two squares past an enemy pawn, that pawn may capture it diagonally straight after, as if it had moved only one square.",
+ "<strong>Umwandlung:</strong> Erreicht ein Bauer die letzte Reihe, wird er zu Dame, Turm, Läufer oder Springer – fast immer Dame.": "<strong>Promotion:</strong> a pawn that reaches the last rank becomes a queen, rook, bishop or knight – almost always a queen.",
+ "4. Schach, Matt und Patt": "4. Check, mate and stalemate",
+ "<strong>Schach:</strong> Der König wird angegriffen. Du musst reagieren – wegziehen, blocken oder den Angreifer schlagen.": "<strong>Check:</strong> the king is attacked. You must react – move it away, block, or capture the attacker.",
+ "<strong>Matt:</strong> Schach und keine Rettung. Das Spiel ist vorbei.": "<strong>Mate:</strong> check with no rescue. The game is over.",
+ "<strong>Patt:</strong> Du stehst nicht im Schach, hast aber keinen erlaubten Zug. Das ist unentschieden (Remis).": "<strong>Stalemate:</strong> you are not in check but have no legal move. That is a draw.",
+ "Patt: Schwarz ist nicht im Schach, kann aber nicht ziehen. Remis.": "Stalemate: Black is not in check but cannot move. Draw.",
+ "Weiß zieht die Dame nach d8: Schachmatt auf der Grundreihe.": "White brings the queen to d8: checkmate on the back rank.",
+ "5. Die ersten Züge": "5. The first moves",
+ "<strong>Zentrum:</strong> Bauern nach e4/d4 (bzw. e5/d5). Wer das Zentrum beherrscht, hat mehr Raum.": "<strong>Centre:</strong> pawns to e4/d4 (or e5/d5). Whoever controls the centre has more space.",
+ "<strong>Entwickeln:</strong> Springer und Läufer früh ins Spiel bringen, nicht nur mit Bauern ziehen.": "<strong>Develop:</strong> bring knights and bishops into the game early, do not only move pawns.",
+ "<strong>Königssicherheit:</strong> früh rochieren.": "<strong>King safety:</strong> castle early.",
+ "<strong>Dame zurückhalten:</strong> Wer die Dame zu früh rausschickt, macht sie zur Zielscheibe.": "<strong>Hold the queen back:</strong> send her out too early and she becomes a target.",
+ "<strong>Bauern vor dem König</strong> nur mit gutem Grund ziehen – sie sind sein Schutzschild.": "Move <strong>the pawns in front of the king</strong> only for a good reason – they are his shield.",
+ "Nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5: beide Seiten haben Bauern im Zentrum, Springer und Läufer entwickelt.": "After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5: both sides have pawns in the centre and their knights and bishops developed.",
+ "6. Taktik: die kleinen Tricks": "6. Tactics: the little tricks",
+ "<strong>Gabel:</strong> Eine Figur greift zwei Ziele gleichzeitig an. Hier zieht der Springer nach c7 und greift König und Turm an.": "<strong>Fork:</strong> one piece attacks two targets at once. Here the knight goes to c7 and attacks king and rook.",
+ "<strong>Fessel:</strong> Der Läufer auf b5 fesselt den Springer an den König – der Springer darf nicht weg.": "<strong>Pin:</strong> the bishop on b5 pins the knight to the king – the knight may not move away.",
+ "Gabel, Fessel, Spieß und Abzug sind Muster, die immer wieder auftauchen. Wer sie erkennt, gewinnt Figuren – im Tab <em>Taktik</em> kannst du sie üben.": "Fork, pin, skewer and discovered attack are patterns that keep coming up. Whoever spots them wins material – you can practise them in the <em>Tactics</em> tab.",
+ "7. Vorausschauend spielen": "7. Playing with foresight",
+ "Der Unterschied zwischen Anfängern und starken Spielern ist selten die Regelkenntnis, sondern das Vorausdenken. Drei Gewohnheiten bringen dich am schnellsten weiter:": "The difference between beginners and strong players is rarely knowing the rules, it is thinking ahead. Three habits move you forward fastest:",
+ "<strong>Frag nach jedem gegnerischen Zug:</strong> Was hat sich verändert? Welche Figur greift jetzt was an? Was droht er als Nächstes?": "<strong>Ask after every opponent move:</strong> what has changed? Which piece attacks what now? What is he threatening next?",
+ "<strong>Geh die CCT-Liste durch:</strong> Checks, Captures, Threats – also Schachs, Schläge, Drohungen. Erst die eigenen, dann die des Gegners.": "<strong>Run the CCT list:</strong> checks, captures, threats – first your own, then the opponent's.",
+ "<strong>Rechne zwei Züge weit:</strong> „Ich ziehe X, er antwortet wahrscheinlich Y, dann …“ Wer das vor dem Ziehen macht, hängt seltener Figuren.": "<strong>Calculate two moves ahead:</strong> \"I play X, he probably answers Y, then …\" Whoever does that before moving hangs fewer pieces.",
+ "Im Tab <em>Spielen</em> kannst du das mit <strong>Vorausdenken üben</strong> trainieren: Der Computer zeigt seinen Zug erst, nachdem du geraten hast, wohin er zieht.": "In the <em>Play</em> tab you can train this with <strong>practise looking ahead</strong>: the computer only shows its move after you have guessed where it is going.",
+ "8. So werden Züge notiert": "8. How moves are written down",
+ "<strong>Sf3</strong> – Springer nach f3 (S = Springer, L = Läufer, T = Turm, D = Dame, K = König; Bauern ohne Buchstaben).": "<strong>Nf3</strong> – knight to f3 (N = knight, B = bishop, R = rook, Q = queen, K = king; pawns have no letter).",
+ "<strong>Lxc6</strong> – Läufer schlägt auf c6.": "<strong>Bxc6</strong> – bishop captures on c6.",
+ "<strong>O-O</strong> – kurze Rochade, <strong>O-O-O</strong> – lange Rochade.": "<strong>O-O</strong> – castling kingside, <strong>O-O-O</strong> – castling queenside.",
+ "<strong>e8=D</strong> – Bauer zieht nach e8 und wird Dame. <strong>+</strong> heißt Schach, <strong>#</strong> heißt Matt.": "<strong>e8=Q</strong> – the pawn moves to e8 and becomes a queen. <strong>+</strong> means check, <strong>#</strong> means mate.",
+ "Kleine Aufgaben: Du ziehst die weißen Figuren. Klick eine Figur an, dann das Zielfeld.": "Small puzzles: you move the white pieces. Click a piece, then the target square.",
+ "Nächste Aufgabe": "Next puzzle",
+ "Nochmal": "Try again",
+ "Was für Fehler du machst und wie du dich entwickelst. Grundlage sind Rustys Bewertungen deiner Züge gegen den Computer.": "Which mistakes you make and how you are developing. Based on Rusty's ratings of your moves against the computer.",
+ "Überblick": "Overview",
+ "Bewertete Züge": "Rated moves",
+ "Gute Züge": "Good moves",
+ "⌀ Verlust (Bauer)": "⌀ loss (pawn)",
+ "Partien": "Games",
+ "Aufgaben gelöst": "Puzzles solved",
+ "Vorausschau richtig": "Foresight hits",
+ "Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.": "These numbers come from this browser. With an account they are saved and you keep them on every device.",
+ "Konto anlegen oder anmelden": "Create an account or sign in",
+ "Fehlerquellen": "Error sources",
+ "Noch keine Fehler aufgezeichnet. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden.": "No mistakes recorded yet. Play a few moves against the computer – Rusty rates every one.",
+ "Entwicklung": "Development",
+ "Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.": "No rated moves yet. Play a few moves against the computer – Rusty rates every single one.",
+ "Spielen und Lernen laufen im Browser. Ohne Konto bleibt dein Fortschritt auf diesem Gerät; mit Konto wird er gespeichert – samt Fehlerquellen und Entwicklung.": "Play and learn run in your browser. Without an account your progress stays on this device; with an account it is saved – including your error sources and development.",
+ "Dein Konto": "Your account",
+ "Mit Konto wird dein Fortschritt gespeichert und du siehst, welche Fehler du machst und wie du dich entwickelst.": "With an account your progress is saved and you see which mistakes you make and how you are developing.",
+ "Neu hier": "New here",
+ "E-Mail": "Email",
+ "Passwort": "Password",
+ "Benutzername": "Username",
+ "Passwort (mindestens 6 Zeichen)": "Password (at least 6 characters)",
+ "Konto erstellen": "Create account",
+ "Ohne Konto funktioniert alles wie bisher – der Fortschritt bleibt dann nur in diesem Browser.": "Everything works without an account as before – your progress then stays only in this browser.",
+ "Angemeldet": "Signed in",
+ "Dein Fortschritt und deine Zug-Analyse werden in deinem Konto gespeichert.": "Your progress and your move analysis are saved in your account.",
+ "Weiß am Zug": "White to move",
+ "{0} am Zug": "{0} to move",
+ "{0} am Zug – Schach!": "{0} to move – check!",
+ "Computer am Zug": "Computer to move",
+ "Computer am Zug – Schach!": "Computer to move – check!",
+ "Computer denkt …": "Computer is thinking …",
+ "Was zieht der Computer? Klick auf das Feld, das du erwartest.": "What will the computer play? Click the square you expect.",
+ "Schachmatt – Weiß gewinnt.": "Checkmate – White wins.",
+ "Schachmatt – Schwarz gewinnt.": "Checkmate – Black wins.",
+ "Patt – unentschieden.": "Stalemate – a draw.",
+ "Remis (50-Züge-Regel).": "Draw (fifty-move rule).",
+ "Remis – zu wenig Material zum Mattsetzen.": "Draw – not enough material to mate.",
+ "Remis – dreimal dieselbe Stellung.": "Draw – threefold repetition.",
+ "Vorausschau: {0} von {1} Zügen richtig erraten.": "Foresight: {0} of {1} moves guessed right.",
+ "Vorausschau: noch keine Versuche.": "Foresight: no attempts yet.",
+ "Getroffen! Der Computer zieht {0}.": "Got it! The computer plays {0}.",
+ "Daneben – der Computer zieht {0} (Feld {1}).": "Missed – the computer plays {0} (square {1}).",
+ "Vorschlag: {0} – überleg, was dieser Zug droht.": "Suggestion: {0} – think about what this move threatens.",
+ "Zug zurückgenommen. Ich schaue mir die neue Stellung an.": "Move taken back. I am looking at the new position.",
+ "Diesen Zug kann ich gerade nicht beurteilen.": "I cannot judge that move right now.",
+ "Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.": "In two-player mode I stay out of it – two people are playing here. Let me know when you play the computer again.",
+ "Schachmatt – du gewinnst. Stark zu Ende gespielt.": "Checkmate – you win. Strong finish.",
+ "Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?": "Checkmate – Black wins. New game, new luck?",
+ "Noch eine Partie?": "Another game?",
+ "Ich hätte genauso gezogen.": "I would have played the same move.",
+ "Ich hätte <b>{0}</b> gespielt": "I would have played <b>{0}</b>",
+ "Matt": "Mate",
+ "Starker Zug": "Strong move",
+ "Guter Zug": "Good move",
+ "Ungenau": "Inaccurate",
+ "Fehler": "Mistake",
+ "Patzer": "Blunder",
+ "Mit {0} wäre es Matt gewesen.": "{0} would have been checkmate.",
+ "Mit {0} hättest du {1} auf {2} geschlagen.": "With {0} you would have captured {1} on {2}.",
+ "Die Rochade {0} hätte deinen König in Sicherheit gebracht.": "Castling {0} would have brought your king to safety.",
+ "Mit {0} wärst du zur Dame umgewandelt.": "{0} would have promoted to a queen.",
+ "{0} hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.": "{0} would have checked Black and pushed him back on the defensive.",
+ "Mit {0} hättest du eine Figur ins Spiel gebracht.": "With {0} you would have brought a piece into play.",
+ "{0} hätte die Dame verbunden und den Turm frei gemacht.": "{0} would have connected the queen and freed the rook.",
+ "{0} war der stärkere Zug.": "{0} was the stronger move.",
+ "Du nimmst {0} auf {1} – das ist der stärkste Zug hier.": "You take {0} on {1} – that is the strongest move here.",
+ "Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.": "Castling at the right time: the king is safe and the rook joins the game.",
+ "Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.": "A check, and the right one: {0} puts Black under pressure.",
+ "Stark, mehr gibt diese Stellung gerade nicht her.": "Strong – this position does not offer more right now.",
+ "Nichts zu meckern, das ist einer der besten Züge hier.": "Nothing to complain about, that is one of the best moves here.",
+ "Passt, der Zug stellt deine Figuren vernünftig auf.": "Fine, that move puts your pieces in sensible places.",
+ "Sauber, genau das hätte ich auch gespielt.": "Clean, exactly what I would have played.",
+ "Nichts zu meckern, das ist der beste Zug hier.": "Nothing to complain about, that is the best move here.",
+ "Gut gesehen, ich hätte es genauso gemacht.": "Well spotted, I would have done the same.",
+ "Genau so. Da gibt es nichts zu verbessern.": "Exactly that. Nothing to improve.",
+ "Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.": "Mate! {0} – Black has no answer left. That is how you finish a game.",
+ "Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.": "Careful, that allows mate: {0}. You have to prevent that move.",
+ "Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.": "Careful: {1} on {0} is now undefended – Black takes it with {3}.",
+ "Zurücknehmen bringt dir nichts mehr.": "Taking back does not help you any more.",
+ "Du kannst nicht zurücknehmen.": "You cannot take back.",
+ "Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.": "Careful: {1} on {0} was already attacked before – this move does not save it. Black captures with {3}.",
+ "Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.": "Promoting to a queen was clearly stronger than {0} – rook, bishop and knight are worth much less.",
+ "gleich stark wie deiner": "just as strong as yours",
+ "mein Favorit, deiner ist aber gut": "my favourite, but yours is good too",
+ "{0} · Aufgabe {1}": "{0} · Puzzle {1}",
+ "{0} von {1} Aufgaben gelöst.": "{0} of {1} puzzles solved.",
+ "Gelöst!": "Solved!",
+ "Noch nicht. Tipp: {0}": "Not yet. Hint: {0}",
+ "Das ist es nicht. Versuch es nochmal.": "That is not it. Try again.",
+ "Figur eingestellt": "Hanging piece",
+ "Angegriffene Figur stehen gelassen": "Left an attacked piece standing",
+ "Matt zugelassen": "Allowed mate",
+ "Umwandlung verdorben": "Spoiled a promotion",
+ "Schlag übersehen": "Missed a capture",
+ "Schach übersehen": "Missed a check",
+ "Rochade verpasst": "Missed castling",
+ "Besserer Zug verpasst": "Missed a better move",
+ "Ungenauigkeit": "Inaccuracy",
+ "Sonstiges": "Other",
+ "Gespeichert in deinem Konto <b>@{0}</b>.": "Saved in your account <b>@{0}</b>.",
+ "Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.": "For a trend I need at least one game with three rated moves.",
+ "Es geht bergauf: die letzten Partien sind <b>{0} Prozentpunkte</b> besser bewertet als die davor.": "Trending up: the last games are rated <b>{0} percentage points</b> better than the ones before.",
+ "Zuletzt etwas schwächer: <b>{0} Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.": "A bit weaker lately: <b>{0} percentage points</b> fewer good moves than in the games before. That is normal – look at the error sources above.",
+ "Dein Niveau ist stabil bei <b>{0} %</b> guten Zügen.": "Your level is steady at <b>{0}%</b> good moves.",
+ "Der Verlust pro Zug ist zuletzt um {0} Bauer gesunken.": "The loss per move went down by {0} pawn recently.",
+ "Bisher <b>{0}</b> Partie mit zusammen {1} bewerteten Zügen.": "So far <b>{0}</b> game with {1} rated moves in total.",
+ "Bisher <b>{0}</b> Partien mit zusammen {1} bewerteten Zügen.": "So far <b>{0}</b> games with {1} rated moves in total.",
+ "Balken = Anteil guter Züge pro Partie, links die älteste.": "Bars = share of good moves per game, oldest on the left.",
+ "Partie {0}: {1} % gute Züge": "Game {0}: {1}% good moves",
+ "Einen Moment …": "One moment …",
+ "Konto wird erstellt …": "Creating account …",
+ "Anmelden …": "Signing in …",
+ "Diese E-Mail hat schon ein Konto. Melde dich an.": "This email already has an account. Sign in.",
+ "E-Mail oder Passwort stimmt nicht.": "Email or password is not correct.",
+ "Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.": "The email is not confirmed yet. Check your inbox.",
+ "Das Passwort ist zu kurz (mindestens 6 Zeichen).": "The password is too short (at least 6 characters).",
+ "Zu viele Versuche. Warte einen Moment.": "Too many attempts. Wait a moment.",
+ "Keine Verbindung. Prüf dein Netz und versuch es nochmal.": "No connection. Check your network and try again.",
+ "Der Benutzername braucht mindestens 3 Zeichen.": "The username needs at least 3 characters.",
+ "Bitte eine gültige E-Mail-Adresse.": "Please enter a valid email address.",
+ "Das Passwort braucht mindestens 6 Zeichen.": "The password needs at least 6 characters.",
+ "Bitte E-Mail und Passwort eingeben.": "Please enter email and password.",
+ "Konto erstellt. Willkommen, @{0}!": "Account created. Welcome, @{0}!",
+ "Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.": "Account created. Confirm the email we sent you, then sign in.",
+ "Angemeldet als @{0}.": "Signed in as @{0}.",
+ "Angemeldet.": "Signed in.",
+ "Angemeldet, aber der Fortschritt ließ sich nicht laden: {0}": "Signed in, but the progress could not be loaded: {0}",
+ "Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.": "Signed out. Your progress stays saved in your account.",
+ "Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.": "Signed out. The latest progress could not be transferred and stays in this browser.",
+ "Einen Moment – Fortschritt wird gesichert …": "One moment – saving your progress …",
+ "Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.": "No connection – your progress is saved locally and sent later.",
+ "{0} %": "{0}%",
+ "Weiß": "White",
+ "Schwarz": "Black",
+ "Mittelmäßig": "Mediocre",
+ "Solid ist nicht gut genug.": "Solid is not good enough.",
+ "Das lässt zu viel liegen.": "That leaves too much on the table.",
+ "Nur Durchschnitt – da geht mehr.": "Just average – there is more here.",
+ "Das war zu passiv.": "That was too passive.",
+ "Da verschenkst du etwas.": "You are giving something away there.",
+ "Zu sorglos.": "Too careless.",
+ "Gut, aber da war mehr drin.": "Good, but there was more in it.",
+ "Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.": "I am Rusty and I look over your shoulder. Make a move and I will tell you honestly what I think of it – and what I would have played instead. I am strict, but I mean well.",
+ "Naja.": "Meh.",
+ "Hm.": "Hmm.",
+ "Autsch.": "Ouch.",
+ "Aua.": "Yikes."
+}
+</script>
+
+<script>
+/* Sprache: Deutsch (Standard) und Englisch.
+   Alle englischen Texte stehen im JSON-Block #aambit-i18n, Schlüssel ist der deutsche Text. */
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'schach-lang';
+  var EN = {};
+  try {
+    var node = document.getElementById('aambit-i18n');
+    if (node) EN = JSON.parse(node.textContent) || {};
+  } catch (e) { EN = {}; }
+
+  var META = {
+    de: {
+      title: 'Aambit – spielen & lernen',
+      desc: 'Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.'
+    },
+    en: {
+      title: 'Aambit – play & learn',
+      desc: 'Chess in your browser: play against the computer or two players on one device, learn the rules and solve tactics puzzles.'
+    }
+  };
+
+  /* Bereiche, die das Spiel selbst mit Text füllt – die übersetzt JavaScript. */
+  var SKIP_IDS = {
+    moves: 1, 'status-text': 1, 'hint-line': 1, 'referee-say': 1, 'referee-alt': 1, 'referee-rating': 1,
+    'foresee-stats': 1, 'account-label': 1, 'puzzle-title': 1, 'puzzle-prompt': 1, 'puzzle-feedback': 1,
+    'puzzle-progress': 1, 'puzzle-status-text': 1, 'analyse-stats': 1, 'analyse-source': 1, 'analyse-cats': 1,
+    'analyse-trend': 1, 'analyse-trend-note': 1, 'profile-name': 1, 'profile-mail': 1, 'profile-stats': 1,
+    'auth-msg': 1, 'aambit-i18n': 1
+  };
+  var ATTRS = ['aria-label', 'title', 'placeholder'];
+
+  var lang = 'de';
+  var listeners = [];
+  var htmlRecords = [];
+  var attrRecords = [];
+  var applied = false;
+
+  function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function has(k) { return Object.prototype.hasOwnProperty.call(EN, k); }
+
+  function interpolate(s, vars) {
+    if (!vars) return s;
+    return String(s).replace(/\{(\d+)\}/g, function (m, i) {
+      return vars[i] === undefined || vars[i] === null ? m : String(vars[i]);
+    });
+  }
+
+  /* Übersetzt einen deutschen Text. Ohne Platzhalter reicht der Text selbst als Schlüssel. */
+  function t(de, vars) {
+    var out = de;
+    if (lang !== 'de') {
+      var k = norm(de);
+      if (has(k)) out = EN[k];
+    }
+    return interpolate(out, vars);
+  }
+
+  function walk(el) {
+    if (!el || el.nodeType !== 1) return;
+    var tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'svg' || tag === 'SVG') return;
+    if (el.id && SKIP_IDS[el.id]) return;
+
+    var html = norm(el.innerHTML);
+    if (html && has(html)) {
+      if (!el.__deHtml) { el.__deHtml = el.innerHTML; htmlRecords.push(el); }
+      el.innerHTML = EN[html];
+      return;
+    }
+
+    for (var a = 0; a < ATTRS.length; a++) {
+      var name = ATTRS[a];
+      if (!el.hasAttribute(name)) continue;
+      var val = el.getAttribute(name);
+      if (!val) continue;
+      var key = norm(val);
+      if (!has(key)) continue;
+      if (!el.__deAttr) { el.__deAttr = {}; attrRecords.push(el); }
+      if (el.__deAttr[name] === undefined) el.__deAttr[name] = val;
+      el.setAttribute(name, EN[key]);
+    }
+
+    var kids = el.children;
+    for (var i = 0; i < kids.length; i++) walk(kids[i]);
+  }
+
+  function applyDom() {
+    if (applied) return;
+    walk(document.querySelector('.app') || document.body);
+    applied = true;
+  }
+
+  function restoreDom() {
+    var i;
+    for (i = 0; i < htmlRecords.length; i++) {
+      var el = htmlRecords[i];
+      if (el.__deHtml !== undefined) el.innerHTML = el.__deHtml;
+    }
+    for (i = 0; i < attrRecords.length; i++) {
+      var e2 = attrRecords[i];
+      for (var name in e2.__deAttr) {
+        if (e2.__deAttr.hasOwnProperty(name)) e2.setAttribute(name, e2.__deAttr[name]);
+      }
+    }
+    applied = false;
+  }
+
+  function setMeta(attr, name, content) {
+    var el = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (el) el.setAttribute('content', content);
+  }
+
+  function renderToggle() {
+    var b = document.getElementById('lang-toggle');
+    if (!b) return;
+    b.textContent = lang === 'en' ? 'DE' : 'EN';
+    var label = lang === 'en' ? 'Auf Deutsch umschalten' : 'Auf Englisch umschalten';
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+    b.setAttribute('lang', lang === 'en' ? 'de' : 'en');
+  }
+
+  function setLang(next) {
+    next = next === 'en' ? 'en' : 'de';
+    lang = next;
+    try { localStorage.setItem(STORE_KEY, next); } catch (e) { /* egal */ }
+    document.documentElement.setAttribute('lang', next);
+    var m = META[next];
+    document.title = m.title;
+    setMeta('name', 'description', m.desc);
+    setMeta('property', 'og:title', m.title);
+    setMeta('property', 'og:description', m.desc);
+    if (next === 'en') applyDom(); else restoreDom();
+    renderToggle();
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](next); } catch (e) { /* egal */ }
+    }
+  }
+
+  function init() {
+    var start = 'de';
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('lang') || ''; } catch (e) { q = ''; }
+    var stored = '';
+    try { stored = localStorage.getItem(STORE_KEY) || ''; } catch (e) { stored = ''; }
+    if (q === 'en' || q === 'de') start = q;
+    else if (stored === 'en') start = 'en';
+
+    var btn = document.getElementById('lang-toggle');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        setLang(lang === 'de' ? 'en' : 'de');
+      });
+    }
+    setLang(start);
+  }
+
+  window.AambitLang = {
+    get: function () { return lang; },
+    set: function (l) { setLang(l); },
+    toggle: function () { setLang(lang === 'de' ? 'en' : 'de'); },
+    t: t,
+    onChange: function (cb) { if (typeof cb === 'function') listeners.push(cb); }
+  };
+
+  init();
+})();
+
+</script>
+
+<script>
+/* Schach-Website: Spiellogik, Oberfläche, Lektionen, Taktikaufgaben */
+(function () {
+  'use strict';
+
+  var Chess = window.Chess;
+  var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  var LEVELS = { 1: { depth: 2, margin: 150 }, 2: { depth: 3, margin: 40 }, 3: { depth: 4, margin: 0 } };
+  var STORE_KEY = 'schach-v1';
+  var T = window.AambitLang.t;
+  var LANG = window.AambitLang.get;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Einstellungen & Fortschritt ---------- */
+  var store = { theme: 'dark', foresee: false, solved: {}, hits: 0, tries: 0, games: 0, moves: 0, log: [] };
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        store.theme = parsed.theme === 'light' ? 'light' : 'dark';
+        store.foresee = !!parsed.foresee;
+        store.solved = parsed.solved || {};
+        store.hits = parsed.hits || 0;
+        store.tries = parsed.tries || 0;
+        store.games = parsed.games || 0;
+        store.moves = parsed.moves || 0;
+        store.log = Object.prototype.toString.call(parsed.log) === '[object Array]' ? parsed.log : [];
+      }
+    }
+  } catch (e) { /* localStorage kann blockiert sein */ }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* egal */ }
+    emitChange();
+  }
+
+  /* ---------- Bruecke fuer Konto & Analyse (zweites Skript) ---------- */
+  var changeListeners = [];
+  var moveListeners = [];
+
+  function emitChange() {
+    for (var i = 0; i < changeListeners.length; i++) {
+      try { changeListeners[i](); } catch (e) { /* egal */ }
+    }
+  }
+  function emitMove(entry) {
+    for (var i = 0; i < moveListeners.length; i++) {
+      try { moveListeners[i](entry); } catch (e) { /* egal */ }
+    }
+  }
+  function refreshProgressUI() {
+    if (game) renderGame();
+    if (puzzle) { puzzle.solved = !!store.solved[puzzle.def.id]; renderProgress(); }
+  }
+  function persistQuiet() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* egal */ }
+  }
+
+  window.Aambit = {
+    progress: function () {
+      return { solved: store.solved, hits: store.hits, tries: store.tries, games: store.games, moves: store.moves };
+    },
+    log: function () { return store.log.slice(); },
+    apply: function (p) {
+      if (!p) return;
+      var s = p.solved || {};
+      for (var k in s) { if (s[k]) store.solved[k] = true; }
+      store.hits = Math.max(store.hits, p.hits || 0);
+      store.tries = Math.max(store.tries, p.tries || 0);
+      store.games = Math.max(store.games, p.games || 0);
+      store.moves = Math.max(store.moves, p.moves || 0);
+      persistQuiet();
+      refreshProgressUI();
+    },
+    reset: function () {
+      store.solved = {};
+      store.hits = 0;
+      store.tries = 0;
+      store.games = 0;
+      store.moves = 0;
+      store.log = [];
+      persistQuiet();
+      refreshProgressUI();
+    },
+    onChange: function (cb) { if (typeof cb === 'function') changeListeners.push(cb); },
+    onMove: function (cb) { if (typeof cb === 'function') moveListeners.push(cb); }
+  };
+
+  var settings = { mode: 'ai', level: 2, flipped: false };
+
+  /* ---------- Brett zeichnen ---------- */
+  function drawSquares(el, state, opts) {
+    opts = opts || {};
+    var flipped = !!opts.flipped;
+    var html = '';
+    for (var d = 0; d < 64; d++) {
+      var idx = flipped ? 63 - d : d;
+      var p = state.board[idx];
+      var col = idx % 8, row = (idx - col) / 8;
+      var light = (row + col) % 2 === 0;
+      var cls = 'sq ' + (light ? 'light' : 'dark');
+      if (opts.lastMove && (opts.lastMove.from === idx || opts.lastMove.to === idx)) cls += ' last';
+      if (opts.selected === idx) cls += ' sel';
+      if (opts.highlight && opts.highlight.indexOf(idx) >= 0) cls += ' hl';
+      if (opts.hint && (opts.hint.from === idx || opts.hint.to === idx)) cls += ' hl';
+      if (opts.checkIdx === idx) cls += ' check';
+      if (opts.targets && opts.targets[idx]) cls += p ? ' target-capture' : ' target';
+
+      var inner = '';
+      if (p) inner += '<span class="pc ' + (Chess.colorOf(p) === 'w' ? 'w' : 'b') + '">' + GLYPH[Chess.typeOf(p)] + '</span>';
+      if (opts.coords) {
+        if (d >= 56) inner += '<span class="coord file">' + 'abcdefgh'[col] + '</span>';
+        if (d % 8 === 0) inner += '<span class="coord rank">' + (8 - row) + '</span>';
+      }
+      html += '<div class="' + cls + '" data-idx="' + idx + '">' + inner + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- Lektionen: kleine Bretter ---------- */
+  function renderMinis() {
+    $$('.mini').forEach(function (el) {
+      if (!el.dataset.fen) return;
+      var st = Chess.parseFEN(el.dataset.fen);
+      var targets = {}, selected = -1;
+      if (el.dataset.from) {
+        selected = Chess.sqToIdx(el.dataset.from);
+        Chess.movesFrom(st, selected).forEach(function (m) { targets[m.to] = true; });
+      }
+      var highlight = (el.dataset.highlight || '').split(',')
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean)
+        .map(Chess.sqToIdx);
+      drawSquares(el, st, { targets: targets, selected: selected, highlight: highlight });
+    });
+  }
+
+  /* ---------- Hauptspiel ---------- */
+  var boardEl = $('#board');
+  var game = null;
+
+  function newGame() {
+    game = {
+      id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      state: Chess.parseFEN(Chess.START_FEN),
+      history: [],
+      selected: -1,
+      targets: {},
+      lastMove: null,
+      over: false,
+      result: null,
+      thinking: false,
+      pendingAI: null,
+      guessing: false,
+      hint: null,
+      msg: '',
+      msgKind: ''
+    };
+    hidePromo();
+    renderGame();
+    refereeGreeting();
+  }
+
+  function posKey(st) { return st.board.join('') + st.turn + st.castling + st.ep; }
+
+  function checkEnd() {
+    var legal = Chess.legalMoves(game.state);
+    if (!legal.length) {
+      game.over = true;
+      if (Chess.inCheck(game.state, game.state.turn)) {
+        game.result = { code: 'mate', winner: game.state.turn === 'w' ? 'b' : 'w' };
+      } else {
+        game.result = { code: 'stalemate' };
+      }
+      return;
+    }
+    if (game.state.halfmove >= 100) { game.over = true; game.result = { code: 'fifty' }; return; }
+    if (Chess.insufficientMaterial(game.state)) { game.over = true; game.result = { code: 'material' }; return; }
+    var counts = {};
+    var states = game.history.map(function (h) { return h.state; }).concat([game.state]);
+    for (var i = 0; i < states.length; i++) {
+      var k = posKey(states[i]);
+      counts[k] = (counts[k] || 0) + 1;
+      if (counts[k] >= 3) { game.over = true; game.result = { code: 'repetition' }; return; }
+    }
+  }
+
+  function resultText(r) {
+    if (!r) return '';
+    if (r.code === 'mate') return T(r.winner === 'w' ? 'Schachmatt – Weiß gewinnt.' : 'Schachmatt – Schwarz gewinnt.');
+    if (r.code === 'stalemate') return T('Patt – unentschieden.');
+    if (r.code === 'fifty') return T('Remis (50-Züge-Regel).');
+    if (r.code === 'material') return T('Remis – zu wenig Material zum Mattsetzen.');
+    if (r.code === 'repetition') return T('Remis – dreimal dieselbe Stellung.');
+    return '';
+  }
+
+  function statusInfo() {
+    if (game.over) return { dot: 'none', text: resultText(game.result) };
+    if (game.guessing) return { dot: game.state.turn === 'w' ? 'w' : 'b', text: T('Was zieht der Computer? Klick auf das Feld, das du erwartest.') };
+    if (game.thinking) return { dot: 'b', text: T('Computer denkt …') };
+    var turn = game.state.turn;
+    var check = Chess.inCheck(game.state, turn);
+    if (settings.mode === 'ai' && turn === 'b') return { dot: 'b', text: T(check ? 'Computer am Zug – Schach!' : 'Computer am Zug') };
+    var side = turn === 'w' ? T('Weiß') : T('Schwarz');
+    return { dot: turn === 'w' ? 'w' : 'b', text: T(check ? '{0} am Zug – Schach!' : '{0} am Zug', [side]) };
+  }
+
+  function renderGame() {
+    var checkIdx = -1;
+    if (!game.over && Chess.inCheck(game.state, game.state.turn)) checkIdx = Chess.kingIdx(game.state, game.state.turn);
+    drawSquares(boardEl, game.state, {
+      flipped: settings.flipped,
+      selected: game.selected,
+      targets: game.targets,
+      lastMove: game.lastMove,
+      hint: game.hint,
+      checkIdx: checkIdx,
+      coords: true
+    });
+
+    var info = statusInfo();
+    $('#status-text').textContent = info.text;
+    var dot = $('#status-dot');
+    dot.className = 'status-dot' + (info.dot === 'w' ? '' : info.dot === 'b' ? ' is-black' : ' is-none');
+
+    var hintEl = $('#hint-line');
+    hintEl.textContent = game.msg || '';
+    hintEl.className = 'hint-line' + (game.msgKind ? ' ' + game.msgKind : '');
+
+    renderMoves();
+    $('#btn-undo').disabled = !game.history.length;
+    $('#foresee-stats').textContent = store.tries
+      ? T('Vorausschau: {0} von {1} Zügen richtig erraten.', [store.hits, store.tries])
+      : T('Vorausschau: noch keine Versuche.');
+  }
+
+  function renderMoves() {
+    var el = $('#moves');
+    if (!game.history.length) { el.innerHTML = '<li class="empty">' + esc(T('Noch keine Züge.')) + '</li>'; return; }
+    var html = '';
+    for (var i = 0; i < game.history.length; i += 2) {
+      var n = Math.floor(i / 2) + 1;
+      var w = game.history[i] ? Chess.toSAN(game.history[i].state, game.history[i].move) : '';
+      var b = game.history[i + 1] ? Chess.toSAN(game.history[i + 1].state, game.history[i + 1].move) : '';
+      html += '<li><span class="num">' + n + '.</span><span class="mv">' + w + '</span><span class="mv">' + b + '</span></li>';
+    }
+    el.innerHTML = html;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  /* ---------- Rusty, der Spielleiter ---------- */
+  var PTS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  var PIECE_DE = {
+    p: { nom: 'Bauer', akk: 'Bauern', dat: 'Bauern', artNom: 'der', artDat: 'dem' },
+    n: { nom: 'Springer', akk: 'Springer', dat: 'Springer', artNom: 'der', artDat: 'dem' },
+    b: { nom: 'Läufer', akk: 'Läufer', dat: 'Läufer', artNom: 'der', artDat: 'dem' },
+    r: { nom: 'Turm', akk: 'Turm', dat: 'Turm', artNom: 'der', artDat: 'dem' },
+    q: { nom: 'Dame', akk: 'Dame', dat: 'Dame', artNom: 'die', artDat: 'der' },
+    k: { nom: 'König', akk: 'König', dat: 'König', artNom: 'der', artDat: 'dem' }
+  };
+
+  var PIECE_EN = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+  function nomPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return p.artNom + ' ' + p.nom;
+  }
+  function akkPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return (t === 'q' ? 'die ' : 'den ') + p.akk;
+  }
+  function datPiece(t) {
+    if (LANG() === 'en') return 'the ' + PIECE_EN[t];
+    var p = PIECE_DE[t]; return p.artDat + ' ' + p.dat;
+  }
+  function pronoun(t) {
+    if (LANG() === 'en') return 'it';
+    return t === 'q' ? 'sie' : 'ihn';
+  }
+  function isCastle(move) {
+    return Chess.typeOf(move.piece) === 'k' && Math.abs(move.to - move.from) === 2;
+  }
+
+  /* Welches Material gewinnt der Gegner mit seinem besten Schlag? */
+  function worstThreat(state, before) {
+    var caps = Chess.legalMoves(state).filter(function (m) { return m.captured; });
+    var worst = null;
+    for (var i = 0; i < caps.length; i++) {
+      var m = caps[i];
+      var val = PTS[Chess.typeOf(m.captured)] || 0;
+      if (!val) continue;
+      var ns = Chess.makeMove(state, m);
+      var recaps = Chess.legalMoves(ns).filter(function (r) { return r.captured && r.to === m.to; });
+      var back = 0;
+      for (var j = 0; j < recaps.length; j++) {
+        var v = PTS[Chess.typeOf(recaps[j].captured)] || 0;
+        if (v > back) back = v;
+      }
+      var net = val - back;
+      if (!worst || net > worst.net) {
+        worst = {
+          net: net,
+          to: m.to,
+          victim: Chess.typeOf(m.captured),
+          attacker: Chess.typeOf(m.piece),
+          defended: recaps.length > 0,
+          preexisting: !!(before && before.board[m.to] && before.board[m.to] === state.board[m.to])
+        };
+      }
+    }
+    return worst;
+  }
+
+  /* Hat der Gegner einen Zug, der sofort matt setzt? */
+  function mateInOne(state) {
+    var ms = Chess.legalMoves(state);
+    for (var i = 0; i < ms.length; i++) {
+      var ns = Chess.makeMove(state, ms[i]);
+      if (Chess.inCheck(ns, ns.turn) && !Chess.legalMoves(ns).length) return ms[i];
+    }
+    return null;
+  }
+
+  /* Warum war der beste Zug besser? (Text in der aktuellen Sprache) */
+  function whyBestText(rep) {
+    if (rep.bestIsMate) return T('Mit {0} wäre es Matt gewesen.', [rep.bestSan]);
+    if (rep.bestCapturedType) return T('Mit {0} hättest du {1} auf {2} geschlagen.', [rep.bestSan, akkPiece(rep.bestCapturedType), Chess.idxToSq(rep.bestTo)]);
+    if (rep.bestIsCastle) return T('Die Rochade {0} hätte deinen König in Sicherheit gebracht.', [rep.bestSan]);
+    if (rep.bestPromo) return T('Mit {0} wärst du zur Dame umgewandelt.', [rep.bestSan]);
+    if (rep.bestGivesCheck) return T('{0} hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.', [rep.bestSan]);
+    if (rep.bestFrom >= 56 && (rep.bestType === 'n' || rep.bestType === 'b')) {
+      return T('Mit {0} hättest du eine Figur ins Spiel gebracht.', [rep.bestSan]);
+    }
+    if (rep.bestFrom >= 56 && rep.bestType === 'q') {
+      return T('{0} hätte die Dame verbunden und den Turm frei gemacht.', [rep.bestSan]);
+    }
+    return T('{0} war der stärkere Zug.', [rep.bestSan]);
+  }
+
+  /* Lob für einen Zug, der (fast) der beste ist */
+  function praiseTextFor(rep) {
+    if (rep.capturedType) {
+      return T('Du nimmst {0} auf {1} – das ist der stärkste Zug hier.', [akkPiece(rep.capturedType), Chess.idxToSq(rep.toSq)]);
+    }
+    if (rep.isCastleMove) return T('Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.');
+    if (rep.givesCheck) return T('Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.', [rep.san]);
+    var lines = rep.altMove ? [
+      T('Gut, aber da war mehr drin.'),
+      T('Stark, mehr gibt diese Stellung gerade nicht her.'),
+      T('Nichts zu meckern, das ist einer der besten Züge hier.'),
+      T('Passt, der Zug stellt deine Figuren vernünftig auf.')
+    ] : [
+      T('Sauber, genau das hätte ich auch gespielt.'),
+      T('Nichts zu meckern, das ist der beste Zug hier.'),
+      T('Gut gesehen, ich hätte es genauso gemacht.'),
+      T('Genau so. Da gibt es nichts zu verbessern.')
+    ];
+    return lines[(rep.fromSq * 3 + rep.toSq * 5) % lines.length];
+  }
+
+  /* Baut Rustys Kommentar aus den gespeicherten Fakten – so lässt er sich
+     beim Sprachwechsel neu schreiben. */
+  function reportText(rep) {
+    /* Notation in der aktuellen Sprache neu bilden (S/L/T/D bzw. N/B/R/Q). */
+    if (rep.before && rep.move) {
+      rep.san = Chess.toSAN(rep.before, rep.move);
+      if (rep.bestMoveObj) rep.bestSan = Chess.toSAN(rep.before, rep.bestMoveObj);
+      if (rep.mateThreatMove) rep.mateThreatSan = Chess.toSAN(Chess.makeMove(rep.before, rep.move), rep.mateThreatMove);
+      rep.altMove = rep.sameMove ? null : Chess.toSAN(rep.before, rep.bestMoveObj);
+    }
+    var say = '';
+    var altNote = '';
+    if (rep.isMate) {
+      say = T('Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', [rep.san]);
+    } else if (rep.mateThreatSan) {
+      say = T('Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.', [rep.mateThreatSan]);
+    } else if (rep.threat && rep.threat.net >= 80) {
+      var sq = Chess.idxToSq(rep.threat.to);
+      if (!rep.threat.preexisting) {
+        say = T('Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]) +
+          ' ' + T(rep.threat.defended ? 'Zurücknehmen bringt dir nichts mehr.' : 'Du kannst nicht zurücknehmen.');
+      } else {
+        say = T('Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]);
+      }
+    } else if (rep.diff <= 40) {
+      say = praiseTextFor(rep);
+      if (rep.altMove) altNote = T(rep.diff <= 12 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut');
+    } else if (rep.promoBad) {
+      say = T('Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.', [rep.san]);
+    } else if (rep.diff <= 80) {
+      var lead = [T('Solid ist nicht gut genug.'), T('Das lässt zu viel liegen.'), T('Nur Durchschnitt – da geht mehr.')];
+      say = lead[(rep.fromSq + rep.toSq) % lead.length] + ' ' + whyBestText(rep);
+    } else {
+      var jab = [T('Das war zu passiv.'), T('Da verschenkst du etwas.'), T('Zu sorglos.')];
+      say = jab[(rep.fromSq + rep.toSq) % jab.length] + ' ' + whyBestText(rep);
+    }
+    var memes = { 'Mittelmäßig': 'Naja.', 'Ungenau': 'Hm.', 'Fehler': 'Autsch.', 'Patzer': 'Aua.' };
+    var meme = memes[rep.label] ? T(memes[rep.label]) : '';
+    return { label: T(rep.label), say: say, altMove: rep.altMove, altNote: altNote, meme: meme };
+  }
+
+  /* Bewertet einen Zug und sammelt die Fakten für den Kommentar */
+  function refereeReport(before, move) {
+    /* Erst flach rechnen. Nur wenn es nach Fehler aussieht, tiefer nachschauen. */
+    var quick = Chess.bestMove(before, { depth: 2, margin: 0 });
+    if (!quick) return null;
+    var quickDiff = quick.score - Chess.evalMove(before, move, 2);
+    var depth = quickDiff > 40 ? 3 : 2;
+
+    var best = depth === 2 ? quick : Chess.bestMove(before, { depth: depth, margin: 0 });
+    var played = Chess.evalMove(before, move, depth);
+    var diff = Math.max(0, best.score - played);
+    var san = Chess.toSAN(before, move);
+    var bestSan = Chess.toSAN(before, best.move);
+    var sameMove = best.move.from === move.from && best.move.to === move.to &&
+      (best.move.promo || '') === (move.promo || '');
+    var after = Chess.makeMove(before, move);
+    var isMate = Chess.inCheck(after, after.turn) && !Chess.legalMoves(after).length;
+    var bestAfter = Chess.makeMove(before, best.move);
+    var bestIsMate = Chess.inCheck(bestAfter, bestAfter.turn) && !Chess.legalMoves(bestAfter).length;
+
+    var rep = {
+      before: before,
+      move: move,
+      bestMoveObj: best.move,
+      mateThreatMove: null,
+      sameMove: sameMove,
+      san: san,
+      bestSan: bestSan,
+      diff: diff,
+      isMate: isMate,
+      givesCheck: !isMate && Chess.inCheck(after, after.turn),
+      mateThreatSan: null,
+      threat: null,
+      capturedType: move.captured ? Chess.typeOf(move.captured) : null,
+      toSq: move.to,
+      fromSq: move.from,
+      isCastleMove: isCastle(move),
+      promoBad: !!(move.promo && move.promo !== 'q'),
+      bestIsMate: bestIsMate,
+      bestGivesCheck: !bestIsMate && Chess.inCheck(bestAfter, bestAfter.turn),
+      bestCapturedType: best.move.captured ? Chess.typeOf(best.move.captured) : null,
+      bestTo: best.move.to,
+      bestFrom: best.move.from,
+      bestIsCastle: isCastle(best.move),
+      bestPromo: !!best.move.promo,
+      bestType: Chess.typeOf(best.move.piece),
+      altMove: sameMove ? null : bestSan,
+      cat: 'other',
+      cpl: 0,
+      kind: 'good',
+      label: 'Guter Zug'
+    };
+
+    if (isMate) {
+      rep.label = 'Matt';
+      rep.cat = 'other';
+      rep.cpl = 0;
+      rep.altMove = null;
+      return rep;
+    }
+
+    var mateThreat = null, threat = null;
+    if (diff > 40) {
+      mateThreat = mateInOne(after);
+      if (!mateThreat) threat = worstThreat(after, before);
+    }
+
+    var kind, label;
+    if (diff <= 12) {
+      kind = 'good';
+      label = (move.captured || isCastle(move)) ? 'Starker Zug' : 'Guter Zug';
+    } else if (diff <= 40) { kind = 'good'; label = 'Guter Zug'; }
+    else if (diff <= 80) { kind = 'ok'; label = 'Mittelmäßig'; }
+    else if (diff <= 150) { kind = 'warn'; label = 'Ungenau'; }
+    else if (diff <= 320) { kind = 'bad'; label = 'Fehler'; }
+    else { kind = 'bad'; label = 'Patzer'; }
+    if (mateThreat) { kind = 'bad'; label = 'Patzer'; }
+    else if (threat && threat.net >= 200 && kind !== 'bad') { kind = 'bad'; label = 'Fehler'; }
+    else if (!mateThreat && kind === 'bad' && best.score <= -800) { kind = 'warn'; label = 'Ungenau'; }
+
+    rep.kind = kind;
+    rep.label = label;
+    rep.mateThreatMove = mateThreat || null;
+    rep.mateThreatSan = mateThreat ? Chess.toSAN(after, mateThreat) : null;
+    rep.threat = threat;
+
+    /* Fehlerquelle fuer die Analyse */
+    var cat;
+    if (mateThreat) cat = 'mate_allowed';
+    else if (threat && !threat.preexisting) cat = 'hanging';
+    else if (threat && threat.preexisting) cat = 'hanging_prior';
+    else if (move.promo && move.promo !== 'q') cat = 'promo';
+    else if (diff > 80) cat = 'missed_best';
+    else if (diff > 40) cat = 'inaccuracy';
+    else cat = 'other';
+    if ((kind === 'bad' || kind === 'warn') && cat === 'missed_best' && best.move) {
+      var bm = best.move;
+      if (bm.captured) cat = 'missed_capture';
+      else if (rep.bestGivesCheck || rep.bestIsMate) cat = 'missed_check';
+      else if (isCastle(bm)) cat = 'missed_castle';
+    }
+
+    rep.cat = cat;
+    rep.cpl = Math.round(diff);
+    return rep;
+  }
+
+  /* ---------- Rusty: Anzeige ---------- */
+  var refEl = $('#referee');
+  var refSay = $('#referee-say');
+  var refAlt = $('#referee-alt');
+  var refRating = $('#referee-rating');
+  var refMeme = $('#referee-meme');
+  var refMemeCap = $('#referee-meme-cap');
+  var refToken = 0;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var lastIdle = null;
+  var lastReport = null;
+
+  /* Texte werden als Funktion übergeben, damit sie beim Sprachwechsel neu entstehen. */
+  function refereeIdle(textFn, labelFn, kind) {
+    refToken++;
+    lastIdle = { textFn: textFn, labelFn: labelFn, kind: kind || 'idle' };
+    refEl.dataset.kind = kind || 'idle';
+    refEl.dataset.state = 'idle';
+    refRating.textContent = labelFn ? labelFn() : T('Bereit');
+    refSay.textContent = textFn ? textFn() : '';
+    refAlt.hidden = true;
+    refAlt.textContent = '';
+    if (refMeme) refMeme.hidden = true;
+  }
+
+  function refereeThinking() {
+    lastIdle = null;
+    refEl.dataset.state = 'thinking';
+    refRating.textContent = T('Prüft');
+  }
+
+  function refereeShow(rep) {
+    lastReport = rep;
+    var view = reportText(rep);
+    refEl.dataset.kind = rep.kind;
+    refEl.dataset.state = 'speaking';
+    refRating.textContent = view.label;
+    refSay.textContent = view.say;
+    refAlt.hidden = false;
+    if (view.altMove) {
+      refAlt.innerHTML = T('Ich hätte <b>{0}</b> gespielt', [esc(view.altMove)]) +
+        (view.altNote ? ' – ' + esc(view.altNote) + '.' : '.');
+    } else {
+      refAlt.innerHTML = T('Ich hätte genauso gezogen.');
+    }
+    if (refMeme) {
+      refMeme.hidden = !view.meme;
+      if (refMemeCap) refMemeCap.textContent = view.meme || '';
+    }
+    setTimeout(function () {
+      if (refEl.dataset.state === 'speaking') refEl.dataset.state = 'ready';
+    }, 700);
+  }
+
+  function logReferee(rep) {
+    var entry = {
+      t: Date.now(),
+      g: game && game.id ? game.id : 'unbekannt',
+      v: rep.kind,
+      l: rep.label,
+      c: rep.cat || 'other',
+      cpl: rep.cpl || 0
+    };
+    store.log.push(entry);
+    if (store.log.length > 400) store.log = store.log.slice(-400);
+    saveStore();
+    emitMove(entry);
+  }
+
+  function askReferee(before, move) {
+    var token = ++refToken;
+    refereeThinking();
+    setTimeout(function () {
+      if (token !== refToken) return;
+      var rep = null;
+      try { rep = refereeReport(before, move); } catch (e) { rep = null; }
+      if (token !== refToken) return;
+      if (rep) { refereeShow(rep); logReferee(rep); }
+      else refereeIdle(function () { return T('Diesen Zug kann ich gerade nicht beurteilen.'); }, function () { return T('Bereit'); });
+    }, 40);
+  }
+
+  function refereeResult() {
+    if (!game || !game.result) return;
+    var r = game.result;
+    lastReport = null;
+    if (r.code === 'mate') {
+      var won = r.winner === 'w';
+      refereeIdle(
+        function () { return T(won ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.' : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?'); },
+        function () { return T(won ? 'Gewonnen' : 'Verloren'); },
+        won ? 'good' : 'bad');
+    } else {
+      refereeIdle(
+        function () { return resultText(r) + ' ' + T('Noch eine Partie?'); },
+        function () { return T('Remis'); },
+        'ok');
+    }
+  }
+
+  function refereeGreeting() {
+    lastReport = null;
+    if (settings.mode === 'two') {
+      refereeIdle(
+        function () { return T('Im Zweier-Modus halte ich mich raus – hier spielen zwei Menschen. Sag Bescheid, wenn du wieder gegen den Computer spielst.'); },
+        function () { return T('Bereit'); });
+      return;
+    }
+    refereeIdle(
+      function () { return T('Ich bin Rusty und schaue dir über die Schulter. Zieh einen Zug, dann sage ich dir ehrlich, was ich davon halte – und was ich statt deiner gespielt hätte. Ich bin streng, aber ich meine es gut.'); },
+      function () { return T('Bereit'); });
+  }
+
+  function commit(move) {
+    var before = game.state;
+    var askFox = settings.mode === 'ai' && before.turn === 'w';
+    if (askFox) { store.moves += 1; saveStore(); }
+    var san = Chess.toSAN(before, move);
+    game.history.push({ state: before, move: move, san: san });
+    game.state = Chess.makeMove(before, move);
+    game.lastMove = { from: move.from, to: move.to };
+    game.selected = -1;
+    game.targets = {};
+    game.hint = null;
+    game.msg = '';
+    game.msgKind = '';
+    checkEnd();
+    renderGame();
+    if (askFox) askReferee(before, move);
+    else if (game.over) refereeResult();
+
+    if (!game.over && settings.mode === 'ai' && game.state.turn === 'b') {
+      var res = Chess.bestMove(game.state, LEVELS[settings.level]);
+      game.pendingAI = res ? res.move : null;
+      if (!game.pendingAI) { checkEnd(); renderGame(); return; }
+      if (store.foresee) {
+        game.guessing = true;
+        renderGame();
+      } else {
+        game.thinking = true;
+        renderGame();
+        setTimeout(playAI, 240);
+      }
+    }
+  }
+
+  function playAI() {
+    var mv = game.pendingAI;
+    game.pendingAI = null;
+    game.thinking = false;
+    game.guessing = false;
+    if (!mv) { renderGame(); return; }
+    var san = Chess.toSAN(game.state, mv);
+    game.history.push({ state: game.state, move: mv, san: san });
+    game.state = Chess.makeMove(game.state, mv);
+    game.lastMove = { from: mv.from, to: mv.to };
+    checkEnd();
+    renderGame();
+    if (game.over) refereeResult();
+  }
+
+  function answerGuess(idx) {
+    var mv = game.pendingAI;
+    if (!mv) return;
+    var san = Chess.toSAN(game.state, mv);
+    var hit = idx === mv.to;
+    store.tries += 1;
+    if (hit) store.hits += 1;
+    saveStore();
+    game.msg = hit
+      ? T('Getroffen! Der Computer zieht {0}.', [san])
+      : T('Daneben – der Computer zieht {0} (Feld {1}).', [san, Chess.idxToSq(mv.to)]);
+    game.msgKind = hit ? 'good' : 'warn';
+    playAI();
+  }
+
+  /* ---------- Umwandlung ---------- */
+  var promoMoves = null;
+  function showPromo(moves) {
+    promoMoves = moves;
+    var wrap = $('#promo-choices');
+    wrap.innerHTML = '';
+    ['q', 'r', 'b', 'n'].forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = GLYPH[t];
+      b.className = moves[0].piece === moves[0].piece.toUpperCase() ? 'gw' : 'gb';
+      b.addEventListener('click', function () {
+        var m = promoMoves.filter(function (x) { return x.promo === t; })[0];
+        hidePromo();
+        if (m) commit(m);
+      });
+      wrap.appendChild(b);
+    });
+    $('#promo').hidden = false;
+  }
+  function hidePromo() { promoMoves = null; var p = $('#promo'); if (p) p.hidden = true; }
+
+  /* ---------- Klicks aufs Brett ---------- */
+  boardEl.addEventListener('click', function (e) {
+    var sq = e.target.closest('.sq');
+    if (!sq) return;
+    var idx = parseInt(sq.dataset.idx, 10);
+    if (game.over || game.thinking || promoMoves) return;
+    if (game.guessing) { answerGuess(idx); return; }
+    if (settings.mode === 'ai' && game.state.turn === 'b') return;
+
+    if (game.targets[idx] && game.selected >= 0) {
+      var moves = Chess.movesFrom(game.state, game.selected).filter(function (m) { return m.to === idx; });
+      if (!moves.length) return;
+      if (moves.length > 1 && moves[0].promo) { showPromo(moves); return; }
+      commit(moves[0]);
+      return;
+    }
+    var p = game.state.board[idx];
+    if (p && Chess.colorOf(p) === game.state.turn) {
+      game.selected = idx;
+      game.targets = {};
+      Chess.movesFrom(game.state, idx).forEach(function (m) { game.targets[m.to] = true; });
+      game.hint = null;
+      game.msg = '';
+      game.msgKind = '';
+      renderGame();
+    } else {
+      game.selected = -1;
+      game.targets = {};
+      renderGame();
+    }
+  });
+
+  /* ---------- Bedienelemente ---------- */
+  $('#btn-new').addEventListener('click', function () {
+    store.games += 1;
+    saveStore();
+    newGame();
+  });
+
+  $('#btn-undo').addEventListener('click', function () {
+    if (!game.history.length) return;
+    game.over = false;
+    game.result = '';
+    game.msg = '';
+    game.msgKind = '';
+    game.hint = null;
+    game.guessing = false;
+    game.thinking = false;
+    game.pendingAI = null;
+    var entry = game.history.pop();
+    game.state = entry.state;
+    if (settings.mode === 'ai' && game.state.turn === 'b' && game.history.length) {
+      entry = game.history.pop();
+      game.state = entry.state;
+    }
+    var last = game.history[game.history.length - 1];
+    game.lastMove = last ? { from: last.move.from, to: last.move.to } : null;
+    game.selected = -1;
+    game.targets = {};
+    hidePromo();
+    renderGame();
+    if (game.over) refereeResult();
+    else refereeIdle(function () { return T('Zug zurückgenommen. Ich schaue mir die neue Stellung an.'); }, function () { return T('Bereit'); });
+  });
+
+  $('#btn-flip').addEventListener('click', function () {
+    settings.flipped = !settings.flipped;
+    renderGame();
+  });
+
+  $('#btn-hint').addEventListener('click', function () {
+    if (game.over || game.thinking || game.guessing) return;
+    var res = Chess.bestMove(game.state, { depth: 3, margin: 0 });
+    if (!res) return;
+    game.hint = { from: res.move.from, to: res.move.to };
+    game.msg = T('Vorschlag: {0} – überleg, was dieser Zug droht.', [Chess.toSAN(game.state, res.move)]);
+    game.msgKind = '';
+    renderGame();
+  });
+
+  $$('#mode-switch .seg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      settings.mode = btn.dataset.mode;
+      $$('#mode-switch .seg').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      $('#level-wrap').style.display = settings.mode === 'ai' ? '' : 'none';
+      newGame();
+    });
+  });
+
+  $$('#level-switch .seg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      settings.level = parseInt(btn.dataset.level, 10);
+      $$('#level-switch .seg').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+    });
+  });
+
+  var foreseeSwitch = $('#foresee-switch');
+  function renderForesee() {
+    foreseeSwitch.setAttribute('aria-checked', store.foresee ? 'true' : 'false');
+  }
+  foreseeSwitch.addEventListener('click', function () {
+    store.foresee = !store.foresee;
+    saveStore();
+    renderForesee();
+    renderGame();
+  });
+
+  /* ---------- Taktikaufgaben ---------- */
+  var PUZZLES = [
+    {
+      id: 'grundreihe-turm',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Wie setzt Weiß matt?',
+      fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Schau auf die 8. Reihe – der schwarze König hat dort kein Feld mehr.',
+      explain: 'Tb8# – der Turm beherrscht die 8. Reihe, die eigenen Bauern versperren dem König alles.'
+    },
+    {
+      id: 'grundreihe-dame',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Wie setzt Weiß matt?',
+      fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Die Dame braucht nur ein Feld auf der 8. Reihe.',
+      explain: 'Dd8# – die Dame kontrolliert die ganze 8. Reihe.'
+    },
+    {
+      id: 'ersticktes-matt',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Der Springer schafft es.',
+      fen: '6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Der schwarze König erstickt an seinen eigenen Figuren.',
+      explain: 'Sf7# – ersticktes Matt: Turm und Bauern nehmen dem König jedes Feld.'
+    },
+    {
+      id: 'tausch-d8',
+      title: 'Matt in 1',
+      prompt: 'Weiß am Zug. Der Turm darf schlagen.',
+      fen: '3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
+      goal: 'mate',
+      hint: 'Nimm den Turm – danach ist die 8. Reihe frei.',
+      explain: 'Txd8# – nach dem Schlag ist die Grundreihe offen und der König eingesperrt.'
+    },
+    {
+      id: 'gabel-springer',
+      title: 'Taktik: Gabel',
+      prompt: 'Weiß am Zug. Gewinne den Turm mit einer Gabel.',
+      fen: 'r3k3/8/1K6/3N4/8/8/8/8 w - - 0 1',
+      goal: 'move',
+      accept: [['d5', 'c7']],
+      hint: 'Der Springer muss König und Turm gleichzeitig angreifen.',
+      explain: 'Sc7+ – Schach und gleichzeitig Angriff auf den Turm a8. Die Gabel.'
+    },
+    {
+      id: 'fessel-laeufer',
+      title: 'Taktik: Fessel',
+      prompt: 'Weiß am Zug. Fessle den Springer an den König.',
+      fen: 'r1bqk2r/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1',
+      goal: 'move',
+      accept: [['f1', 'b5']],
+      hint: 'Der Läufer steht noch zu Hause. Auf welcher Diagonale steht Springer c6 und König e8?',
+      explain: 'Lb5 – der Springer auf c6 darf nicht mehr weg, sonst steht der König im Schach.'
+    }
+  ];
+
+  /* Englische Fassung der Aufgaben – Reihenfolge und Lösung bleiben gleich. */
+  var PUZZLE_EN = {
+    'grundreihe-turm': {
+      title: 'Mate in 1',
+      prompt: 'White to move. How does White mate?',
+      hint: 'Look at the 8th rank – the black king has no square left there.',
+      explain: 'Rb8# – the rook controls the 8th rank and its own pawns block every escape square.'
+    },
+    'grundreihe-dame': {
+      title: 'Mate in 1',
+      prompt: 'White to move. How does White mate?',
+      hint: 'The queen only needs one square on the 8th rank.',
+      explain: 'Qd8# – the queen controls the whole 8th rank.'
+    },
+    'ersticktes-matt': {
+      title: 'Mate in 1',
+      prompt: 'White to move. The knight can do it.',
+      hint: 'The black king suffocates behind his own pieces.',
+      explain: 'Nf7# – smothered mate: rook and pawns take every square from the king.'
+    },
+    'tausch-d8': {
+      title: 'Mate in 1',
+      prompt: 'White to move. The rook may capture.',
+      hint: 'Take the rook – that opens the 8th rank.',
+      explain: 'Rxd8# – after the capture the back rank is open and the king is trapped.'
+    },
+    'gabel-springer': {
+      title: 'Tactic: fork',
+      prompt: 'White to move. Win the rook with a fork.',
+      hint: 'The knight must attack king and rook at the same time.',
+      explain: 'Nc7+ – check and at the same time an attack on the rook on a8. The fork.'
+    },
+    'fessel-laeufer': {
+      title: 'Tactic: pin',
+      prompt: 'White to move. Pin the knight to the king.',
+      hint: 'The bishop is still at home. On which diagonal are the knight on c6 and the king on e8?',
+      explain: 'Bb5 – the knight on c6 may not move away any more, or the king is in check.'
+    }
+  };
+
+  function pz(key) {
+    var def = puzzle.def;
+    if (LANG() === 'en' && PUZZLE_EN[def.id] && PUZZLE_EN[def.id][key]) return PUZZLE_EN[def.id][key];
+    return def[key];
+  }
+
+  var puzzle = null;
+
+  function loadPuzzle(i) {
+    var idx = ((i % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+    var def = PUZZLES[idx];
+    puzzle = {
+      def: def,
+      index: idx,
+      state: Chess.parseFEN(def.fen),
+      selected: -1,
+      targets: {},
+      solved: !!store.solved[def.id],
+      wrong: 0,
+      done: false,
+      fb: null
+    };
+    renderPuzzleTexts();
+    renderPuzzle();
+  }
+
+  function renderPuzzleTexts() {
+    if (!puzzle) return;
+    $('#puzzle-title').textContent = T('{0} · Aufgabe {1}', [pz('title'), puzzle.index + 1]);
+    $('#puzzle-prompt').textContent = pz('prompt');
+    renderFeedback();
+    renderProgress();
+  }
+
+  function renderFeedback() {
+    var el = $('#puzzle-feedback');
+    if (!el) return;
+    if (!puzzle || !puzzle.fb) { el.textContent = ''; el.className = 'feedback'; return; }
+    var fb = puzzle.fb;
+    el.className = 'feedback ' + (fb.kind === 'good' ? 'good' : 'bad');
+    if (fb.code === 'explain') el.textContent = pz('explain');
+    else if (fb.code === 'hint') el.textContent = T('Noch nicht. Tipp: {0}', [pz('hint')]);
+    else el.textContent = T('Das ist es nicht. Versuch es nochmal.');
+  }
+
+  function renderProgress() {
+    var solved = PUZZLES.filter(function (p) { return store.solved[p.id]; }).length;
+    $('#puzzle-progress').textContent = T('{0} von {1} Aufgaben gelöst.', [solved, PUZZLES.length]);
+  }
+
+  function renderPuzzle() {
+    var checkIdx = -1;
+    if (Chess.inCheck(puzzle.state, puzzle.state.turn)) checkIdx = Chess.kingIdx(puzzle.state, puzzle.state.turn);
+    drawSquares($('#puzzle-board'), puzzle.state, {
+      selected: puzzle.selected,
+      targets: puzzle.targets,
+      checkIdx: checkIdx,
+      coords: true
+    });
+    $('#puzzle-status-text').textContent = puzzle.done ? T('Gelöst!') : T('Weiß am Zug');
+  }
+
+  function acceptMove(move) {
+    var def = puzzle.def;
+    if (def.goal === 'mate') {
+      var ns = Chess.makeMove(puzzle.state, move);
+      return Chess.inCheck(ns, ns.turn) && Chess.legalMoves(ns).length === 0;
+    }
+    return (def.accept || []).some(function (a) {
+      return Chess.sqToIdx(a[0]) === move.from && Chess.sqToIdx(a[1]) === move.to;
+    });
+  }
+
+  $('#puzzle-board').addEventListener('click', function (e) {
+    var sq = e.target.closest('.sq');
+    if (!sq || puzzle.done) return;
+    var idx = parseInt(sq.dataset.idx, 10);
+    if (puzzle.targets[idx] && puzzle.selected >= 0) {
+      var moves = Chess.movesFrom(puzzle.state, puzzle.selected).filter(function (m) { return m.to === idx; });
+      if (!moves.length) return;
+      var move = moves[0];
+      if (acceptMove(move)) {
+        puzzle.state = Chess.makeMove(puzzle.state, move);
+        puzzle.done = true;
+        puzzle.selected = -1;
+        puzzle.targets = {};
+        store.solved[puzzle.def.id] = true;
+        saveStore();
+        puzzle.fb = { kind: 'good', code: 'explain' };
+        renderFeedback();
+        renderPuzzle();
+        renderProgress();
+      } else {
+        puzzle.wrong += 1;
+        puzzle.selected = -1;
+        puzzle.targets = {};
+        puzzle.fb = { kind: 'bad', code: puzzle.wrong >= 2 ? 'hint' : 'wrong' };
+        renderFeedback();
+        renderPuzzle();
+      }
+      return;
+    }
+    var p = puzzle.state.board[idx];
+    if (p && Chess.colorOf(p) === 'w') {
+      puzzle.selected = idx;
+      puzzle.targets = {};
+      Chess.movesFrom(puzzle.state, idx).forEach(function (m) { puzzle.targets[m.to] = true; });
+      renderPuzzle();
+    } else {
+      puzzle.selected = -1;
+      puzzle.targets = {};
+      renderPuzzle();
+    }
+  });
+
+  $('#btn-puzzle-next').addEventListener('click', function () { loadPuzzle(puzzle.index + 1); });
+  $('#btn-puzzle-retry').addEventListener('click', function () { loadPuzzle(puzzle.index); });
+
+  /* ---------- Reiter ---------- */
+  $$('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $$('.tab').forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+      $$('.view').forEach(function (v) { v.classList.toggle('is-active', v.id === 'view-' + tab.dataset.view); });
+    });
+  });
+
+  /* ---------- Thema ---------- */
+  function applyTheme() {
+    document.documentElement.dataset.theme = store.theme;
+    var btn = $('#theme-toggle');
+    btn.textContent = store.theme === 'dark' ? '☀' : '☾';
+    btn.setAttribute('aria-label', T(store.theme === 'dark' ? 'Helles Design' : 'Dunkles Design'));
+  }
+  $('#theme-toggle').addEventListener('click', function () {
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    saveStore();
+    applyTheme();
+  });
+
+  /* ---------- Sprache wechseln ---------- */
+  function onLanguageChange() {
+    Chess.setNotation(LANG());
+    applyTheme();
+    if (game) {
+      renderGame();
+      if (refEl.dataset.state === 'thinking') {
+        refereeThinking();
+      } else if (lastReport && refEl.dataset.state !== 'idle') {
+        refereeShow(lastReport);
+      } else if (lastIdle) {
+        refereeIdle(lastIdle.textFn, lastIdle.labelFn, lastIdle.kind);
+      }
+    }
+    if (puzzle) { renderPuzzleTexts(); renderPuzzle(); }
+  }
+  window.AambitLang.onChange(onLanguageChange);
+
+  /* ---------- Start ---------- */
+  window.AAMBIT_PUZZLE_COUNT = PUZZLES.length;
+  Chess.setNotation(LANG());
+  applyTheme();
+  renderForesee();
+  renderMinis();
+  newGame();
+  loadPuzzle(0);
+})();
+
+</script>
+
+<script>
+/* Konto & Fortschritt: Anmeldung über Supabase (E-Mail + Passwort),
+   Fortschritt und Zug-Analyse pro Konto. Ohne Konto bleibt alles lokal. */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://ivnusvmcivaryrrdvdvf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_thuqn0j2-pimDRuFa_s4Ww_z_mdyyg5';
+  var SESSION_KEY = 'schach-auth-v1';
+  var T = window.AambitLang.t;
+  var L = window.AambitLang;
+
+  var A = window.Aambit;
+  var session = null;
+  var remoteMoves = [];
+  var queue = [];
+  var flushTimer = null;
+  var busy = false;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Sitzung ---------- */
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.access_token ? s : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(s) {
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* egal */ }
+  }
+
+  function request(path, opts) {
+    opts = opts || {};
+    var headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if (!opts.anon) {
+      var tok = opts.token || (session && session.access_token);
+      if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    }
+    var extra = opts.headers || {};
+    for (var k in extra) { if (extra.hasOwnProperty(k)) headers[k] = extra[k]; }
+    return fetch(SUPABASE_URL + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('Fehler ' + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function applyAuth(data) {
+    session = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      user: {
+        id: data.user.id,
+        email: data.user.email || '',
+        username: (data.user.user_metadata && data.user.user_metadata.username) || '',
+        lang: (data.user.user_metadata && data.user.user_metadata.lang) || ''
+      }
+    };
+    writeSession(session);
+  }
+
+  function ensureToken() {
+    if (!session) return Promise.resolve(null);
+    var now = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at - 90 > now) return Promise.resolve(session.access_token);
+    return request('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', anon: true, body: { refresh_token: session.refresh_token }
+    }).then(function (data) {
+      if (!data || !data.access_token) throw new Error('Sitzung abgelaufen');
+      applyAuth(data);
+      return session.access_token;
+    });
+  }
+
+  /* ---------- Fortschritt ---------- */
+  function fetchProgress() {
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_progress?select=username,solved,hits,tries,games,moves&user_id=eq.' + encodeURIComponent(session.user.id));
+    }).then(function (rows) { return (rows && rows[0]) || null; });
+  }
+
+  function pushProgress(p) {
+    if (!session) return Promise.resolve();
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_progress', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: [{
+          user_id: session.user.id,
+          username: session.user.username || null,
+          solved: p.solved || {},
+          hits: p.hits || 0,
+          tries: p.tries || 0,
+          games: p.games || 0,
+          moves: p.moves || 0,
+          updated_at: new Date().toISOString()
+        }]
+      });
+    });
+  }
+
+  function mergeProgress(local, remote) {
+    var solved = {};
+    var i, k;
+    if (remote && remote.solved) { for (k in remote.solved) { if (remote.solved[k]) solved[k] = true; } }
+    if (local && local.solved) { for (k in local.solved) { if (local.solved[k]) solved[k] = true; } }
+    return {
+      solved: solved,
+      hits: Math.max((local && local.hits) || 0, (remote && remote.hits) || 0),
+      tries: Math.max((local && local.tries) || 0, (remote && remote.tries) || 0),
+      games: Math.max((local && local.games) || 0, (remote && remote.games) || 0),
+      moves: Math.max((local && local.moves) || 0, (remote && remote.moves) || 0)
+    };
+  }
+
+  /* ---------- Zug-Protokoll ---------- */
+  function fetchMe() {
+    return ensureToken().then(function (tok) {
+      return request('/auth/v1/user', { token: tok });
+    }).then(function (u) {
+      if (!u || !u.id || !session) return;
+      session.user.email = u.email || session.user.email;
+      session.user.username = (u.user_metadata && u.user_metadata.username) || session.user.username;
+      session.user.lang = (u.user_metadata && u.user_metadata.lang) || session.user.lang;
+      writeSession(session);
+    }).catch(function () { /* egal */ });
+  }
+
+  function fetchMoves() {
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_moves?select=game_id,verdict,category,cpl,created_at&order=created_at.asc&limit=1000');
+    }).then(function (rows) { return rows || []; });
+  }
+
+  function pushMoves(entries) {
+    if (!session || !entries.length) return Promise.resolve();
+    var rows = entries.map(function (e) {
+      return {
+        user_id: session.user.id,
+        game_id: e.g || 'unbekannt',
+        verdict: e.v || 'ok',
+        category: e.c || 'other',
+        cpl: Math.max(0, Math.round(e.cpl || 0)),
+        created_at: new Date(e.t || Date.now()).toISOString()
+      };
+    });
+    return ensureToken().then(function () {
+      return request('/rest/v1/aambit_moves', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=minimal' },
+        body: rows
+      });
+    });
+  }
+
+  function flushMoves() {
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    if (!session || !queue.length) return;
+    var batch = queue.slice();
+    queue = [];
+    pushMoves(batch).then(function () {
+      if (remoteMoves.length < 1000) {
+        batch.forEach(function (e) {
+          remoteMoves.push({ game_id: e.g, verdict: e.v, category: e.c, cpl: e.cpl, created_at: new Date(e.t).toISOString() });
+        });
+      }
+    }).catch(function () {
+      queue = batch.concat(queue);
+      offlineNote();
+    });
+  }
+
+  function queueMove(entry) {
+    if (!session) return;
+    queue.push(entry);
+    if (queue.length >= 5) flushMoves();
+    else if (!flushTimer) flushTimer = setTimeout(flushMoves, 4000);
+  }
+
+  /* ---------- Oberfläche: Konto ---------- */
+  var modal = $('#auth-modal');
+  var accBtn = $('#account-btn');
+  var accLabel = $('#account-label');
+
+  function offlineNote() {
+    var el = $('#auth-msg');
+    if (el && session) {
+      el.className = 'auth-msg is-bad';
+      el.textContent = T('Keine Verbindung – dein Fortschritt wird lokal gespeichert und später nachgereicht.');
+    }
+  }
+
+  function renderAccount() {
+    var loggedIn = !!session;
+    accBtn.classList.toggle('is-in', loggedIn);
+    accLabel.textContent = loggedIn ? '@' + (session.user.username || session.user.email.split('@')[0]) : T('Anmelden');
+    accBtn.setAttribute('aria-label', loggedIn ? T('Konto: {0}', [session.user.username || session.user.email]) : T('Anmelden oder Konto erstellen'));
+    $('#auth-guest').hidden = loggedIn;
+    $('#auth-profile').hidden = !loggedIn;
+    if (loggedIn) {
+      $('#profile-name').textContent = '@' + (session.user.username || session.user.email.split('@')[0]);
+      $('#profile-mail').textContent = session.user.email || '';
+      renderProfileStats();
+    }
+  }
+
+  function renderProfileStats() {
+    var p = A.progress();
+    var solved = 0;
+    for (var k in p.solved) { if (p.solved[k]) solved += 1; }
+    $('#profile-stats').innerHTML =
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), T('Aufgaben gelöst')) +
+      statHtml(p.games, T('Partien')) +
+      statHtml(p.hits + ' / ' + p.tries, T('Vorausschau richtig'));
+  }
+  function PUZZLE_COUNT() { return (window.AAMBIT_PUZZLE_COUNT || 6); }
+  function statHtml(value, label) {
+    return '<div class="stat"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function openModal() {
+    modal.hidden = false;
+    setMsg('', '');
+    var first = session ? $('#btn-logout') : $('#login-email');
+    if (first && first.focus) setTimeout(function () { first.focus(); }, 60);
+  }
+  function closeModal() { modal.hidden = true; }
+
+  function setMsg(text, kind) {
+    var el = $('#auth-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'auth-msg' + (kind ? ' is-' + kind : '');
+  }
+
+  function setBusy(on, label) {
+    busy = on;
+    $$('#form-login button, #form-signup button').forEach(function (b) {
+      b.disabled = on;
+      if (on) { b.dataset.label = b.textContent; b.textContent = label || T('Einen Moment …'); }
+      else if (b.dataset.label) { b.textContent = b.dataset.label; }
+    });
+  }
+
+  function authError(e) {
+    var msg = (e && e.message) || 'Unbekannter Fehler';
+    if (/already registered|already exists/i.test(msg)) return T('Diese E-Mail hat schon ein Konto. Melde dich an.');
+    if (/Invalid login credentials/i.test(msg)) return T('E-Mail oder Passwort stimmt nicht.');
+    if (/Email not confirmed/i.test(msg)) return T('Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.');
+    if (/Password should be at least/i.test(msg)) return T('Das Passwort ist zu kurz (mindestens 6 Zeichen).');
+    if (/rate limit|too many/i.test(msg)) return T('Zu viele Versuche. Warte einen Moment.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return T('Keine Verbindung. Prüf dein Netz und versuch es nochmal.');
+    return msg;
+  }
+
+  /* ---------- Anmelden / Registrieren ---------- */
+  function doSignup(ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var username = ($('#signup-name').value || '').trim();
+    var email = ($('#signup-email').value || '').trim();
+    var pass = $('#signup-pass').value || '';
+    if (username.length < 3) { setMsg(T('Der Benutzername braucht mindestens 3 Zeichen.'), 'bad'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(T('Bitte eine gültige E-Mail-Adresse.'), 'bad'); return; }
+    if (pass.length < 6) { setMsg(T('Das Passwort braucht mindestens 6 Zeichen.'), 'bad'); return; }
+    setBusy(true, T('Konto wird erstellt …'));
+    setMsg('');
+    request('/auth/v1/signup', {
+      method: 'POST', anon: true,
+      body: { email: email, password: pass, data: { username: username } }
+    }).then(function (data) {
+      if (data && data.access_token) {
+        applyAuth(data);
+        return afterLogin('Konto erstellt. Willkommen, @{0}!', [username]);
+      }
+      setMsg(T('Konto erstellt. Bestätige jetzt die E-Mail, die wir dir geschickt haben, und melde dich dann an.'), 'good');
+      $('#auth-tabs').querySelector('[data-auth="login"]').click();
+      $('#login-email').value = email;
+    }).catch(function (e) {
+      setMsg(authError(e), 'bad');
+    }).then(function () { setBusy(false); });
+  }
+
+  function doSignin(ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var email = ($('#login-email').value || '').trim();
+    var pass = $('#login-pass').value || '';
+    if (!email || !pass) { setMsg(T('Bitte E-Mail und Passwort eingeben.'), 'bad'); return; }
+    setBusy(true, T('Anmelden …'));
+    setMsg('');
+    request('/auth/v1/token?grant_type=password', {
+      method: 'POST', anon: true, body: { email: email, password: pass }
+    }).then(function (data) {
+      if (!data || !data.access_token) throw new Error('Anmeldung fehlgeschlagen');
+      applyAuth(data);
+      return afterLogin('Angemeldet als @{0}.', [session.user.username || email.split('@')[0]]);
+    }).catch(function (e) {
+      setMsg(authError(e), 'bad');
+    }).then(function () { setBusy(false); });
+  }
+
+  function afterLogin(greeting, greetingVars) {
+    renderAccount();
+    applyAccountLang();
+    if (!session.user.lang) saveAccountLang(L.get());
+    var local = A.progress();
+    return fetchProgress().then(function (remote) {
+      var merged = mergeProgress(local, remote);
+      A.apply(merged);
+      renderProfileStats();
+      return pushProgress(merged);
+    }).then(function () {
+      return fetchMoves();
+    }).then(function (rows) {
+      remoteMoves = rows || [];
+      // Erste Anmeldung: lokal erspielte Züge mit ins Konto nehmen.
+      if (!remoteMoves.length) {
+        var localLog = A.log();
+        if (localLog.length) {
+          return pushMoves(localLog).then(function () { return fetchMoves(); }).then(function (rows2) {
+            remoteMoves = rows2 || [];
+          });
+        }
+      }
+    }).then(function () {
+      renderAnalysis();
+      setMsg(greeting ? T(greeting, greetingVars) : T('Angemeldet.'), 'good');
+    }).catch(function (e) {
+      setMsg(T('Angemeldet, aber der Fortschritt ließ sich nicht laden: {0}', [authError(e)]), 'bad');
+      renderAnalysis();
+    });
+  }
+
+  function finishLogout(token, ok) {
+    session = null;
+    writeSession(null);
+    remoteMoves = [];
+    queue = [];
+    if (ok) A.reset();
+    renderAccount();
+    renderAnalysis();
+    setMsg(ok
+      ? T('Abgemeldet. Dein Fortschritt bleibt im Konto gespeichert.')
+      : T('Abgemeldet. Der letzte Fortschritt ließ sich nicht übertragen und bleibt in diesem Browser.'), ok ? 'good' : 'bad');
+    if (token) request('/auth/v1/logout', { method: 'POST', token: token }).catch(function () { /* egal */ });
+  }
+
+  function doLogout() {
+    var token = session && session.access_token;
+    if (!token) { finishLogout(null, true); return; }
+    flushMoves();
+    setMsg(T('Einen Moment – Fortschritt wird gesichert …'), '');
+    pushProgress(A.progress()).then(function () {
+      finishLogout(token, true);
+    }).catch(function () {
+      finishLogout(token, false);
+    });
+  }
+
+  /* ---------- Analyse ---------- */
+  var CAT_LABELS = {
+    hanging: 'Figur eingestellt',
+    hanging_prior: 'Angegriffene Figur stehen gelassen',
+    mate_allowed: 'Matt zugelassen',
+    promo: 'Umwandlung verdorben',
+    missed_capture: 'Schlag übersehen',
+    missed_check: 'Schach übersehen',
+    missed_castle: 'Rochade verpasst',
+    missed_best: 'Besserer Zug verpasst',
+    inaccuracy: 'Ungenauigkeit',
+    other: 'Sonstiges'
+  };
+
+  function currentRows() {
+    if (session) {
+      return remoteMoves.map(function (r) {
+        return { t: Date.parse(r.created_at) || 0, g: r.game_id, v: r.verdict, c: r.category, cpl: r.cpl || 0 };
+      });
+    }
+    return A.log().map(function (r) {
+      return { t: r.t || 0, g: r.g, v: r.v, c: r.c, cpl: r.cpl || 0 };
+    });
+  }
+
+  function renderAnalysis() {
+    var rows = currentRows();
+    var p = A.progress();
+    var solved = 0;
+    for (var k in p.solved) { if (p.solved[k]) solved += 1; }
+
+    var n = rows.length;
+    var good = 0, bad = 0, cplSum = 0;
+    rows.forEach(function (r) {
+      if (r.v === 'good') good += 1;
+      if (r.v === 'bad' || r.v === 'warn') bad += 1;
+      cplSum += r.cpl || 0;
+    });
+    var goodPct = n ? Math.round(good / n * 100) : 0;
+    var avgCpl = n ? cplSum / n : 0;
+
+    $('#analyse-stats').innerHTML =
+      statHtml(n, T('Bewertete Züge')) +
+      statHtml(n ? T('{0} %', [goodPct]) : '–', T('Gute Züge')) +
+      statHtml(n ? (avgCpl / 100).toFixed(2) : '–', T('⌀ Verlust (Bauer)')) +
+      statHtml(p.games, T('Partien')) +
+      statHtml(solved + ' / ' + PUZZLE_COUNT(), T('Aufgaben gelöst')) +
+      statHtml(p.hits + ' / ' + p.tries, T('Vorausschau richtig'));
+
+    var src = $('#analyse-source');
+    if (session) {
+      src.innerHTML = T('Gespeichert in deinem Konto <b>@{0}</b>.', [esc(session.user.username || session.user.email)]);
+      $('#analyse-login').hidden = true;
+    } else {
+      src.innerHTML = T('Diese Zahlen kommen aus diesem Browser. Mit Konto werden sie gespeichert und du behältst sie auf jedem Gerät.');
+      $('#analyse-login').hidden = false;
+    }
+
+    // Fehlerquellen
+    var cats = {};
+    rows.forEach(function (r) {
+      if (r.v !== 'bad' && r.v !== 'warn') return;
+      var key = CAT_LABELS[r.c] ? r.c : 'other';
+      cats[key] = (cats[key] || 0) + 1;
+    });
+    var catKeys = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    var catWrap = $('#analyse-cats');
+    var maxCat = catKeys.length ? cats[catKeys[0]] : 0;
+    catWrap.innerHTML = catKeys.map(function (key) {
+      var pct = maxCat ? Math.round(cats[key] / maxCat * 100) : 0;
+      return '<div class="cat"><span class="cat-name">' + esc(T(CAT_LABELS[key])) + '</span>' +
+        '<span class="cat-count">' + cats[key] + '×</span>' +
+        '<span class="cat-bar"><i style="width:' + pct + '%"></i></span></div>';
+    }).join('');
+    $('#analyse-cats-empty').hidden = catKeys.length > 0;
+
+    // Entwicklung: pro Partie der Anteil guter Züge
+    var games = {};
+    var order = [];
+    rows.forEach(function (r) {
+      var g = r.g || 'x';
+      if (!games[g]) { games[g] = { g: g, t: r.t, n: 0, good: 0, cpl: 0 }; order.push(g); }
+      var e = games[g];
+      e.n += 1;
+      if (r.v === 'good') e.good += 1;
+      e.cpl += r.cpl || 0;
+      if (r.t && (!e.t || r.t < e.t)) e.t = r.t;
+    });
+    order.sort(function (a, b) { return games[a].t - games[b].t; });
+    var series = order.map(function (g) {
+      var e = games[g];
+      return { g: g, n: e.n, pct: e.n ? e.good / e.n * 100 : 0, cpl: e.n ? e.cpl / e.n : 0 };
+    }).filter(function (e) { return e.n >= 3; }).slice(-12);
+
+    var trendEl = $('#analyse-trend');
+    var noteEl = $('#analyse-trend-note');
+    if (!series.length) {
+      trendEl.innerHTML = '';
+      noteEl.textContent = n
+        ? T('Für einen Verlauf brauche ich mindestens eine Partie mit drei bewerteten Zügen.')
+        : T('Noch keine bewerteten Züge. Spiel ein paar Züge gegen den Computer – Rusty bewertet jeden einzelnen.');
+      return;
+    }
+    var best = series.reduce(function (a, b) { return b.pct > a.pct ? b : a; }, series[0]);
+    trendEl.innerHTML = series.map(function (e, i) {
+      var h = Math.max(4, Math.round(e.pct));
+      return '<div class="trend-col" title="' + esc(T('Partie {0}: {1} % gute Züge', [i + 1, Math.round(e.pct)])) + '">' +
+        '<div class="trend-bar' + (e === best ? ' is-best' : '') + '" style="height:' + h + '%"></div>' +
+        '<span class="trend-cap">' + (i + 1) + '</span></div>';
+    }).join('');
+
+    var recent = series.slice(-3);
+    var earlier = series.slice(-6, -3);
+    var avg = function (arr, key) { return arr.reduce(function (a, e) { return a + e[key]; }, 0) / arr.length; };
+    var parts = [];
+    if (earlier.length) {
+      var d = avg(recent, 'pct') - avg(earlier, 'pct');
+      var dCpl = avg(recent, 'cpl') - avg(earlier, 'cpl');
+      if (d > 3) parts.push(T('Es geht bergauf: die letzten Partien sind <b>{0} Prozentpunkte</b> besser bewertet als die davor.', [Math.round(d)]));
+      else if (d < -3) parts.push(T('Zuletzt etwas schwächer: <b>{0} Prozentpunkte</b> weniger gute Züge als in den Partien davor. Das ist normal – schau, welche Fehlerquellen oben stehen.', [Math.round(-d)]));
+      else parts.push(T('Dein Niveau ist stabil bei <b>{0} %</b> guten Zügen.', [Math.round(avg(recent, 'pct'))]));
+      if (dCpl < -15) parts.push(T('Der Verlust pro Zug ist zuletzt um {0} Bauer gesunken.', [(Math.abs(dCpl) / 100).toFixed(2)]));
+    } else {
+      parts.push(T(series.length === 1
+        ? 'Bisher <b>{0}</b> Partie mit zusammen {1} bewerteten Zügen.'
+        : 'Bisher <b>{0}</b> Partien mit zusammen {1} bewerteten Zügen.', [series.length, n]));
+    }
+    parts.push(T('Balken = Anteil guter Züge pro Partie, links die älteste.'));
+    noteEl.innerHTML = parts.join(' ');
+  }
+
+  /* ---------- Verdrahtung ---------- */
+  accBtn.addEventListener('click', function () { modal.hidden ? openModal() : closeModal(); });
+  $('#auth-close').addEventListener('click', closeModal);
+  $$('[data-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  $$('#auth-tabs .seg').forEach(function (seg) {
+    seg.addEventListener('click', function () {
+      $$('#auth-tabs .seg').forEach(function (s) { s.classList.toggle('is-active', s === seg); });
+      var isLogin = seg.dataset.auth === 'login';
+      $('#form-login').hidden = !isLogin;
+      $('#form-signup').hidden = isLogin;
+      setMsg('');
+    });
+  });
+
+  $('#form-login').addEventListener('submit', doSignin);
+  $('#form-signup').addEventListener('submit', doSignup);
+  $('#btn-logout').addEventListener('click', doLogout);
+  $('#analyse-login').addEventListener('click', openModal);
+
+  $$('.tab').forEach(function (tab) {
+    if (tab.dataset.view === 'analyse') {
+      tab.addEventListener('click', function () { renderAnalysis(); });
+    }
+  });
+
+  var saveTimer = null;
+  A.onChange(function () {
+    if (session) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        pushProgress(A.progress()).catch(function () { offlineNote(); });
+      }, 1200);
+    }
+    if (document.querySelector('#view-analyse.is-active')) renderAnalysis();
+    if (session) renderProfileStats();
+  });
+
+  A.onMove(function (entry) {
+    queueMove(entry);
+    if (document.querySelector('#view-analyse.is-active')) renderAnalysis();
+  });
+
+  window.addEventListener('pagehide', function () { flushMoves(); pushProgress(A.progress()).catch(function () {}); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flushMoves();
+  });
+
+  /* ---------- Sprache pro Konto ---------- */
+  var langBusy = false;
+
+  function applyAccountLang() {
+    if (!session) return;
+    var l = session.user.lang;
+    if (l !== 'en' && l !== 'de') return;
+    if (l === L.get()) return;
+    langBusy = true;
+    L.set(l);
+    langBusy = false;
+  }
+
+  function saveAccountLang(l) {
+    if (!session) return;
+    ensureToken().then(function (tok) {
+      return request('/auth/v1/user', {
+        method: 'PUT', token: tok,
+        body: { data: { username: session.user.username || undefined, lang: l } }
+      });
+    }).then(function (data) {
+      if (data && data.user_metadata) session.user.lang = data.user_metadata.lang || l;
+      session.user.lang = l;
+      writeSession(session);
+    }).catch(function () { /* egal */ });
+  }
+
+  L.onChange(function (l) {
+    renderAccount();
+    renderProfileStats();
+    renderAnalysis();
+    if (!langBusy) saveAccountLang(l);
+  });
+
+  /* ---------- Start ---------- */
+  session = readSession();
+  renderAccount();
+  renderAnalysis();
+  if (session) {
+    ensureToken().then(function () {
+      return fetchProgress();
+    }).then(function (remote) {
+      var merged = mergeProgress(A.progress(), remote);
+      A.apply(merged);
+      return pushProgress(merged).then(function () { return fetchMoves(); });
+    }).then(function (rows) {
+      remoteMoves = rows || [];
+      return fetchMe();
+    }).then(function () {
+      applyAccountLang();
+      renderAnalysis();
+    }).catch(function () {
+      // Sitzung abgelaufen oder offline: lokal weiterarbeiten.
+      if (session) {
+        session = null;
+        writeSession(null);
+        renderAccount();
+        renderAnalysis();
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
