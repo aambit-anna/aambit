@@ -9,7 +9,7 @@
 <meta property="og:title" content="Aambit – spielen &amp; lernen">
 <meta property="og:description" content="Schach im Browser: gegen den Computer oder zu zweit spielen, die Regeln lernen und Taktikaufgaben lösen.">
 <meta property="og:url" content="https://aambit-anna.github.io/aambit/">
-<meta property="og:image" content="https://aambit-anna.github.io/aambit/og-image.png">
+<meta property="og:image" content="https://aambit-anna.github.io/aambit/og-image-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -272,103 +272,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 .status-dot.is-black { background: #1b0d11; border-color: rgba(255, 255, 255, .45); box-shadow: none; }
 .status-dot.is-none { background: transparent; border-color: var(--muted); box-shadow: none; }
 
-.status-eval {
-  margin-left: auto;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 9px;
-  white-space: nowrap;
-}
-.status-eval[hidden] { display: none; }
-
-.board-holder { position: relative; display: flex; gap: 10px; align-items: stretch; }
-.board-shell { position: relative; flex: 1 1 auto; min-width: 0; }
-
-/* Bewertungsbalken links am Brett */
-.evalbar {
-  position: relative;
-  flex: none;
-  width: 12px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #170a0f;
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-sm);
-}
-.evalbar i {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 50%;
-  background: linear-gradient(180deg, #fffdfb, #e6d2cb);
-  transition: height .45s cubic-bezier(.22, .61, .36, 1);
-}
-.evalbar::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 50%;
-  height: 1px;
-  background: rgba(212, 175, 106, .6);
-  pointer-events: none;
-}
-.opening { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-
-/* ===== Glossar ===== */
-.gloss-tools { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; flex-wrap: wrap; }
-.gloss-search {
-  flex: 1 1 260px;
-  min-width: 0;
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  padding: 11px 14px;
-  color: var(--text);
-  font: inherit;
-  font-size: 14.5px;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.gloss-search::placeholder { color: var(--muted); }
-.gloss-search:focus { outline: 2px solid var(--accent-glow); outline-offset: 1px; }
-.gloss-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-.gloss-group {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
-}
-.gloss-group h2 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--muted);
-  margin: 0 0 14px;
-  font-weight: 700;
-}
-.gloss-list { margin: 0; display: grid; gap: 14px; }
-.gloss {
-  display: grid;
-  grid-template-columns: minmax(130px, 220px) minmax(0, 1fr);
-  gap: 4px 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.gloss:first-child { padding-top: 0; border-top: 0; }
-.gloss dt { font-weight: 700; color: var(--text); font-size: 14.5px; line-height: 1.35; }
-.gloss dd { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.gloss-empty { color: var(--muted); font-size: 14px; }
-@media (max-width: 640px) {
-  .gloss { grid-template-columns: minmax(0, 1fr); gap: 3px; }
-  .gloss-group { padding: 15px 16px; }
-}
-.opening b { color: var(--text); font-weight: 600; }
-.opening[hidden] { display: none; }
+.board-holder { position: relative; }
 .board-holder::before {
   content: "";
   position: absolute;
@@ -1009,16 +913,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   .top-right { width: 100%; justify-content: center; }
   .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: 0 0 auto; padding: 7px 8px; font-size: 12.2px; }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    gap: 3px;
-    padding: 4px;
-    border-radius: 20px;
-  }
-  .tab { padding: 8px 4px; text-align: center; }
+  .tab { flex: 0 0 auto; padding: 8px 10px; font-size: 12.8px; }
   .account-btn { height: 38px; padding: 0 11px; font-size: 13px; max-width: 150px; }
   .theme-btn { width: 38px; height: 38px; font-size: 16px; }
   .lang-btn { width: 38px; font-size: 11.5px; }
@@ -1064,14 +959,14 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   .referee-fox svg { animation: none !important; }
 }
 </style>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="brand">
-      <span class="brand-mark"><img src="aambit-mark.png" alt="" width="116" height="116" decoding="async"></span>
+      <span class="brand-mark"><img src="aambit-mark-v2.png" alt="" width="116" height="116" decoding="async"></span>
       <div>
         <h1>Aambit</h1>
         <p class="tagline">Spielen, Regeln lernen, Taktik üben</p>
@@ -1083,7 +978,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
         <button class="tab" data-view="learn" role="tab">Lernen</button>
         <button class="tab" data-view="tactics" role="tab">Taktik</button>
         <button class="tab" data-view="analyse" role="tab">Analyse</button>
-        <button class="tab" data-view="glossar" role="tab">Glossar</button>
       </nav>
       <button class="theme-btn lang-btn" id="lang-toggle" type="button" lang="en" aria-label="Auf Englisch umschalten">EN</button>
       <button class="theme-btn" id="theme-toggle" aria-label="Dunkles Design">☾</button>
@@ -1103,17 +997,13 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
           <div class="status" id="status">
             <span class="status-dot" id="status-dot"></span>
             <span id="status-text">Weiß am Zug</span>
-            <span class="status-eval" id="status-eval" hidden></span>
           </div>
           <div class="board-holder">
-            <div class="evalbar" id="evalbar" aria-hidden="true"><i id="evalbar-fill"></i></div>
-            <div class="board-shell">
-              <div class="board" id="board"></div>
-              <div class="promo" id="promo" hidden>
-                <div class="promo-inner">
-                  <p>Umwandlung – welche Figur?</p>
-                  <div class="promo-choices" id="promo-choices"></div>
-                </div>
+            <div class="board" id="board"></div>
+            <div class="promo" id="promo" hidden>
+              <div class="promo-inner">
+                <p>Umwandlung – welche Figur?</p>
+                <div class="promo-choices" id="promo-choices"></div>
               </div>
             </div>
           </div>
@@ -1205,9 +1095,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
                 <button class="seg" data-level="1">Leicht</button>
                 <button class="seg is-active" data-level="2">Mittel</button>
                 <button class="seg" data-level="3">Schwer</button>
-                <button class="seg" data-level="4">Meister</button>
               </div>
-              <p class="switch-hint engine-hint" id="engine-hint">Gegner: Stockfish 16 – die stärkste freie Schach-Engine, läuft direkt im Browser.</p>
             </div>
           </div>
 
@@ -1226,7 +1114,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
           <div class="card">
             <h2>Züge</h2>
-            <p class="opening" id="opening" hidden></p>
             <ol class="moves" id="moves"><li class="empty">Noch keine Züge.</li></ol>
           </div>
 
@@ -1425,16 +1312,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
           <p class="trend-note" id="analyse-trend-note"></p>
         </div>
       </div>
-    </section>
-    <!-- ============ GLOSSAR ============ -->
-    <section id="view-glossar" class="view">
-      <p class="lede">Alle Begriffe, Abkürzungen und Sonderzüge, die dir beim Schach begegnen – kurz erklärt. Tipp oben ins Suchfeld, wenn du etwas Bestimmtes suchst.</p>
-      <div class="gloss-tools">
-        <input type="search" id="gloss-search" class="gloss-search" placeholder="Begriff suchen …" aria-label="Begriff suchen" autocomplete="off">
-        <span class="gloss-count" id="gloss-count"></span>
-      </div>
-      <div id="gloss-body" class="gloss-body"></div>
-      <p class="gloss-empty" id="gloss-empty" hidden>Dazu habe ich nichts gefunden. Versuch es mit einem kürzeren Wort.</p>
     </section>
   </main>
 
@@ -1978,28 +1855,9 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     return false;
   }
 
-  /* Stellung als FEN – für die externe Engine */
-  function toFEN(state) {
-    var rows = [], r, c, p, empty, row;
-    for (r = 0; r < 8; r++) {
-      row = ''; empty = 0;
-      for (c = 0; c < 8; c++) {
-        p = state.board[r * 8 + c];
-        if (!p) { empty += 1; continue; }
-        if (empty) { row += empty; empty = 0; }
-        row += p;
-      }
-      if (empty) row += empty;
-      rows.push(row);
-    }
-    return rows.join('/') + ' ' + state.turn + ' ' + (state.castling || '-') + ' ' +
-      (state.ep >= 0 ? idxToSq(state.ep) : '-') + ' ' + state.halfmove + ' ' + state.fullmove;
-  }
-
   var api = {
     START_FEN: START_FEN,
     parseFEN: parseFEN,
-    toFEN: toFEN,
     cloneState: cloneState,
     genMoves: genMoves,
     legalMoves: legalMoves,
@@ -2258,52 +2116,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
  "Naja.": "Meh.",
  "Hm.": "Hmm.",
  "Autsch.": "Ouch.",
- "Aua.": "Yikes.",
- "Meister": "Master",
- "Gegner: Stockfish 16 – die stärkste freie Schach-Engine, läuft direkt im Browser.": "Opponent: Stockfish 16 – the strongest free chess engine, running right in your browser.",
- "Gegner: der einfache Ersatzgegner spielt weiter (die Engine konnte nicht geladen werden).": "Opponent: the simple backup engine keeps playing (the engine could not be loaded).",
- "Tipp wird gesucht …": "Looking for a hint …",
- "Eröffnung: <b>{0}</b>": "Opening: <b>{0}</b>",
- "Deine Genauigkeit: {0} %.": "Your accuracy: {0}%.",
- "Deine Genauigkeit: {0} % über {1} Züge.": "Your accuracy: {0}% over {1} moves.",
- "Mit {0} hättest du direkt matt gesetzt – das ist immer die erste Wahl.": "With {0} you would have delivered mate right away – that is always the first choice.",
- "Mit {0} hättest du {1} auf {2} geschlagen und damit Material gewonnen.": "With {0} you would have captured {1} on {2} and won material.",
- "Die Rochade {0} hätte deinen König in Sicherheit gebracht, bevor die Stellung offen wird.": "Castling {0} would have brought your king to safety before the position opens up.",
- "Mit {0} wärst du zur Dame umgewandelt – die stärkste Figur, die du haben kannst.": "With {0} you would have promoted to a queen – the strongest piece you can have.",
- "{0} hätte Schwarz Schach geboten: Er müsste zuerst reagieren und käme nicht zu seinem eigenen Plan.": "{0} would have given check: Black has to react first and cannot follow his own plan.",
- "Mit {0} hättest du eine Figur von der Grundreihe geholt. Erst entwickeln, dann angreifen.": "With {0} you would have brought a piece off the back rank. Develop first, attack later.",
- "{0} hätte Dame und Turm verbunden – so können sie sich gegenseitig decken.": "{0} would have connected queen and rook, so they can defend each other.",
- "{0} war der Zug, der mehr aus der Stellung herausholt.": "{0} was the move that gets more out of the position.",
- "Du nimmst {0} auf {1} – materialmäßig ist das der klarste Zug hier. Nichts zu meckern.": "You take {0} on {1} – in terms of material that is the clearest move here. Nothing to complain about.",
- "Rochade: dein König ist sicher und der Turm kommt ins Spiel. Genau das gehört in diese Phase.": "Castling: your king is safe and the rook joins the game. Exactly what this phase needs.",
- "Schach mit {0}: Schwarz muss reagieren und kann sich nicht in Ruhe aufbauen. Starker Zug.": "Check with {0}: Black has to react and cannot set up in peace. Strong move.",
- "Gut gespielt – mehr gibt diese Stellung gerade nicht her.": "Well played – this position does not offer more right now.",
- "Nichts zu meckern: dein Zug gehört zu den besten hier.": "Nothing to complain about: your move is one of the best here.",
- "Sauber, genau das hätte ich auch gespielt. Mehr war hier nicht drin.": "Clean, exactly what I would have played. There was nothing more here.",
- "Das ist der beste Zug in dieser Stellung – gut gesehen.": "That is the best move in this position – well spotted.",
- "Nichts zu verbessern: du hast denselben Zug gefunden wie ich.": "Nothing to improve: you found the same move I did.",
- "genauso stark wie dein Zug": "just as strong as your move",
- "mein Favorit, aber dein Zug ist auch gut": "my favourite, but your move is good too",
- "Matt! {0} – Schwarz hat keine Antwort mehr. Genau so beendet man eine Partie.": "Mate! {0} – Black has no answer left. That is how you finish a game.",
- "Achtung: {0} lässt Matt zu – Schwarz spielt {1}. Nimm den Zug zurück und verhindere das.": "Careful: {0} allows mate – Black plays {1}. Take the move back and stop it.",
- "{0} stellt {1} auf {2} ein: Schwarz schlägt mit {3} und gewinnt Material. Zieh den Zug zurück oder decke die Figur.": "{0} leaves {1} on {2} hanging: Black captures with {3} and wins material. Take the move back or defend the piece.",
- "Auf {0} war {1} schon vorher angegriffen – {2} rettet die Figur nicht. Schwarz schlägt mit {3}.": "{1} on {0} was already attacked before – {2} does not save the piece. Black captures with {3}.",
- "Die Umwandlung zur Dame war klar stärker als {0}. Turm, Läufer und Springer sind viel weniger wert als die Dame.": "Promoting to a queen was clearly stronger than {0}. Rook, bishop and knight are worth far less than the queen.",
- "Das entspricht etwa {0} Bauern Verlust.": "That is roughly {0} pawns of value given away.",
- "Das ist ungenau.": "That is inaccurate.",
- "Das ist ein klarer Fehler.": "That is a clear mistake.",
- "So gibst du die Stellung aus der Hand.": "That hands the position over.",
- "Das ist ein Patzer.": "That is a blunder.",
- "So verlierst du die Partie.": "That is how you lose the game.",
- "Das geht gar nicht.": "That simply will not do.",
- "Das war zu sorglos.": "That was careless.",
- "Glossar": "Glossary",
- "Begriff suchen …": "Search a term …",
- "Begriff suchen": "Search a term",
- "Alle Begriffe, Abkürzungen und Sonderzüge, die dir beim Schach begegnen – kurz erklärt. Tipp oben ins Suchfeld, wenn du etwas Bestimmtes suchst.": "Every term, abbreviation and special move you meet in chess – explained briefly. Type into the search box if you are looking for something specific.",
- "Dazu habe ich nichts gefunden. Versuch es mit einem kürzeren Wort.": "Nothing found for that. Try a shorter word.",
- "{0} Begriffe": "{0} terms",
- "{0} Begriff": "{0} term"
+ "Aua.": "Yikes."
 }
 </script>
 
@@ -2337,8 +2150,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     'foresee-stats': 1, 'account-label': 1, 'puzzle-title': 1, 'puzzle-prompt': 1, 'puzzle-feedback': 1,
     'puzzle-progress': 1, 'puzzle-status-text': 1, 'analyse-stats': 1, 'analyse-source': 1, 'analyse-cats': 1,
     'analyse-trend': 1, 'analyse-trend-note': 1, 'profile-name': 1, 'profile-mail': 1, 'profile-stats': 1,
-    'auth-msg': 1, 'aambit-i18n': 1, 'status-eval': 1, 'opening': 1, 'engine-hint': 1,
-    'gloss-body': 1, 'gloss-count': 1, 'gloss-empty': 1
+    'auth-msg': 1, 'aambit-i18n': 1
   };
   var ATTRS = ['aria-label', 'title', 'placeholder'];
 
@@ -2488,358 +2300,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
   var Chess = window.Chess;
   var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-  /* Stufen: depth/margin sind der Ersatzgegner in reinem JavaScript,
-     skill/engineDepth/movetime steuern Stockfish. */
-  var LEVELS = {
-    1: { depth: 2, margin: 150, skill: 0, engineDepth: 1, movetime: 0 },
-    2: { depth: 3, margin: 40, skill: 5, engineDepth: 4, movetime: 0 },
-    3: { depth: 4, margin: 0, skill: 12, engineDepth: 8, movetime: 0 },
-    4: { depth: 6, margin: 0, skill: 20, engineDepth: 0, movetime: 1400 }
-  };
-
-  /* ---------- Stockfish 16: starke Engine im Browser ---------- */
-  var ENGINE_FILE = 'stockfish-nnue-16-single.js';
-
-  var SF = (function () {
-    var worker = null, ready = false, broken = false, busy = false, skillNow = -1;
-    var queue = [], cur = null, watchdog = 0;
-
-    function post(cmd) { try { worker.postMessage(cmd); } catch (e) { /* egal */ } }
-    function fail(job) { if (job && job.cb) { var cb = job.cb; job.cb = null; cb(null); } }
-
-    function flushBroken() {
-      if (broken) return;
-      broken = true;
-      ready = false;
-      var q = queue; queue = [];
-      for (var i = 0; i < q.length; i++) fail(q[i]);
-      var c = cur; cur = null; busy = false;
-      clearTimeout(watchdog);
-      fail(c);
-      var hint = document.getElementById('engine-hint');
-      if (hint) hint.textContent = T('Gegner: der einfache Ersatzgegner spielt weiter (die Engine konnte nicht geladen werden).');
-    }
-
-    function start() {
-      try { worker = new Worker(ENGINE_FILE); } catch (e) { flushBroken(); return; }
-      worker.onerror = function () { flushBroken(); };
-      worker.onmessage = function (ev) {
-        var data = ev && ev.data;
-        if (typeof data !== 'string') return;
-        var lines = data.split('\n');
-        for (var i = 0; i < lines.length; i++) line(lines[i]);
-      };
-      post('uci');
-      setTimeout(function () { if (!ready) flushBroken(); }, 25000);
-    }
-
-    function line(s) {
-      if (!s) return;
-      if (s === 'uciok') {
-        ready = true;
-        post('setoption name Hash value 32');
-        post('setoption name Threads value 1');
-        pump();
-        return;
-      }
-      if (s.indexOf('info ') === 0) {
-        if (!cur) return;
-        var m = / score (cp|mate) (-?\d+)/.exec(s);
-        if (m) cur.score = { type: m[1], value: parseInt(m[2], 10) };
-        return;
-      }
-      if (s.indexOf('bestmove') === 0) {
-        var job = cur;
-        cur = null;
-        busy = false;
-        clearTimeout(watchdog);
-        if (job && job.cb) {
-          var cb = job.cb;
-          job.cb = null;
-          var mv = s.split(/\s+/)[1];
-          cb({ move: mv && mv !== '(none)' ? mv : null, score: job.score || null });
-        }
-        pump();
-      }
-    }
-
-    function pump() {
-      if (busy || broken || !ready || !queue.length) return;
-      var job = queue.shift();
-      cur = job;
-      busy = true;
-      var skill = job.skill == null ? 20 : job.skill;
-      if (skill !== skillNow) { skillNow = skill; post('setoption name Skill Level value ' + skill); }
-      post('position fen ' + job.fen);
-      post(job.depth ? 'go depth ' + job.depth : 'go movetime ' + (job.movetime || 600));
-      clearTimeout(watchdog);
-      watchdog = setTimeout(function () { if (cur === job) post('stop'); }, (job.movetime || 4000) + 8000);
-    }
-
-    return {
-      start: start,
-      ok: function () { return !broken; },
-      isReady: function () { return ready; },
-      search: function (fen, opts, cb) {
-        opts = opts || {};
-        if (broken) { cb(null); return; }
-        queue.push({ fen: fen, skill: opts.skill, depth: opts.depth, movetime: opts.movetime, cb: cb });
-        pump();
-      },
-      clear: function () {
-        queue = [];
-        var c = cur;
-        cur = null;
-        busy = false;
-        clearTimeout(watchdog);
-        if (c) { fail(c); post('stop'); }
-      }
-    };
-  })();
-  SF.start();
-
-  /* ---------- Stockfish an das Spiel anschließen ---------- */
-  var EVAL_DEPTH = 9;
-
-  function uciToMove(state, uci) {
-    if (!uci || uci.length < 4) return null;
-    var from = Chess.sqToIdx(uci.slice(0, 2));
-    var to = Chess.sqToIdx(uci.slice(2, 4));
-    var promo = uci.length > 4 ? uci.slice(4, 5).toLowerCase() : null;
-    var ms = Chess.legalMoves(state);
-    for (var i = 0; i < ms.length; i++) {
-      var m = ms[i];
-      if (m.from === from && m.to === to && (m.promo || null) === promo) return m;
-    }
-    return null;
-  }
-
-  /* UCI-Bewertung (Sicht des Ziehenden) in Weiß-Sicht umrechnen */
-  function evalFromScore(score, turn) {
-    if (!score) return null;
-    if (score.type === 'mate') {
-      var n = score.value;
-      var signed = turn === 'w' ? n : -n;
-      if (n === 0) signed = turn === 'w' ? -1 : 1;
-      return { mate: signed, cp: signed > 0 ? 90000 - Math.abs(signed) : -90000 + Math.abs(signed) };
-    }
-    return { mate: 0, cp: turn === 'w' ? score.value : -score.value };
-  }
-
-  function evalText(ev) {
-    if (!ev) return '';
-    if (ev.mate) return (ev.mate > 0 ? '+' : '-') + 'M' + Math.abs(ev.mate);
-    var v = ev.cp / 100;
-    var sign = v > 0.05 ? '+' : v < -0.05 ? '-' : '';
-    return sign + Math.abs(v).toFixed(1);
-  }
-
-  function renderEval() {
-    var fill = $('#evalbar-fill');
-    var num = $('#status-eval');
-    if (!fill || !num) return;
-    var ev = game && game.evalWhite;
-    var share = 0.5;
-    if (ev) {
-      if (ev.mate) share = ev.mate > 0 ? 0.97 : 0.03;
-      else share = 1 / (1 + Math.exp(-ev.cp / 350));
-    }
-    share = Math.max(0.03, Math.min(0.97, share));
-    fill.style.height = (share * 100).toFixed(1) + '%';
-    if (ev) { num.textContent = evalText(ev); num.hidden = false; }
-    else { num.textContent = ''; num.hidden = true; }
-  }
-
-  /* Bewertung der aktuellen Stellung nachziehen */
-  function updateEval() {
-    if (!game) return;
-    var state = game.state, key = posKey(state);
-    if (!SF.ok()) { game.evalWhite = null; renderEval(); return; }
-    SF.search(Chess.toFEN(state), { skill: 20, depth: EVAL_DEPTH }, function (res) {
-      if (!game || posKey(game.state) !== key) return;
-      game.evalWhite = res ? evalFromScore(res.score, state.turn) : null;
-      renderEval();
-    });
-  }
-
-  /* Genauigkeit wie im Game Review: Gewinnwahrscheinlichkeit vor/nach dem Zug */
-  function winPct(cp) {
-    var c = Math.max(-1200, Math.min(1200, cp));
-    return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
-  }
-  function moveAccuracy(beforeCp, afterCp) {
-    var drop = Math.max(0, winPct(beforeCp) - winPct(afterCp));
-    var acc = 103.1668 * Math.exp(-0.04354 * drop) - 3.1669;
-    return Math.max(0, Math.min(100, acc));
-  }
-  function recordAccuracy(afterEval) {
-    if (!game || !afterEval || !game.evalWhite) return;
-    game.acc.push(moveAccuracy(game.evalWhite.cp, afterEval.cp));
-  }
-  function gameAccuracy() {
-    if (!game || !game.acc || game.acc.length < 3) return null;
-    var sum = 0;
-    for (var i = 0; i < game.acc.length; i++) sum += game.acc[i];
-    return sum / game.acc.length;
-  }
-
-  var GLOSSARY = [
-    { g: "notation", de: "K, D, T, L, S", en: "K, Q, R, B, N", d: "Die Figurenkürzel auf Deutsch und auf Englisch. Der Springer heißt im Englischen Knight, deshalb N – das K ist schon für den König vergeben.", e: "The piece letters in German and in English. The knight is N in English because K is already taken by the king." },
-    { g: "notation", de: "e4, Sf3, Lxf7", en: "e4, Nf3, Bxf7", d: "So wird ein Zug aufgeschrieben: Figurenkürzel plus Zielfeld. Bei Bauern fehlt das Kürzel, „e4“ heißt also Bauer nach e4.", e: "That is how a move is written: piece letter plus destination square. Pawns have no letter, so e4 means the pawn goes to e4." },
-    { g: "notation", de: "x", en: "x", d: "Schlagen. Lxf7 heißt: Läufer schlägt auf f7.", e: "Capture. Bxf7 means the bishop takes on f7." },
-    { g: "notation", de: "+", en: "+", d: "Schachgebot an den gegnerischen König.", e: "Check on the enemy king." },
-    { g: "notation", de: "#", en: "#", d: "Schachmatt – die Partie ist damit vorbei.", e: "Checkmate – the game is over." },
-    { g: "notation", de: "0-0 / 0-0-0", en: "0-0 / 0-0-0", d: "Kurze (0-0) und lange (0-0-0) Rochade.", e: "Short castling (0-0) and long castling (0-0-0)." },
-    { g: "notation", de: "=D", en: "=Q", d: "Umwandlung: e8=D heißt, der Bauer wird auf e8 zur Dame.", e: "Promotion: e8=Q means the pawn becomes a queen on e8." },
-    { g: "notation", de: "e.p.", en: "e.p.", d: "En passant – „im Vorbeigehen“ geschlagen.", e: "En passant – captured in passing." },
-    { g: "notation", de: "! ? !? ?!", en: "! ? !? ?!", d: "Bewertungszeichen in Büchern: guter Zug (!), Fehler (?), interessant (!?), zweifelhaft (?!).", e: "Annotation marks in books: good move (!), mistake (?), interesting (!?), dubious (?!)." },
-    { g: "notation", de: "1-0, 0-1, ½-½", en: "1-0, 0-1, ½-½", d: "Das Ergebnis: Weiß gewinnt, Schwarz gewinnt, Remis.", e: "The result: White wins, Black wins, draw." },
-    { g: "notation", de: "SAN", en: "SAN", d: "Standard-Algebraic-Notation: die kurze Schreibweise für Züge, die auch in der Zugliste unter dem Brett steht.", e: "Standard algebraic notation: the short way of writing moves, the one used in the move list next to the board." },
-    { g: "special", de: "Rochade", en: "Castling", d: "König und Turm ziehen zusammen: Der König wandert zwei Felder zur Seite, der Turm springt über ihn. Nur einmal pro Partie, nur wenn beide noch nicht gezogen haben, die Felder frei sind und der König nicht im Schach steht oder durch ein angegriffenes Feld zieht.", e: "King and rook move together: the king goes two squares towards the rook, the rook jumps over it. Once per game, only if neither has moved yet, the squares between them are empty, and the king is not in check or moving through an attacked square." },
-    { g: "special", de: "En passant", en: "En passant", d: "Zieht ein Bauer zwei Felder an einem gegnerischen Bauern vorbei, darf dieser sofort danach so schlagen, als wäre der Bauer nur ein Feld gezogen. Nur im direkt nächsten Zug.", e: "If a pawn moves two squares past an enemy pawn, that pawn may capture it immediately as if it had moved only one square. Only on the very next move." },
-    { g: "special", de: "Umwandlung", en: "Promotion", d: "Ein Bauer, der die letzte Reihe erreicht, wird zu Dame, Turm, Läufer oder Springer – fast immer Dame. Eine Unterverwandlung (z. B. zum Springer) ist selten, aber manchmal die einzige Rettung.", e: "A pawn that reaches the last rank becomes a queen, rook, bishop or knight – almost always a queen. Under-promotion (to a knight, for example) is rare but sometimes the only way out." },
-    { g: "special", de: "Doppelschritt", en: "Double pawn move", d: "Ein Bauer darf aus der Grundstellung zwei Felder vorwärts ziehen. Danach immer nur ein Feld.", e: "From its starting square a pawn may move two squares forward. After that only one at a time." },
-    { g: "special", de: "Schach", en: "Check", d: "Der König wird angegriffen. Du musst reagieren: wegziehen, blocken oder den Angreifer schlagen.", e: "The king is attacked. You have to react: move away, block, or capture the attacker." },
-    { g: "special", de: "Matt", en: "Checkmate", d: "Schach, aus dem es keine Rettung gibt. Die Partie ist sofort vorbei.", e: "Check with no way out. The game ends immediately." },
-    { g: "special", de: "Patt", en: "Stalemate", d: "Du stehst nicht im Schach, hast aber keinen erlaubten Zug. Das ist Remis – auch wenn du klar besser stehst.", e: "You are not in check but have no legal move. That is a draw – even if you are clearly winning." },
-    { g: "tactics", de: "Gabel", en: "Fork", d: "Eine Figur greift zwei Ziele gleichzeitig an – meist ein Springer. Der Gegner kann nur eins retten.", e: "One piece attacks two targets at once – usually a knight. The opponent can only save one." },
-    { g: "tactics", de: "Fesselung", en: "Pin", d: "Eine Figur kann nicht wegziehen, weil dahinter etwas Wertvolleres steht, oft der König.", e: "A piece cannot move because something more valuable stands behind it, often the king." },
-    { g: "tactics", de: "Spieß", en: "Skewer", d: "Die umgekehrte Fesselung: Die wertvolle Figur steht vorn, muss wegziehen und gibt die dahinter frei.", e: "The reverse of a pin: the valuable piece is in front, has to move, and releases the one behind it." },
-    { g: "tactics", de: "Abzugsschach", en: "Discovered check", d: "Ein Zug öffnet die Linie einer anderen Figur, die plötzlich Schach gibt.", e: "A move opens the line of another piece that suddenly gives check." },
-    { g: "tactics", de: "Zwischenzug", en: "Intermediate move", d: "Statt sofort zurückzuschlagen setzt du erst einen stärkeren Zug dazwischen, meist ein Schach.", e: "Instead of recapturing at once you slip in a stronger move first, usually a check." },
-    { g: "tactics", de: "Opfer", en: "Sacrifice", d: "Du gibst Material her, um dafür mehr zu bekommen: Angriff, Matt oder eine klar bessere Stellung.", e: "You give up material to get more in return: an attack, mate, or a clearly better position." },
-    { g: "tactics", de: "Kombination", en: "Combination", d: "Eine berechnete Zugfolge, die zu einem klaren Vorteil führt.", e: "A calculated sequence of moves that leads to a clear advantage." },
-    { g: "tactics", de: "Hängende Figur", en: "Hanging piece", d: "Eine ungedeckte Figur, die einfach geschlagen werden kann.", e: "An undefended piece that can simply be taken." },
-    { g: "tactics", de: "Überlastung", en: "Overloading", d: "Eine Figur muss zwei Aufgaben gleichzeitig erfüllen und kann nicht beides.", e: "A piece has two jobs at once and cannot do both." },
-    { g: "tactics", de: "Ablenkung", en: "Deflection", d: "Ein Opfer oder Angriff lockt einen Verteidiger von seinem Posten weg.", e: "A sacrifice or attack lures a defender away from its post." },
-    { g: "tactics", de: "Mattnetz", en: "Mating net", d: "Mehrere Figuren arbeiten zusammen und nehmen dem König alle Fluchtfelder.", e: "Several pieces work together and take away all the king’s escape squares." },
-    { g: "strategy", de: "Entwicklung", en: "Development", d: "Figuren von der Grundreihe ins Spiel bringen. In der Eröffnung ist das fast immer der richtige Plan.", e: "Bringing pieces off the back rank into the game. In the opening that is almost always the right plan." },
-    { g: "strategy", de: "Zentrum", en: "Centre", d: "Die vier Mittelfelder d4, e4, d5 und e5. Wer sie kontrolliert, hat mehr Möglichkeiten.", e: "The four middle squares d4, e4, d5 and e5. Whoever controls them has more options." },
-    { g: "strategy", de: "Raumvorteil", en: "Space advantage", d: "Deine Figuren haben mehr Platz und kommen schneller von einer Seite zur anderen.", e: "Your pieces have more room and get from one side of the board to the other faster." },
-    { g: "strategy", de: "Offene Linie", en: "Open file", d: "Eine Linie ohne Bauern. Türme gehören dorthin.", e: "A file with no pawns on it. That is where rooks belong." },
-    { g: "strategy", de: "Halboffene Linie", en: "Half-open file", d: "Eine Linie, auf der nur noch der gegnerische Bauer steht.", e: "A file with only the opponent’s pawn still on it." },
-    { g: "strategy", de: "Vorposten", en: "Outpost", d: "Ein Feld im gegnerischen Lager, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann – ideal für einen Springer.", e: "A square in the opponent’s half that your own pawn protects and no enemy pawn can attack any more – ideal for a knight." },
-    { g: "strategy", de: "Schwacher Punkt", en: "Weak square", d: "Ein Feld, das kein Bauer mehr decken kann. Figuren dort sind schwer zu vertreiben.", e: "A square no pawn can protect any more. Pieces there are hard to drive away." },
-    { g: "strategy", de: "Fianchetto", en: "Fianchetto", d: "Der Läufer steht auf b2 oder g2 (bzw. b7 oder g7) hinter einer vorgezogenen Bauernreihe und kontrolliert die lange Diagonale.", e: "The bishop sits on b2 or g2 (b7 or g7 for Black) behind a pushed pawn and controls the long diagonal." },
-    { g: "strategy", de: "Freibauer", en: "Passed pawn", d: "Ein Bauer, der auf dem Weg zur Umwandlung keinen gegnerischen Bauern mehr vor sich hat.", e: "A pawn with no enemy pawn left in front of it on its way to promotion." },
-    { g: "strategy", de: "Isolierter Bauer", en: "Isolated pawn", d: "Ein Bauer ohne Nachbarbauern. Kein Bauer kann ihn decken – oft eine Schwäche.", e: "A pawn without pawn neighbours. No pawn can defend it – often a weakness." },
-    { g: "strategy", de: "Gambit", en: "Gambit", d: "Ein Bauernopfer in der Eröffnung für schnelle Entwicklung und Angriff.", e: "A pawn sacrifice in the opening for quick development and attack." },
-    { g: "strategy", de: "Tempo", en: "Tempo", d: "Ein Zug als Zeiteinheit. „Ein Tempo verlieren“ heißt: einen Zug verschwenden.", e: "One move as a unit of time. To lose a tempo means to waste a move." },
-    { g: "strategy", de: "Zugzwang", en: "Zugzwang", d: "Du musst ziehen, aber jeder Zug macht deine Stellung schlechter.", e: "You have to move, but every move makes your position worse." },
-    { g: "strategy", de: "Initiative", en: "Initiative", d: "Du gibst die Züge vor und der Gegner muss reagieren.", e: "You dictate the moves and the opponent has to react." },
-    { g: "strategy", de: "Königssicherheit", en: "King safety", d: "Der König steht geschützt hinter Bauern. Offene Linien vor dem eigenen König sind gefährlich.", e: "The king stands safely behind pawns. Open lines in front of your own king are dangerous." },
-    { g: "strategy", de: "Figurenwert", en: "Piece value", d: "Bauer 1, Springer und Läufer 3, Turm 5, Dame 9. Zwei Leichtfiguren sind etwa so viel wert wie Turm und Bauer zusammen.", e: "Pawn 1, knight and bishop 3, rook 5, queen 9. Two minor pieces are worth roughly a rook and a pawn together." },
-    { g: "strategy", de: "Eröffnung, Mittelspiel, Endspiel", en: "Opening, middlegame, endgame", d: "Die drei Partiephasen: erst entwickeln, dann kämpfen, am Ende Bauern zur Dame führen.", e: "The three phases of a game: develop first, then fight, and finally turn pawns into queens." },
-    { g: "game", de: "Remis", en: "Draw", d: "Unentschieden – durch Patt, dreimal dieselbe Stellung, 50 Züge ohne Bauernzug oder Schlag, oder zu wenig Material.", e: "A tie – by stalemate, the same position three times, 50 moves without a pawn move or capture, or too little material." },
-    { g: "game", de: "Elo", en: "Elo", d: "Die Zahl für die Spielstärke. Je höher, desto stärker. Anfänger liegen bei etwa 500 bis 900, Vereinsspieler bei 1500 bis 2000.", e: "The number for playing strength. The higher, the stronger. Beginners are around 500 to 900, club players around 1500 to 2000." },
-    { g: "game", de: "Bauerneinheit", en: "Centipawn", d: "Die Einheit, in der Engines rechnen: 100 = ein Bauer. „+0,5“ heißt ein halber Bauer Vorsprung für Weiß.", e: "The unit engines calculate in: 100 = one pawn. +0.5 means White is half a pawn ahead." },
-    { g: "game", de: "Bewertung", en: "Evaluation", d: "Der Zahlenwert der Stellung, den die Engine berechnet. Plus heißt gut für Weiß, Minus gut für Schwarz.", e: "The number the engine calculates for a position. Plus is good for White, minus is good for Black." },
-    { g: "game", de: "Genauigkeit", en: "Accuracy", d: "Der Anteil deiner Züge, die (fast) so gut waren wie der beste Zug der Engine. Über 85 Prozent ist stark, unter 60 Prozent heißt viele Fehler.", e: "The share of your moves that were (almost) as good as the engine’s best move. Above 85 percent is strong, below 60 percent means a lot of mistakes." },
-    { g: "game", de: "Engine", en: "Engine", d: "Ein Schachprogramm, das Stellungen durchrechnet. Aambit spielt gegen Stockfish, eine der stärksten Engines der Welt.", e: "A chess program that calculates positions. Aambit plays against Stockfish, one of the strongest engines in the world." },
-    { g: "game", de: "Ungenau, Fehler, Patzer", en: "Inaccuracy, mistake, blunder", d: "Die drei Stufen für schlechte Züge: ungenau kostet ein bisschen, ein Fehler mehr, ein Patzer oft die Partie.", e: "The three levels for bad moves: an inaccuracy costs a little, a mistake more, a blunder often the game." }
-  ];
-
-  var GLOSS_GROUPS = [
-    { id: "notation", de: "Notation & Abkürzungen", en: "Notation & abbreviations" },
-    { id: "special", de: "Sonderzüge", en: "Special moves" },
-    { id: "tactics", de: "Taktik", en: "Tactics" },
-    { id: "strategy", de: "Strategie & Stellung", en: "Strategy & position" },
-    { id: "game", de: "Partie & Begriffe aus der App", en: "Game & app terms" }
-  ];
-
-  /* ---------- Glossar ---------- */
-  function renderGlossary() {
-    var body = $('#gloss-body');
-    if (!body) return;
-    var input = $('#gloss-search');
-    var q = input && input.value ? input.value.trim().toLowerCase() : '';
-    var en = LANG() === 'en';
-    var html = '', shown = 0;
-    for (var gi = 0; gi < GLOSS_GROUPS.length; gi++) {
-      var grp = GLOSS_GROUPS[gi], rows = '';
-      for (var i = 0; i < GLOSSARY.length; i++) {
-        var it = GLOSSARY[i];
-        if (it.g !== grp.id) continue;
-        var term = en ? it.en : it.de;
-        var def = en ? it.e : it.d;
-        if (q) {
-          var hay = (term + ' ' + def + ' ' + it.de + ' ' + it.en + ' ' + it.d + ' ' + it.e).toLowerCase();
-          if (hay.indexOf(q) < 0) continue;
-        }
-        rows += '<div class="gloss"><dt>' + esc(term) + '</dt><dd>' + esc(def) + '</dd></div>';
-        shown += 1;
-      }
-      if (rows) {
-        html += '<div class="gloss-group"><h2>' + esc(en ? grp.en : grp.de) + '</h2><dl class="gloss-list">' + rows + '</dl></div>';
-      }
-    }
-    body.innerHTML = html;
-    var empty = $('#gloss-empty');
-    if (empty) empty.hidden = shown > 0;
-    var count = $('#gloss-count');
-    if (count) count.textContent = T(shown === 1 ? '{0} Begriff' : '{0} Begriffe', [shown]);
-  }
-
-  /* ---------- Eröffnungsnamen ---------- */
-  var OPENINGS = [
-    ['e2e4', 'Königsbauereröffnung', "King's Pawn Opening"],
-    ['e2e4 e7e5', 'Offene Partie', 'Open Game'],
-    ['e2e4 e7e5 g1f3', 'Königsspringerspiel', "King's Knight Opening"],
-    ['e2e4 e7e5 g1f3 b8c6', 'Zweispringerspiel im Nachzuge', 'Open Game, normal variation'],
-    ['e2e4 e7e5 g1f3 b8c6 f1c4', 'Italienische Partie', 'Italian Game'],
-    ['e2e4 e7e5 g1f3 b8c6 f1b5', 'Spanische Partie (Ruy López)', 'Ruy López'],
-    ['e2e4 e7e5 g1f3 b8c6 d2d4', 'Schottische Partie', 'Scotch Game'],
-    ['e2e4 e7e5 g1f3 b8c6 c2c3', 'Ponziani-Eröffnung', 'Ponziani Opening'],
-    ['e2e4 e7e5 g1f3 b8c6 b1c3', 'Vierspringerspiel', 'Four Knights Game'],
-    ['e2e4 e7e5 g1f3 g8f6', 'Petrow-Verteidigung', 'Petrov Defence'],
-    ['e2e4 e7e5 g1f3 d7d6', 'Philidor-Verteidigung', 'Philidor Defence'],
-    ['e2e4 e7e5 f2f4', 'Königsgambit', "King's Gambit"],
-    ['e2e4 e7e5 b1c3', 'Wiener Partie', 'Vienna Game'],
-    ['e2e4 e7e5 f1c4', 'Läuferspiel', "Bishop's Opening"],
-    ['e2e4 c7c5', 'Sizilianische Verteidigung', 'Sicilian Defence'],
-    ['e2e4 c7c6', 'Caro-Kann-Verteidigung', 'Caro-Kann Defence'],
-    ['e2e4 e7e6', 'Französische Verteidigung', 'French Defence'],
-    ['e2e4 d7d5', 'Skandinavische Verteidigung', 'Scandinavian Defence'],
-    ['e2e4 d7d6', 'Pirc-Verteidigung', 'Pirc Defence'],
-    ['e2e4 g8f6', 'Aljechin-Verteidigung', 'Alekhine Defence'],
-    ['e2e4 g7g6', 'Moderne Verteidigung', 'Modern Defence'],
-    ['e2e4 b8c6', 'Nimzowitsch-Verteidigung', 'Nimzowitsch Defence'],
-    ['d2d4', 'Damenbauereröffnung', "Queen's Pawn Opening"],
-    ['d2d4 d7d5', 'Geschlossene Partie', 'Closed Game'],
-    ['d2d4 d7d5 c2c4', 'Damengambit', "Queen's Gambit"],
-    ['d2d4 d7d5 c2c4 e7e6', 'Abgelehntes Damengambit', "Queen's Gambit Declined"],
-    ['d2d4 d7d5 c2c4 d5c4', 'Angenommenes Damengambit', "Queen's Gambit Accepted"],
-    ['d2d4 d7d5 c2c4 c7c6', 'Slawische Verteidigung', 'Slav Defence'],
-    ['d2d4 g8f6', 'Indische Verteidigung', 'Indian Defence'],
-    ['d2d4 g8f6 c2c4 g7g6', 'Königsindische Verteidigung', "King's Indian Defence"],
-    ['d2d4 g8f6 c2c4 e7e6', 'Nimzo-Indische Verteidigung', 'Nimzo-Indian Defence'],
-    ['d2d4 g8f6 c2c4 e7e6 b1c3 f8b4', 'Nimzo-Indisch', 'Nimzo-Indian'],
-    ['d2d4 f7f5', 'Holländische Verteidigung', 'Dutch Defence'],
-    ['c2c4', 'Englische Eröffnung', 'English Opening'],
-    ['g1f3', 'Réti-Eröffnung', 'Réti Opening'],
-    ['g2g3', 'Königsfianchetto', "King's Fianchetto Opening"],
-    ['b1c3', 'Dunst-Eröffnung', 'Dunst Opening'],
-    ['f2f4', 'Bird-Eröffnung', "Bird's Opening"],
-    ['b2b3', 'Nimzowitsch-Larsen-Angriff', 'Nimzowitsch-Larsen Attack']
-  ].sort(function (a, b) { return b[0].length - a[0].length; });
-
-  function uciOf(state, move) {
-    return Chess.idxToSq(move.from) + Chess.idxToSq(move.to) + (move.promo || '');
-  }
-
-  function openingName() {
-    if (!game || !game.history.length) return '';
-    var seq = [];
-    for (var i = 0; i < game.history.length; i++) seq.push(uciOf(game.history[i].state, game.history[i].move));
-    var played = seq.join(' ');
-    for (var j = 0; j < OPENINGS.length; j++) {
-      var key = OPENINGS[j][0];
-      if (played === key || played.indexOf(key + ' ') === 0) {
-        return LANG() === 'en' ? OPENINGS[j][2] : OPENINGS[j][1];
-      }
-    }
-    return '';
-  }
+  var LEVELS = { 1: { depth: 2, margin: 150 }, 2: { depth: 3, margin: 40 }, 3: { depth: 4, margin: 0 } };
   var STORE_KEY = 'schach-v1';
   var T = window.AambitLang.t;
   var LANG = window.AambitLang.get;
@@ -2990,14 +2451,10 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
       guessing: false,
       hint: null,
       msg: '',
-      msgKind: '',
-      evalWhite: null,
-      acc: []
+      msgKind: ''
     };
-    SF.clear();
     hidePromo();
     renderGame();
-    updateEval();
     refereeGreeting();
   }
 
@@ -3067,15 +2524,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var hintEl = $('#hint-line');
     hintEl.textContent = game.msg || '';
     hintEl.className = 'hint-line' + (game.msgKind ? ' ' + game.msgKind : '');
-
-    renderEval();
-
-    var opEl = $('#opening');
-    if (opEl) {
-      var op = openingName();
-      if (op) { opEl.innerHTML = T('Eröffnung: <b>{0}</b>', [esc(op)]); opEl.hidden = false; }
-      else { opEl.textContent = ''; opEl.hidden = true; }
-    }
 
     renderMoves();
     $('#btn-undo').disabled = !game.history.length;
@@ -3172,42 +2620,38 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   }
 
   /* Warum war der beste Zug besser? (Text in der aktuellen Sprache) */
-  /* Verlust in Bauern, verständlich formatiert */
-  function pawnLoss(diff) {
-    var v = (Math.max(0, diff) / 100).toFixed(1);
-    return LANG() === 'en' ? v : v.replace('.', ',');
-  }
-
-  /* Warum der bessere Zug besser ist – in einfachen Worten */
   function whyBestText(rep) {
-    if (rep.bestIsMate) return T('Mit {0} hättest du direkt matt gesetzt – das ist immer die erste Wahl.', [rep.bestSan]);
-    if (rep.bestCapturedType) return T('Mit {0} hättest du {1} auf {2} geschlagen und damit Material gewonnen.', [rep.bestSan, akkPiece(rep.bestCapturedType), Chess.idxToSq(rep.bestTo)]);
-    if (rep.bestIsCastle) return T('Die Rochade {0} hätte deinen König in Sicherheit gebracht, bevor die Stellung offen wird.', [rep.bestSan]);
-    if (rep.bestPromo) return T('Mit {0} wärst du zur Dame umgewandelt – die stärkste Figur, die du haben kannst.', [rep.bestSan]);
-    if (rep.bestGivesCheck) return T('{0} hätte Schwarz Schach geboten: Er müsste zuerst reagieren und käme nicht zu seinem eigenen Plan.', [rep.bestSan]);
+    if (rep.bestIsMate) return T('Mit {0} wäre es Matt gewesen.', [rep.bestSan]);
+    if (rep.bestCapturedType) return T('Mit {0} hättest du {1} auf {2} geschlagen.', [rep.bestSan, akkPiece(rep.bestCapturedType), Chess.idxToSq(rep.bestTo)]);
+    if (rep.bestIsCastle) return T('Die Rochade {0} hätte deinen König in Sicherheit gebracht.', [rep.bestSan]);
+    if (rep.bestPromo) return T('Mit {0} wärst du zur Dame umgewandelt.', [rep.bestSan]);
+    if (rep.bestGivesCheck) return T('{0} hätte Schwarz Schach gesetzt und ihn in die Defensive gedrängt.', [rep.bestSan]);
     if (rep.bestFrom >= 56 && (rep.bestType === 'n' || rep.bestType === 'b')) {
-      return T('Mit {0} hättest du eine Figur von der Grundreihe geholt. Erst entwickeln, dann angreifen.', [rep.bestSan]);
+      return T('Mit {0} hättest du eine Figur ins Spiel gebracht.', [rep.bestSan]);
     }
     if (rep.bestFrom >= 56 && rep.bestType === 'q') {
-      return T('{0} hätte Dame und Turm verbunden – so können sie sich gegenseitig decken.', [rep.bestSan]);
+      return T('{0} hätte die Dame verbunden und den Turm frei gemacht.', [rep.bestSan]);
     }
-    return T('{0} war der Zug, der mehr aus der Stellung herausholt.', [rep.bestSan]);
+    return T('{0} war der stärkere Zug.', [rep.bestSan]);
   }
 
   /* Lob für einen Zug, der (fast) der beste ist */
   function praiseTextFor(rep) {
     if (rep.capturedType) {
-      return T('Du nimmst {0} auf {1} – materialmäßig ist das der klarste Zug hier. Nichts zu meckern.', [akkPiece(rep.capturedType), Chess.idxToSq(rep.toSq)]);
+      return T('Du nimmst {0} auf {1} – das ist der stärkste Zug hier.', [akkPiece(rep.capturedType), Chess.idxToSq(rep.toSq)]);
     }
-    if (rep.isCastleMove) return T('Rochade: dein König ist sicher und der Turm kommt ins Spiel. Genau das gehört in diese Phase.');
-    if (rep.givesCheck) return T('Schach mit {0}: Schwarz muss reagieren und kann sich nicht in Ruhe aufbauen. Starker Zug.', [rep.san]);
+    if (rep.isCastleMove) return T('Rochade zur richtigen Zeit: der König ist sicher, der Turm kommt ins Spiel.');
+    if (rep.givesCheck) return T('Schach, und zwar das richtige: {0} setzt Schwarz unter Druck.', [rep.san]);
     var lines = rep.altMove ? [
-      T('Gut gespielt – mehr gibt diese Stellung gerade nicht her.'),
-      T('Nichts zu meckern: dein Zug gehört zu den besten hier.')
+      T('Gut, aber da war mehr drin.'),
+      T('Stark, mehr gibt diese Stellung gerade nicht her.'),
+      T('Nichts zu meckern, das ist einer der besten Züge hier.'),
+      T('Passt, der Zug stellt deine Figuren vernünftig auf.')
     ] : [
-      T('Sauber, genau das hätte ich auch gespielt. Mehr war hier nicht drin.'),
-      T('Das ist der beste Zug in dieser Stellung – gut gesehen.'),
-      T('Nichts zu verbessern: du hast denselben Zug gefunden wie ich.')
+      T('Sauber, genau das hätte ich auch gespielt.'),
+      T('Nichts zu meckern, das ist der beste Zug hier.'),
+      T('Gut gesehen, ich hätte es genauso gemacht.'),
+      T('Genau so. Da gibt es nichts zu verbessern.')
     ];
     return lines[(rep.fromSq * 3 + rep.toSq * 5) % lines.length];
   }
@@ -3225,36 +2669,30 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     var say = '';
     var altNote = '';
     if (rep.isMate) {
-      say = T('Matt! {0} – Schwarz hat keine Antwort mehr. Genau so beendet man eine Partie.', [rep.san]);
+      say = T('Matt! {0} – Schwarz hat keine Antwort mehr. Genau so schließt man eine Partie ab.', [rep.san]);
     } else if (rep.mateThreatSan) {
-      say = T('Achtung: {0} lässt Matt zu – Schwarz spielt {1}. Nimm den Zug zurück und verhindere das.', [rep.san, rep.mateThreatSan]);
+      say = T('Achtung, das lässt Matt zu: {0}. Diesen Zug musst du verhindern.', [rep.mateThreatSan]);
     } else if (rep.threat && rep.threat.net >= 80) {
       var sq = Chess.idxToSq(rep.threat.to);
       if (!rep.threat.preexisting) {
-        say = T('{0} stellt {1} auf {2} ein: Schwarz schlägt mit {3} und gewinnt Material. Zieh den Zug zurück oder decke die Figur.',
-          [rep.san, akkPiece(rep.threat.victim), sq, datPiece(rep.threat.attacker)]);
+        say = T('Achtung: auf {0} steht jetzt {1} ungedeckt – Schwarz schlägt {2} mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]) +
+          ' ' + T(rep.threat.defended ? 'Zurücknehmen bringt dir nichts mehr.' : 'Du kannst nicht zurücknehmen.');
       } else {
-        say = T('Auf {0} war {1} schon vorher angegriffen – {2} rettet die Figur nicht. Schwarz schlägt mit {3}.',
-          [sq, nomPiece(rep.threat.victim), rep.san, datPiece(rep.threat.attacker)]);
+        say = T('Auf {0} war {1} schon vorher angegriffen – dieser Zug rettet {2} nicht. Schwarz schlägt mit {3}.',
+          [sq, nomPiece(rep.threat.victim), pronoun(rep.threat.victim), datPiece(rep.threat.attacker)]);
       }
     } else if (rep.diff <= 40) {
       say = praiseTextFor(rep);
-      if (rep.altMove) altNote = T(rep.diff <= 12 ? 'genauso stark wie dein Zug' : 'mein Favorit, aber dein Zug ist auch gut');
+      if (rep.altMove) altNote = T(rep.diff <= 12 ? 'gleich stark wie deiner' : 'mein Favorit, deiner ist aber gut');
     } else if (rep.promoBad) {
-      say = T('Die Umwandlung zur Dame war klar stärker als {0}. Turm, Läufer und Springer sind viel weniger wert als die Dame.', [rep.san]);
+      say = T('Die Umwandlung zur Dame war klar stärker als {0} – Turm, Läufer und Springer sind deutlich weniger wert.', [rep.san]);
+    } else if (rep.diff <= 80) {
+      var lead = [T('Solid ist nicht gut genug.'), T('Das lässt zu viel liegen.'), T('Nur Durchschnitt – da geht mehr.')];
+      say = lead[(rep.fromSq + rep.toSq) % lead.length] + ' ' + whyBestText(rep);
     } else {
-      var cost = T('Das entspricht etwa {0} Bauern Verlust.', [pawnLoss(rep.diff)]);
-      var leads;
-      if (rep.diff <= 80) {
-        leads = [T('Das lässt zu viel liegen.'), T('Nur Durchschnitt – da geht mehr.'), T('Gut, aber da war mehr drin.')];
-      } else if (rep.diff <= 150) {
-        leads = [T('Das ist ungenau.'), T('Da verschenkst du etwas.'), T('Das war zu passiv.')];
-      } else if (rep.diff <= 320) {
-        leads = [T('Das ist ein klarer Fehler.'), T('Das war zu sorglos.'), T('So gibst du die Stellung aus der Hand.')];
-      } else {
-        leads = [T('Das ist ein Patzer.'), T('So verlierst du die Partie.'), T('Das geht gar nicht.')];
-      }
-      say = leads[(rep.fromSq + rep.toSq) % leads.length] + ' ' + cost + ' ' + whyBestText(rep);
+      var jab = [T('Das war zu passiv.'), T('Da verschenkst du etwas.'), T('Zu sorglos.')];
+      say = jab[(rep.fromSq + rep.toSq) % jab.length] + ' ' + whyBestText(rep);
     }
     var memes = { 'Mittelmäßig': 'Naja.', 'Ungenau': 'Hm.', 'Fehler': 'Autsch.', 'Patzer': 'Aua.' };
     var meme = memes[rep.label] ? T(memes[rep.label]) : '';
@@ -3458,17 +2896,15 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     if (!game || !game.result) return;
     var r = game.result;
     lastReport = null;
-    var acc = settings.mode === 'ai' ? gameAccuracy() : null;
-    var accNote = acc === null ? '' : ' ' + T('Deine Genauigkeit: {0} % über {1} Züge.', [Math.round(acc), game.acc.length]);
     if (r.code === 'mate') {
       var won = r.winner === 'w';
       refereeIdle(
-        function () { return T(won ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.' : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?') + accNote; },
+        function () { return T(won ? 'Schachmatt – du gewinnst. Stark zu Ende gespielt.' : 'Schachmatt – Schwarz gewinnt. Neue Partie, neues Glück?'); },
         function () { return T(won ? 'Gewonnen' : 'Verloren'); },
         won ? 'good' : 'bad');
     } else {
       refereeIdle(
-        function () { return resultText(r) + ' ' + T('Noch eine Partie?') + accNote; },
+        function () { return resultText(r) + ' ' + T('Noch eine Partie?'); },
         function () { return T('Remis'); },
         'ok');
     }
@@ -3506,61 +2942,18 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     else if (game.over) refereeResult();
 
     if (!game.over && settings.mode === 'ai' && game.state.turn === 'b') {
-      /* Erst die Stellung nach deinem Zug bewerten (für Balken und Genauigkeit),
-         dann zieht die Engine. Beides läuft nacheinander in der Engine. */
-      var myGame = game.id;
-      var afterState = game.state;
-      var afterKey = posKey(afterState);
-      if (SF.ok()) {
-        SF.search(Chess.toFEN(afterState), { skill: 20, depth: EVAL_DEPTH }, function (res) {
-          if (!game || game.id !== myGame || posKey(game.state) !== afterKey) return;
-          var ev = res ? evalFromScore(res.score, afterState.turn) : null;
-          if (!ev) return;
-          recordAccuracy(ev);
-          game.evalWhite = ev;
-          renderEval();
-        });
-      }
-      startAIMove();
-    }
-  }
-
-  /* Die Engine zieht: Stockfish, sonst der eingebaute Ersatzgegner. */
-  function startAIMove() {
-    var myGame = game.id;
-    var state = game.state;
-    var key = posKey(state);
-    var lvl = LEVELS[settings.level] || LEVELS[2];
-
-    game.thinking = true;
-    game.guessing = false;
-    game.pendingAI = null;
-    renderGame();
-
-    function stale() {
-      return !game || game.id !== myGame || game.over || posKey(game.state) !== key;
-    }
-
-    SF.search(Chess.toFEN(state), { skill: lvl.skill, depth: lvl.engineDepth || 0, movetime: lvl.movetime || 0 }, function (res) {
-      if (stale()) return;
-      var mv = res && res.move ? uciToMove(state, res.move) : null;
-      if (!mv) {
-        var fb = Chess.bestMove(state, lvl);
-        mv = fb ? fb.move : null;
-      }
-      game.thinking = false;
-      game.pendingAI = mv;
-      if (!mv) { checkEnd(); renderGame(); return; }
+      var res = Chess.bestMove(game.state, LEVELS[settings.level]);
+      game.pendingAI = res ? res.move : null;
+      if (!game.pendingAI) { checkEnd(); renderGame(); return; }
       if (store.foresee) {
         game.guessing = true;
         renderGame();
       } else {
-        setTimeout(function () {
-          if (stale()) return;
-          playAI();
-        }, 140);
+        game.thinking = true;
+        renderGame();
+        setTimeout(playAI, 240);
       }
-    });
+    }
   }
 
   function playAI() {
@@ -3576,7 +2969,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     checkEnd();
     renderGame();
     if (game.over) refereeResult();
-    else updateEval();
   }
 
   function answerGuess(idx) {
@@ -3676,10 +3068,7 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
     game.selected = -1;
     game.targets = {};
     hidePromo();
-    SF.clear();
-    game.evalWhite = null;
     renderGame();
-    updateEval();
     if (game.over) refereeResult();
     else refereeIdle(function () { return T('Zug zurückgenommen. Ich schaue mir die neue Stellung an.'); }, function () { return T('Bereit'); });
   });
@@ -3691,24 +3080,12 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
   $('#btn-hint').addEventListener('click', function () {
     if (game.over || game.thinking || game.guessing) return;
-    var state = game.state;
-    var key = posKey(state);
-    game.msg = T('Tipp wird gesucht …');
+    var res = Chess.bestMove(game.state, { depth: 3, margin: 0 });
+    if (!res) return;
+    game.hint = { from: res.move.from, to: res.move.to };
+    game.msg = T('Vorschlag: {0} – überleg, was dieser Zug droht.', [Chess.toSAN(game.state, res.move)]);
     game.msgKind = '';
     renderGame();
-    SF.search(Chess.toFEN(state), { skill: 20, depth: 14 }, function (res) {
-      if (!game || posKey(game.state) !== key) return;
-      var mv = res && res.move ? uciToMove(state, res.move) : null;
-      if (!mv) {
-        var fb = Chess.bestMove(state, { depth: 3, margin: 0 });
-        mv = fb ? fb.move : null;
-      }
-      if (!mv) { game.msg = ''; renderGame(); return; }
-      game.hint = { from: mv.from, to: mv.to };
-      game.msg = T('Vorschlag: {0} – überleg, was dieser Zug droht.', [Chess.toSAN(state, mv)]);
-      game.msgKind = '';
-      renderGame();
-    });
   });
 
   $$('#mode-switch .seg').forEach(function (btn) {
@@ -3981,13 +3358,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   function onLanguageChange() {
     Chess.setNotation(LANG());
     applyTheme();
-    renderGlossary();
-    var engineHint = $('#engine-hint');
-    if (engineHint) {
-      engineHint.textContent = SF.ok()
-        ? T('Gegner: Stockfish 16 – die stärkste freie Schach-Engine, läuft direkt im Browser.')
-        : T('Gegner: der einfache Ersatzgegner spielt weiter (die Engine konnte nicht geladen werden).');
-    }
     if (game) {
       renderGame();
       if (refEl.dataset.state === 'thinking') {
@@ -4008,9 +3378,6 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
   applyTheme();
   renderForesee();
   renderMinis();
-  renderGlossary();
-  var glossInput = $('#gloss-search');
-  if (glossInput) glossInput.addEventListener('input', renderGlossary);
   newGame();
   loadPuzzle(0);
 })();
